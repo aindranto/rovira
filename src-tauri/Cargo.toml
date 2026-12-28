@@ -1,0 +1,39 @@
+[package]
+name = "rovira"
+version = "0.1.0"
+description = "Rovira Dev - spike fondasi alat foto lokal untuk Windows"
+authors = ["Agung Indra Oktoverianto"]
+edition = "2021"
+
+[lib]
+name = "rovira_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Decode/encode format inti spike. Fitur dibatasi ke format rencana
+# supaya binary kecil dan permukaan parser sempit. Versi dipin eksak.
+image = { version = "=0.25.5", default-features = false, features = [
+    "jpeg",
+    "png",
+    "webp",
+    "bmp",
+    "tiff",
+    "gif",
+] }
+# Baca EXIF saja. Tulis metadata tidak ada di spike: ekspor bawaan
+# allowlist kosong, jadi tidak ada metadata yang ditulis ulang.
+kamadak-exif = "=0.6.1"
+base64 = "=0.22.1"
+sha2 = "=0.10.8"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 1

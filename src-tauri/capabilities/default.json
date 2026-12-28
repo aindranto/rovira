@@ -1,0 +1,1 @@
+{"$schema":"../gen/schemas/desktop-schema.json","description":"Rovira Dev main window, core permissions only","identifier":"default","permissions":["core:default"],"windows":["main"]}
