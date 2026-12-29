@@ -2,7 +2,7 @@ Rovira Dev
 Copyright (c) 2026 Agung Indra Oktoverianto
 Licensed under the MIT License. See LICENSE.
 
-Third-party components used by the spike build. Exact versions are
+Third-party components used by the MVP build. Exact versions are
 pinned in src-tauri/Cargo.toml; the full transitive list must be
 regenerated from Cargo.lock before any public release.
 

@@ -1,73 +1,82 @@
-# Rovira Dev 0.1.1 spike
+# Rovira Dev 0.2.0 MVP
 
-Rovira adalah alat foto lokal untuk Windows yang sedang dibangun
-bertahap. Tree ini adalah **spike fondasi**, bukan MVP dan bukan
-rilis publik. Belum ada repo publik dan belum ada installer yang
-terbukti di lapangan.
+Rovira adalah alat foto lokal untuk Windows. Versi ini MVP Dev
+enam modul, dibangun bertahap langsung atas keputusan Agung
+29 Desember 2026, tanpa gerbang spike. Bukan rilis publik.
+Repo masih privat. Nama, ikon, teks, dan tata letak orisinal.
+Rovira tidak berafiliasi dan tidak kompatibel dengan PhotoScape X.
 
-Keputusan Agung 29 Desember 2026: nama Rovira, spike dulu, MVP
-inti enam modul (Viewer, Editor, Batch, Combine, Split, Color
-Picker), batas angka usul rencana, lisensi MIT.
+Keputusan yang berlaku: nama Rovira, MVP inti enam modul,
+lisensi MIT, Windows dulu, simpan salinan, GPS hapus bawaan,
+installer di bawah 10 MB, responsivitas utama.
 
-## Yang nyata di spike ini
+## Enam modul
 
-- Rust membuka JPEG, PNG, WebP, BMP, TIFF, GIF lewat crate
-  `image` dengan batas sisi 32768 piksel, 200 megapiksel, dan
-  batas alokasi decoder. Format ditebak dari isi berkas.
-  Berkas rusak menjadi galat per item, bukan crash.
-- Proxy pratinjau sisi panjang maks 2048 dikirim ke UI sebagai
-  data URL. Zoom dan pan di kanvas UI.
-- Tile 512x512 diambil dari render ter-cache per permintaan.
-  Ini belum piramida tile penuh; batas itu sengaja dicatat.
-- Resep JSON berversi: rotate kelipatan 90, crop, resize,
-  exposure, brightness, contrast, saturation, brush.
-  Slider digeser memakai pratinjau CSS; lepas slider, Rust
-  render final dari resep. Ekspor deterministik dari resep sama.
-- Brush overlay mengirim titik koordinat gambar asli ke Rust.
-  Undo dan redo menyimpan salinan resep.
-- Batch antre di thread Rust: status per item, batal, satu
-  gagal tidak menghentikan semua, tulis berkas sementara lalu
-  rename, tabrakan nama diberi nomor, laporan teks hasil.
-- EXIF dasar dibaca (kamera, tanggal, orientasi, ada GPS).
-  Ekspor bawaan tidak menulis metadata apa pun, jadi GPS tidak
-  ikut. Hash berkas asli sebelum dan sesudah ekspor ditampilkan.
-- Drag and drop dari Explorer, paste clipboard sesudah perintah,
-  salin HEX warna, keyboard dasar, fokus terlihat, bahasa
-  Indonesia dan English, tema Obsidian rata terang dan gelap.
-- Fixture sintetis dibuat `scripts/buat-fixture.py`: JPEG 24 MP,
-  panorama, PNG transparan, WebP, BMP, TIFF, GIF animasi, EXIF
-  GPS sintetis, berkas rusak, terpotong, dan batch 100 berkas
-  kecil plus 2 rusak. Uji batch 1000 berkas untuk lapangan/CI.
+- **Penampil**: buka berkas atau folder lewat path dan drag
+  drop, grid thumbnail sampai 500 berkas, urut nama, tanggal,
+  ukuran, dimensi, pratinjau, metadata EXIF terpilih, klik dua
+  kali ke Editor, kirim pilihan ke Batch, Gabung, Belah, atau
+  Pemilih Warna, filmstrip folder di bawah.
+- **Editor**: kelompok Potong, Warna, Efek, Objek, Kuas.
+  Rotate, flip, crop, resize, border. Exposure, brightness,
+  contrast, saturation, temperature, tint, hue. Grayscale,
+  sepia, negative, sharpen, blur, vignette. Teks dan bentuk
+  sebagai objek resep, mosaic area, brush. Daftar resep bisa
+  dimatikan per operasi, undo dan redo, histogram, before dan
+  after tahan tombol, zoom dan pan, tile 512, ekspor salinan.
+- **Batch**: antre banyak berkas, preset resize web dan
+  marketplace, konversi format, rename urut pola `{name}` dan
+  `{n:03}`, watermark teks, langkah bisa dimatikan, pratinjau
+  satu berkas, status per item, batal, coba lagi yang gagal,
+  laporan hasil, tabrakan nama diberi nomor, satu berkas gagal
+  tidak menghentikan semua.
+- **Gabung**: vertikal, horizontal, grid. Urutan naik dan
+  turun, jarak, warna latar, label nama berkas, pratinjau dan
+  ukuran hasil, peringatan hasil sangat panjang, ekspor.
+- **Belah**: baris dan kolom, jarak, tumpang tindih, pratinjau
+  garis petak bernomor, nama hasil berurutan, ekspor semua
+  potongan dengan laporan.
+- **Pemilih Warna**: pipet pada gambar, HEX, RGB, HSL, alpha,
+  salin, riwayat warna lokal yang bisa dihapus, loupe piksel.
 
-## Yang belum ada
+## Fondasi
 
-- Enam modul MVP penuh. Combine dan Split belum dibangun.
-- Piramida tile dan cache tile penuh.
-- Collage, GIF creator, Cut Out, Print, Screen Capture.
-- RAW, HEIC, AVIF, JPEG XL, AI.
-- Dialog buka berkas native; spike memakai path teks, drag
-  drop, dan paste.
-- Pengukuran RAM proses. Laporan spike mencatat waktu buka,
-  render, tile, ekspor, dan batch. RAM diukur di lapangan.
-- Resize proxy memakai `image` Triangle, belum
-  `fast_image_resize`. Dinilai ulang dari hasil ukur spike.
-- Batch berjalan satu worker berurutan, belum paralel rayon.
+- Rust memegang piksel, decode, encode, resep, batch, gabung,
+  belah, metadata, dan ekspor. UI web hanya panel dan overlay.
+- Format JPEG, PNG, WebP, BMP, TIFF, GIF lewat crate `image`
+  dengan batas sisi 32768 piksel dan 200 megapiksel. Berkas
+  rusak menjadi galat per item, bukan crash.
+- Resep JSON berversi, render final dari sumber asli, ekspor
+  deterministik dari resep yang sama. Proyek `.rovira` simpan
+  dan buka resep. Autosave resep lokal sederhana.
+- Ekspor bawaan tidak menulis metadata, jadi GPS tidak ikut.
+  GPS tersembunyi di UI kecuali pengguna memilih tampil.
+  Hash berkas asli sebelum dan sesudah ekspor ditampilkan.
+  Berkas asli tidak ditimpa; hasil selalu salinan bernama aman.
+- Bahasa Indonesia dan English, tema Obsidian rata terang dan
+  gelap, keyboard, fokus terlihat, pesan galat manusia.
+  Semua tombol punya handler dan pesan bila prasyarat belum ada.
+- Pengaturan: bahasa, tema, folder tujuan bawaan, GPS hapus
+  bawaan tetap, riwayat path lokal bisa dihapus.
+- Lokal tanpa akun, tanpa telemetry, tanpa unggah foto.
+  Clipboard hanya dibaca sesudah perintah pengguna.
 
-## Batas angka spike yang disetujui
+## Batas jujur 0.2.0
 
-- Shell tampil di bawah 1 detik di laptop Agung.
-- Proxy 24 MP tampil di bawah 2 detik sesudah pilih berkas.
-- Zoom dan pan tanpa hang terasa. Brush mengikuti kursor.
-- RAM gambar 50 MP di bawah 1,5 GB. 100 MP dicatat dulu.
-- Batch 1000 berkas selesai atau gagal per item, UI responsif.
-- Installer Dev di bawah 10 MB.
-- Hash berkas asli tidak berubah. Ekspor deterministik.
-- GPS tidak ada di ekspor bawaan.
+- Belum dialog buka berkas native; memakai path teks, drag
+  drop Explorer, dan paste clipboard.
+- Scan folder men-decode berkas untuk thumbnail, maks 500,
+  belum cache thumbnail. Folder foto sangat besar bisa lambat.
+- Pipet membaca piksel proxy pratinjau, bukan resolusi asli.
+- Teks dan watermark memakai huruf bitmap orisinal sederhana.
+- Belum Collage, GIF creator, Cut Out, Print, Screen Capture.
+- Belum RAW, HEIC, AVIF, JPEG XL, AI, plugin, makro bebas.
+- Belum piramida tile penuh dan batch paralel.
+- Installer belum ditandatangani; SmartScreen dapat muncul.
+- Belum vonis lapangan MVP dan belum gerbang Floria untuk
+  installer 0.2.0. CI hijau bukan lulus lapangan.
 
 ## Build
-
-CI Windows adalah compile pertama; mesin pengembangan awal
-tidak punya toolchain Rust lokal.
 
 ```text
 npm install
@@ -78,14 +87,7 @@ npx tauri build --bundles nsis
 
 Workflow `.github/workflows/build.yml` menjalankan tes Rust dan
 build NSIS di Windows, lalu mengunggah artifact. Workflow tidak
-menerbitkan rilis.
-
-## Privasi
-
-Lokal tanpa akun, tanpa telemetry, tanpa unggah foto.
-Clipboard hanya dibaca sesudah perintah pengguna.
-Hasil disimpan sebagai salinan; berkas asli tidak ditimpa.
-GPS disembunyikan secara bawaan dan tidak ikut ekspor.
+menerbitkan rilis. Fixture uji sintetis dibuat
+`scripts/buat-fixture.py`.
 
 Lisensi MIT. Lihat `LICENSE` dan `NOTICE`.
-Rovira tidak berafiliasi dan tidak kompatibel dengan PhotoScape X.

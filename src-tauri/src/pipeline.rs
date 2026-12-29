@@ -163,18 +163,91 @@ pub fn encode_image(img: &DynamicImage, format_name: &str, quality: u8) -> Resul
 }
 
 fn flatten_to_white(img: &DynamicImage) -> DynamicImage {
-    if !img.color().has_alpha() {
-        return DynamicImage::ImageRgb8(img.to_rgb8());
-    }
+    flatten_to_color(img, [255, 255, 255, 255])
+}
+
+/// Ratakan alpha ke warna latar pilihan. Hasil selalu RGB8.
+pub fn flatten_to_color(img: &DynamicImage, bg: [u8; 4]) -> DynamicImage {
     let rgba = img.to_rgba8();
     let (w, h) = rgba.dimensions();
     let mut out = image::ImageBuffer::new(w, h);
     for (x, y, p) in rgba.enumerate_pixels() {
         let a = p[3] as f32 / 255.0;
-        let mix = |c: u8| (c as f32 * a + 255.0 * (1.0 - a)).round() as u8;
-        out.put_pixel(x, y, image::Rgb([mix(p[0]), mix(p[1]), mix(p[2])]));
+        let mix = |c: u8, b: u8| (c as f32 * a + b as f32 * (1.0 - a)).round() as u8;
+        out.put_pixel(
+            x,
+            y,
+            image::Rgb([mix(p[0], bg[0]), mix(p[1], bg[1]), mix(p[2], bg[2])]),
+        );
     }
     DynamicImage::ImageRgb8(out)
+}
+
+/// Parse warna hex "#rgb", "#rrggbb", atau "#rrggbbaa".
+/// Tanda pagar boleh tidak ada.
+pub fn parse_hex_color(text: &str) -> Result<[u8; 4], String> {
+    let hex = text.trim().trim_start_matches('#');
+    let pair = |s: &str| -> Result<u8, String> {
+        u8::from_str_radix(s, 16).map_err(|_| format!("warna hex {text} tidak valid"))
+    };
+    match hex.len() {
+        3 => {
+            let mut out = [0u8; 4];
+            for (i, c) in hex.chars().enumerate() {
+                let v = c
+                    .to_digit(16)
+                    .ok_or_else(|| format!("warna hex {text} tidak valid"))?
+                    as u8;
+                out[i] = v * 16 + v;
+            }
+            out[3] = 255;
+            Ok(out)
+        }
+        6 => Ok([pair(&hex[0..2])?, pair(&hex[2..4])?, pair(&hex[4..6])?, 255]),
+        8 => Ok([
+            pair(&hex[0..2])?,
+            pair(&hex[2..4])?,
+            pair(&hex[4..6])?,
+            pair(&hex[6..8])?,
+        ]),
+        _ => Err(format!("warna hex {text} tidak valid")),
+    }
+}
+
+/// Dimensi dari header berkas saja, tanpa decode piksel penuh.
+/// Dipakai scan folder dan hitung tata letak gabung.
+pub fn dimensions_path(path: &Path) -> Result<(u32, u32, String), String> {
+    let mut reader = ImageReader::open(path)
+        .map_err(|e| format!("tidak bisa membuka berkas: {e}"))?
+        .with_guessed_format()
+        .map_err(|e| format!("tidak bisa membaca berkas: {e}"))?;
+    let format = reader
+        .format()
+        .ok_or_else(|| "format gambar tidak dikenal".to_string())?;
+    check_supported(format)?;
+    reader.limits(decoder_limits());
+    let (w, h) = reader
+        .into_dimensions()
+        .map_err(|e| format!("gagal membaca dimensi gambar: {e}"))?;
+    check_limits(w, h)?;
+    Ok((w, h, format_name(format).to_string()))
+}
+
+/// Kecilkan sisi terpanjang ke batas, rasio tetap. Tidak pernah
+/// memperbesar. Batas 0 berarti tanpa perubahan.
+pub fn resize_max_side(img: &DynamicImage, max_side: u32) -> DynamicImage {
+    if max_side == 0 {
+        return img.clone();
+    }
+    let (w, h) = img.dimensions();
+    let long = w.max(h);
+    if long <= max_side {
+        return img.clone();
+    }
+    let scale = max_side as f64 / long as f64;
+    let nw = ((w as f64 * scale).round() as u32).max(1);
+    let nh = ((h as f64 * scale).round() as u32).max(1);
+    img.resize_exact(nw, nh, image::imageops::FilterType::Triangle)
 }
 
 /// Proxy sisi panjang maks 2048 sebagai data URL. JPEG bila tanpa
@@ -182,16 +255,13 @@ fn flatten_to_white(img: &DynamicImage) -> DynamicImage {
 /// Resize memakai image::imageops Triangle. fast_image_resize
 /// dinilai ulang sesudah spike bila proxy terasa lambat.
 pub fn proxy_data_url(img: &DynamicImage) -> Result<(String, u32, u32), String> {
-    let (w, h) = img.dimensions();
-    let long = w.max(h);
-    let proxy = if long > PROXY_LONG_SIDE {
-        let scale = PROXY_LONG_SIDE as f64 / long as f64;
-        let nw = ((w as f64 * scale).round() as u32).max(1);
-        let nh = ((h as f64 * scale).round() as u32).max(1);
-        img.resize_exact(nw, nh, image::imageops::FilterType::Triangle)
-    } else {
-        img.clone()
-    };
+    scaled_data_url(img, PROXY_LONG_SIDE)
+}
+
+/// Data URL dengan sisi terpanjang dibatasi max_side. JPEG bila
+/// tanpa alpha supaya IPC ringan, PNG bila alpha harus terlihat.
+pub fn scaled_data_url(img: &DynamicImage, max_side: u32) -> Result<(String, u32, u32), String> {
+    let proxy = resize_max_side(img, max_side);
     let (pw, ph) = proxy.dimensions();
     let (bytes, mime) = if proxy.color().has_alpha() {
         (encode_image(&proxy, "png", 90)?, "image/png")
@@ -247,6 +317,15 @@ mod tests {
         assert!(check_limits(20_000, 20_000).is_err()); // 400 MP
         assert!(check_limits(6_000, 4_000).is_ok()); // 24 MP
         assert!(check_limits(0, 10).is_err());
+    }
+
+    #[test]
+    fn warna_hex_diparse() {
+        assert_eq!(parse_hex_color("#f5c518").unwrap(), [245, 197, 24, 255]);
+        assert_eq!(parse_hex_color("fff").unwrap(), [255, 255, 255, 255]);
+        assert_eq!(parse_hex_color("#00000080").unwrap(), [0, 0, 0, 128]);
+        assert!(parse_hex_color("#zzzzzz").is_err());
+        assert!(parse_hex_color("#12345").is_err());
     }
 
     #[test]

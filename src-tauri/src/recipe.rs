@@ -1,11 +1,60 @@
 //! Resep edit berversi. Render final selalu dihitung ulang dari
 //! sumber asli dan resep yang sama, jadi ekspor deterministik.
 //! Undo/redo menyimpan salinan resep, bukan bitmap penuh.
+//!
+//! Tiap operasi punya field `enabled` dengan default true, jadi
+//! resep lama tanpa field itu tetap terbaca dan UI dapat mematikan
+//! operasi tanpa menghapusnya dari daftar.
 
 use image::{DynamicImage, GenericImageView, ImageBuffer, Rgba};
 use serde::{Deserialize, Serialize};
 
 pub const RECIPE_VERSION: u32 = 1;
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_amount() -> f32 {
+    1.0
+}
+
+fn default_text_size() -> u32 {
+    24
+}
+
+fn default_thickness() -> u32 {
+    3
+}
+
+fn default_block() -> u32 {
+    12
+}
+
+/// Warna operasi: hex "#rrggbb" dari UI baru, atau array RGB/RGBA.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum ColorSpec {
+    Hex(String),
+    Rgba([u8; 4]),
+    Rgb([u8; 3]),
+}
+
+impl Default for ColorSpec {
+    fn default() -> Self {
+        ColorSpec::Hex("#000000".to_string())
+    }
+}
+
+impl ColorSpec {
+    pub fn to_rgba(&self) -> Result<[u8; 4], String> {
+        match self {
+            ColorSpec::Hex(text) => crate::pipeline::parse_hex_color(text),
+            ColorSpec::Rgba(c) => Ok(*c),
+            ColorSpec::Rgb(c) => Ok([c[0], c[1], c[2], 255]),
+        }
+    }
+}
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Recipe {
@@ -25,14 +74,108 @@ impl Default for Recipe {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Op {
-    Rotate { deg: i32 },
-    Crop { x: u32, y: u32, w: u32, h: u32 },
-    Resize { w: u32, h: u32 },
+    Rotate {
+        deg: i32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Flip {
+        /// true: cermin kiri-kanan. false: cermin atas-bawah.
+        horizontal: bool,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Crop {
+        x: u32,
+        y: u32,
+        w: u32,
+        h: u32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Resize {
+        w: u32,
+        h: u32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Border {
+        /// Lebar bingkai piksel. Kanvas membesar 2*size.
+        size: u32,
+        #[serde(default)]
+        color: ColorSpec,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
     Color {
+        #[serde(default)]
         exposure: f32,
+        #[serde(default)]
         brightness: f32,
+        #[serde(default)]
         contrast: f32,
+        #[serde(default)]
         saturation: f32,
+        /// -100..100. Positif lebih hangat, negatif lebih dingin.
+        #[serde(default)]
+        temperature: f32,
+        /// -100..100. Positif ke magenta, negatif ke hijau.
+        #[serde(default)]
+        tint: f32,
+        /// Geser hue dalam derajat, -180..180.
+        #[serde(default)]
+        hue: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Effect {
+        /// grayscale | sepia | negative | sharpen | blur | vignette
+        kind: String,
+        /// grayscale/sepia/negative/vignette: 0..1, atau persen
+        /// 0..100 bila di atas 1,5. sharpen: kekuatan 0..2.
+        /// blur: radius piksel 0..25. Hilang berarti 1.
+        #[serde(default = "default_amount")]
+        amount: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Text {
+        text: String,
+        x: i32,
+        y: i32,
+        /// Tinggi huruf target piksel. Skala bitmap = size/7.
+        #[serde(default = "default_text_size")]
+        size: u32,
+        #[serde(default)]
+        color: ColorSpec,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Shape {
+        /// rect | ellipse | line
+        kind: String,
+        x: i32,
+        y: i32,
+        w: i32,
+        h: i32,
+        #[serde(default)]
+        color: ColorSpec,
+        #[serde(default = "default_true")]
+        filled: bool,
+        #[serde(default = "default_thickness")]
+        thickness: u32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    Mosaic {
+        x: i32,
+        y: i32,
+        w: u32,
+        h: u32,
+        #[serde(default = "default_block")]
+        block: u32,
+        #[serde(default = "default_true")]
+        enabled: bool,
     },
     Brush {
         /// Titik dalam koordinat gambar pada tahap resep ini.
@@ -40,7 +183,27 @@ pub enum Op {
         radius: f32,
         color: [u8; 3],
         opacity: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
     },
+}
+
+impl Op {
+    pub fn enabled(&self) -> bool {
+        match self {
+            Op::Rotate { enabled, .. }
+            | Op::Flip { enabled, .. }
+            | Op::Crop { enabled, .. }
+            | Op::Resize { enabled, .. }
+            | Op::Border { enabled, .. }
+            | Op::Color { enabled, .. }
+            | Op::Effect { enabled, .. }
+            | Op::Text { enabled, .. }
+            | Op::Shape { enabled, .. }
+            | Op::Mosaic { enabled, .. }
+            | Op::Brush { enabled, .. } => *enabled,
+        }
+    }
 }
 
 pub fn apply_recipe(source: &DynamicImage, recipe: &Recipe) -> Result<DynamicImage, String> {
@@ -49,6 +212,9 @@ pub fn apply_recipe(source: &DynamicImage, recipe: &Recipe) -> Result<DynamicIma
     }
     let mut img = source.clone();
     for op in &recipe.ops {
+        if !op.enabled() {
+            continue;
+        }
         img = apply_op(img, op)?;
     }
     Ok(img)
@@ -56,17 +222,22 @@ pub fn apply_recipe(source: &DynamicImage, recipe: &Recipe) -> Result<DynamicIma
 
 fn apply_op(img: DynamicImage, op: &Op) -> Result<DynamicImage, String> {
     match op {
-        Op::Rotate { deg } => {
+        Op::Rotate { deg, .. } => {
             let d = ((deg % 360) + 360) % 360;
             Ok(match d {
                 0 => img,
                 90 => img.rotate90(),
                 180 => img.rotate180(),
                 270 => img.rotate270(),
-                _ => return Err("rotate spike hanya kelipatan 90 derajat".to_string()),
+                _ => return Err("rotate hanya kelipatan 90 derajat".to_string()),
             })
         }
-        Op::Crop { x, y, w, h } => {
+        Op::Flip { horizontal, .. } => Ok(if *horizontal {
+            img.fliph()
+        } else {
+            img.flipv()
+        }),
+        Op::Crop { x, y, w, h, .. } => {
             let (iw, ih) = img.dimensions();
             if *w == 0 || *h == 0 || *x >= iw || *y >= ih {
                 return Err("area crop di luar gambar".to_string());
@@ -75,24 +246,77 @@ fn apply_op(img: DynamicImage, op: &Op) -> Result<DynamicImage, String> {
             let ch = (*h).min(ih - *y);
             Ok(img.crop_imm(*x, *y, cw, ch))
         }
-        Op::Resize { w, h } => {
+        Op::Resize { w, h, .. } => {
             if *w == 0 || *h == 0 {
                 return Err("ukuran resize nol".to_string());
             }
             crate::pipeline::check_limits(*w, *h)?;
             Ok(img.resize_exact(*w, *h, image::imageops::FilterType::Triangle))
         }
+        Op::Border { size, color, .. } => apply_border(img, *size, color.to_rgba()?),
         Op::Color {
             exposure,
             brightness,
             contrast,
             saturation,
-        } => Ok(apply_color(img, *exposure, *brightness, *contrast, *saturation)),
+            temperature,
+            tint,
+            hue,
+            ..
+        } => Ok(apply_color(
+            img,
+            *exposure,
+            *brightness,
+            *contrast,
+            *saturation,
+            *temperature,
+            *tint,
+            *hue,
+        )),
+        Op::Effect { kind, amount, .. } => apply_effect(img, kind, *amount),
+        Op::Text {
+            text,
+            x,
+            y,
+            size,
+            color,
+            ..
+        } => {
+            let mut rgba = img.to_rgba8();
+            let scale = ((*size as f32 / 7.0).round() as u32).clamp(1, 128);
+            crate::draw::draw_text(&mut rgba, *x, *y, scale, color.to_rgba()?, 1.0, text);
+            Ok(DynamicImage::ImageRgba8(rgba))
+        }
+        Op::Shape {
+            kind,
+            x,
+            y,
+            w,
+            h,
+            color,
+            filled,
+            thickness,
+            ..
+        } => apply_shape(
+            img,
+            kind,
+            *x,
+            *y,
+            *w,
+            *h,
+            color.to_rgba()?,
+            *filled,
+            *thickness,
+        ),
+        Op::Mosaic {
+            x, y, w, h, block, ..
+        } => Ok(apply_mosaic(img, *x, *y, *w, *h, *block)),
         Op::Brush {
             points,
             radius,
             color,
             opacity,
+            ..
         } => Ok(apply_brush(img, points, *radius, *color, *opacity)),
     }
 }
@@ -101,12 +325,35 @@ fn clamp255(v: f32) -> u8 {
     v.round().clamp(0.0, 255.0) as u8
 }
 
+fn apply_border(img: DynamicImage, size: u32, color: [u8; 4]) -> Result<DynamicImage, String> {
+    if size == 0 {
+        return Ok(img);
+    }
+    if size > 2000 {
+        return Err("border dibatasi 2000 piksel".to_string());
+    }
+    let (w, h) = img.dimensions();
+    let nw = w + size * 2;
+    let nh = h + size * 2;
+    crate::pipeline::check_limits(nw, nh)?;
+    let mut out = ImageBuffer::from_pixel(nw, nh, Rgba(color));
+    let src = img.to_rgba8();
+    for (x, y, p) in src.enumerate_pixels() {
+        out.put_pixel(x + size, y + size, *p);
+    }
+    Ok(DynamicImage::ImageRgba8(out))
+}
+
+#[allow(clippy::too_many_arguments)]
 fn apply_color(
     img: DynamicImage,
     exposure: f32,
     brightness: f32,
     contrast: f32,
     saturation: f32,
+    temperature: f32,
+    tint: f32,
+    hue: f32,
 ) -> DynamicImage {
     let ev = exposure.clamp(-3.0, 3.0);
     let gain = 2f32.powf(ev);
@@ -115,6 +362,9 @@ fn apply_color(
     // Faktor kontras standar: -100..100 dipetakan ke 0..~4.
     let cf = (259.0 * (con + 255.0)) / (255.0 * (259.0 - con));
     let sat = 1.0 + saturation.clamp(-100.0, 200.0) / 100.0;
+    let temp = temperature.clamp(-100.0, 100.0);
+    let tint = tint.clamp(-100.0, 100.0);
+    let hue = hue.clamp(-360.0, 360.0);
     let rgba = img.to_rgba8();
     let (w, h) = rgba.dimensions();
     let mut out = ImageBuffer::new(w, h);
@@ -124,15 +374,347 @@ fn apply_color(
             let v = p[i] as f32 * gain + bright;
             rgb[i] = cf * (v - 128.0) + 128.0;
         }
+        // Temperatur dan tint sesudah kontras, sebelum saturasi.
+        rgb[0] += temp * 0.6 + tint * 0.25;
+        rgb[1] -= tint * 0.5;
+        rgb[2] += -temp * 0.6 + tint * 0.25;
         let gray = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
         for i in 0..3 {
             rgb[i] = gray + (rgb[i] - gray) * sat;
+        }
+        if hue != 0.0 {
+            rgb = shift_hue(rgb, hue);
         }
         out.put_pixel(
             x,
             y,
             Rgba([clamp255(rgb[0]), clamp255(rgb[1]), clamp255(rgb[2]), p[3]]),
         );
+    }
+    DynamicImage::ImageRgba8(out)
+}
+
+/// Geser hue lewat HSV. Nilai rgb boleh di luar 0..255, dijepit dulu.
+fn shift_hue(rgb: [f32; 3], degrees: f32) -> [f32; 3] {
+    let r = rgb[0].clamp(0.0, 255.0) / 255.0;
+    let g = rgb[1].clamp(0.0, 255.0) / 255.0;
+    let b = rgb[2].clamp(0.0, 255.0) / 255.0;
+    let max = r.max(g).max(b);
+    let min = r.min(g).min(b);
+    let delta = max - min;
+    if delta == 0.0 {
+        return rgb;
+    }
+    let mut hue = if max == r {
+        60.0 * (((g - b) / delta) % 6.0)
+    } else if max == g {
+        60.0 * ((b - r) / delta + 2.0)
+    } else {
+        60.0 * ((r - g) / delta + 4.0)
+    };
+    hue = (hue + degrees).rem_euclid(360.0);
+    let sat = delta / max.max(f32::EPSILON);
+    let val = max;
+    let c = val * sat;
+    let x = c * (1.0 - ((hue / 60.0) % 2.0 - 1.0).abs());
+    let m = val - c;
+    let (r1, g1, b1) = match hue {
+        h if h < 60.0 => (c, x, 0.0),
+        h if h < 120.0 => (x, c, 0.0),
+        h if h < 180.0 => (0.0, c, x),
+        h if h < 240.0 => (0.0, x, c),
+        h if h < 300.0 => (x, 0.0, c),
+        _ => (c, 0.0, x),
+    };
+    [(r1 + m) * 255.0, (g1 + m) * 255.0, (b1 + m) * 255.0]
+}
+
+/// amount 0..1, atau persen bila di atas 1,5.
+fn normalized(amount: f32) -> f32 {
+    if amount > 1.5 {
+        (amount / 100.0).clamp(0.0, 1.0)
+    } else {
+        amount.clamp(0.0, 1.0)
+    }
+}
+
+fn apply_effect(img: DynamicImage, kind: &str, amount: f32) -> Result<DynamicImage, String> {
+    match kind {
+        "sharpen" => {
+            let strength = if amount > 2.5 {
+                (amount / 50.0).clamp(0.0, 2.0)
+            } else {
+                amount.clamp(0.0, 2.0)
+            };
+            Ok(apply_sharpen(img, strength))
+        }
+        "blur" => {
+            let radius = if amount <= 0.0 {
+                0
+            } else if amount < 1.0 {
+                (amount * 10.0).ceil() as u32
+            } else {
+                amount.round() as u32
+            }
+            .min(25);
+            Ok(apply_blur(img, radius))
+        }
+        "grayscale" | "sepia" | "negative" | "vignette" => {
+            let t = normalized(amount);
+            let rgba = img.to_rgba8();
+            let (w, h) = rgba.dimensions();
+            let mut out = ImageBuffer::new(w, h);
+            let cx = w as f32 / 2.0;
+            let cy = h as f32 / 2.0;
+            let max_dist = ((cx * cx + cy * cy).sqrt()).max(1.0);
+            for (x, y, p) in rgba.enumerate_pixels() {
+                let (r, g, b) = (p[0] as f32, p[1] as f32, p[2] as f32);
+                let target = match kind {
+                    "grayscale" => {
+                        let gray = 0.299 * r + 0.587 * g + 0.114 * b;
+                        [gray, gray, gray]
+                    }
+                    "sepia" => [
+                        0.393 * r + 0.769 * g + 0.189 * b,
+                        0.349 * r + 0.686 * g + 0.168 * b,
+                        0.272 * r + 0.534 * g + 0.131 * b,
+                    ],
+                    "negative" => [255.0 - r, 255.0 - g, 255.0 - b],
+                    _ => {
+                        // vignette: gelapkan makin ke sudut.
+                        let dx = x as f32 - cx;
+                        let dy = y as f32 - cy;
+                        let d = (dx * dx + dy * dy).sqrt() / max_dist;
+                        let factor = 1.0 - 0.85 * d * d;
+                        [r * factor, g * factor, b * factor]
+                    }
+                };
+                out.put_pixel(
+                    x,
+                    y,
+                    Rgba([
+                        clamp255(r + (target[0] - r) * t),
+                        clamp255(g + (target[1] - g) * t),
+                        clamp255(b + (target[2] - b) * t),
+                        p[3],
+                    ]),
+                );
+            }
+            Ok(DynamicImage::ImageRgba8(out))
+        }
+        other => Err(format!("efek {other} tidak dikenal")),
+    }
+}
+
+/// Sharpen konvolusi 3x3 manual. Alpha tidak diubah, tepi dijepit.
+/// Manual dipilih sesudah audit image 0.25.5: filter3x3 DynamicImage
+/// ada, tetapi ikut memfilter kanal alpha.
+fn apply_sharpen(img: DynamicImage, strength: f32) -> DynamicImage {
+    if strength <= 0.0 {
+        return img;
+    }
+    let src = img.to_rgba8();
+    let (w, h) = src.dimensions();
+    let mut out = src.clone();
+    let at = |x: i32, y: i32| -> Rgba<u8> {
+        *src.get_pixel(
+            x.clamp(0, w as i32 - 1) as u32,
+            y.clamp(0, h as i32 - 1) as u32,
+        )
+    };
+    for y in 0..h as i32 {
+        for x in 0..w as i32 {
+            let center = at(x, y);
+            let mut px = center;
+            for i in 0..3 {
+                let neighbors = at(x - 1, y)[i] as f32
+                    + at(x + 1, y)[i] as f32
+                    + at(x, y - 1)[i] as f32
+                    + at(x, y + 1)[i] as f32;
+                let v = center[i] as f32 * (1.0 + 4.0 * strength) - neighbors * strength;
+                px[i] = clamp255(v);
+            }
+            out.put_pixel(x as u32, y as u32, px);
+        }
+    }
+    DynamicImage::ImageRgba8(out)
+}
+
+/// Blur kotak terpisah manual, radius piksel. Alpha tidak diubah.
+fn apply_blur(img: DynamicImage, radius: u32) -> DynamicImage {
+    if radius == 0 {
+        return img;
+    }
+    let src = img.to_rgba8();
+    let (w, h) = src.dimensions();
+    let r = radius as i32;
+    let window = (2 * r + 1) as f32;
+    // Lintasan horizontal.
+    let mut tmp = src.clone();
+    for y in 0..h {
+        for x in 0..w as i32 {
+            let mut sum = [0f32; 3];
+            for dx in -r..=r {
+                let px = src.get_pixel((x + dx).clamp(0, w as i32 - 1) as u32, y);
+                for i in 0..3 {
+                    sum[i] += px[i] as f32;
+                }
+            }
+            let mut px = *src.get_pixel(x as u32, y);
+            for i in 0..3 {
+                px[i] = clamp255(sum[i] / window);
+            }
+            tmp.put_pixel(x as u32, y, px);
+        }
+    }
+    // Lintasan vertikal.
+    let mut out = tmp.clone();
+    for y in 0..h as i32 {
+        for x in 0..w {
+            let mut sum = [0f32; 3];
+            for dy in -r..=r {
+                let px = tmp.get_pixel(x, (y + dy).clamp(0, h as i32 - 1) as u32);
+                for i in 0..3 {
+                    sum[i] += px[i] as f32;
+                }
+            }
+            let mut px = *tmp.get_pixel(x, y as u32);
+            for i in 0..3 {
+                px[i] = clamp255(sum[i] / window);
+            }
+            out.put_pixel(x, y as u32, px);
+        }
+    }
+    DynamicImage::ImageRgba8(out)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn apply_shape(
+    img: DynamicImage,
+    kind: &str,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+    color: [u8; 4],
+    filled: bool,
+    thickness: u32,
+) -> Result<DynamicImage, String> {
+    let mut rgba = img.to_rgba8();
+    let (iw, ih) = rgba.dimensions();
+    let thick = thickness.clamp(1, 200) as i32;
+    match kind {
+        "rect" => {
+            let (x0, x1) = (x.min(x + w), x.max(x + w));
+            let (y0, y1) = (y.min(y + h), y.max(y + h));
+            for py in y0..y1 {
+                for px in x0..x1 {
+                    let edge = px - x0 < thick
+                        || x1 - 1 - px < thick
+                        || py - y0 < thick
+                        || y1 - 1 - py < thick;
+                    if filled || edge {
+                        crate::draw::blend_pixel(&mut rgba, px, py, color, 1.0);
+                    }
+                }
+            }
+        }
+        "ellipse" => {
+            let (x0, x1) = (x.min(x + w), x.max(x + w));
+            let (y0, y1) = (y.min(y + h), y.max(y + h));
+            let cx = (x0 + x1) as f32 / 2.0;
+            let cy = (y0 + y1) as f32 / 2.0;
+            let rx = ((x1 - x0) as f32 / 2.0).max(0.5);
+            let ry = ((y1 - y0) as f32 / 2.0).max(0.5);
+            for py in y0..y1 {
+                for px in x0..x1 {
+                    let nx = (px as f32 + 0.5 - cx) / rx;
+                    let ny = (py as f32 + 0.5 - cy) / ry;
+                    let d = nx * nx + ny * ny;
+                    if d > 1.0 {
+                        continue;
+                    }
+                    if filled {
+                        crate::draw::blend_pixel(&mut rgba, px, py, color, 1.0);
+                    } else {
+                        let inner_rx = (rx - thick as f32).max(0.5);
+                        let inner_ry = (ry - thick as f32).max(0.5);
+                        let ix = (px as f32 + 0.5 - cx) / inner_rx;
+                        let iy = (py as f32 + 0.5 - cy) / inner_ry;
+                        if ix * ix + iy * iy >= 1.0 {
+                            crate::draw::blend_pixel(&mut rgba, px, py, color, 1.0);
+                        }
+                    }
+                }
+            }
+        }
+        "line" => {
+            // Garis dari (x,y) ke (x+w,y+h), cap lingkaran tebal.
+            let (x2, y2) = (x + w, y + h);
+            let dist = (((x2 - x) as f32).powi(2) + ((y2 - y) as f32).powi(2)).sqrt();
+            let steps = (dist.ceil() as i32).max(1);
+            let rad = (thick / 2).max(0);
+            for s in 0..=steps {
+                let t = s as f32 / steps as f32;
+                let cx = (x as f32 + (x2 - x) as f32 * t).round() as i32;
+                let cy = (y as f32 + (y2 - y) as f32 * t).round() as i32;
+                for dy in -rad..=rad {
+                    for dx in -rad..=rad {
+                        if dx * dx + dy * dy <= rad * rad {
+                            crate::draw::blend_pixel(&mut rgba, cx + dx, cy + dy, color, 1.0);
+                        }
+                    }
+                }
+            }
+        }
+        other => return Err(format!("bentuk {other} tidak dikenal")),
+    }
+    let _ = (iw, ih);
+    Ok(DynamicImage::ImageRgba8(rgba))
+}
+
+fn apply_mosaic(img: DynamicImage, x: i32, y: i32, w: u32, h: u32, block: u32) -> DynamicImage {
+    let src = img.to_rgba8();
+    let mut out = src.clone();
+    let (iw, ih) = src.dimensions();
+    let block = block.clamp(2, 512) as i32;
+    let x0 = x.max(0);
+    let y0 = y.max(0);
+    let x1 = (x + w as i32).min(iw as i32);
+    let y1 = (y + h as i32).min(ih as i32);
+    let mut by = y0;
+    while by < y1 {
+        let mut bx = x0;
+        while bx < x1 {
+            let ex = (bx + block).min(x1);
+            let ey = (by + block).min(y1);
+            let mut sum = [0u64; 4];
+            let mut count = 0u64;
+            for py in by..ey {
+                for px in bx..ex {
+                    let p = src.get_pixel(px as u32, py as u32);
+                    for i in 0..4 {
+                        sum[i] += p[i] as u64;
+                    }
+                    count += 1;
+                }
+            }
+            if count > 0 {
+                let avg = Rgba([
+                    (sum[0] / count) as u8,
+                    (sum[1] / count) as u8,
+                    (sum[2] / count) as u8,
+                    (sum[3] / count) as u8,
+                ]);
+                for py in by..ey {
+                    for px in bx..ex {
+                        out.put_pixel(px as u32, py as u32, avg);
+                    }
+                }
+            }
+            bx += block;
+        }
+        by += block;
     }
     DynamicImage::ImageRgba8(out)
 }
@@ -207,32 +789,45 @@ mod tests {
         DynamicImage::ImageRgba8(buf)
     }
 
+    fn recipe(ops: Vec<Op>) -> Recipe {
+        Recipe {
+            version: RECIPE_VERSION,
+            ops,
+        }
+    }
+
     #[test]
     fn resep_deterministik_hash_sama() {
-        let recipe = Recipe {
-            version: RECIPE_VERSION,
-            ops: vec![
-                Op::Rotate { deg: 90 },
-                Op::Color {
-                    exposure: 0.5,
-                    brightness: 10.0,
-                    contrast: 20.0,
-                    saturation: -30.0,
-                },
-                Op::Brush {
-                    points: vec![[5.0, 5.0], [30.0, 20.0]],
-                    radius: 6.0,
-                    color: [245, 197, 24],
-                    opacity: 0.8,
-                },
-                Op::Crop {
-                    x: 2,
-                    y: 2,
-                    w: 30,
-                    h: 30,
-                },
-            ],
-        };
+        let recipe = recipe(vec![
+            Op::Rotate {
+                deg: 90,
+                enabled: true,
+            },
+            Op::Color {
+                exposure: 0.5,
+                brightness: 10.0,
+                contrast: 20.0,
+                saturation: -30.0,
+                temperature: 20.0,
+                tint: -10.0,
+                hue: 15.0,
+                enabled: true,
+            },
+            Op::Brush {
+                points: vec![[5.0, 5.0], [30.0, 20.0]],
+                radius: 6.0,
+                color: [245, 197, 24],
+                opacity: 0.8,
+                enabled: true,
+            },
+            Op::Crop {
+                x: 2,
+                y: 2,
+                w: 30,
+                h: 30,
+                enabled: true,
+            },
+        ]);
         let a = apply_recipe(&sample(), &recipe).unwrap();
         let b = apply_recipe(&sample(), &recipe).unwrap();
         let ea = encode_image(&a, "png", 90).unwrap();
@@ -243,15 +838,151 @@ mod tests {
 
     #[test]
     fn crop_di_luar_gambar_gagal() {
-        let recipe = Recipe {
-            version: RECIPE_VERSION,
-            ops: vec![Op::Crop {
-                x: 999,
-                y: 0,
-                w: 10,
-                h: 10,
-            }],
-        };
+        let recipe = recipe(vec![Op::Crop {
+            x: 999,
+            y: 0,
+            w: 10,
+            h: 10,
+            enabled: true,
+        }]);
         assert!(apply_recipe(&sample(), &recipe).is_err());
+    }
+
+    #[test]
+    fn op_lama_tanpa_enabled_terbaca() {
+        // JSON persis gaya UI spike 0.1.1: tanpa enabled, Color
+        // tanpa temperature/tint/hue.
+        let json = r#"{"version":1,"ops":[
+            {"type":"rotate","deg":90},
+            {"type":"color","exposure":0.5,"brightness":10,"contrast":20,"saturation":-30},
+            {"type":"crop","x":2,"y":2,"w":30,"h":30},
+            {"type":"brush","points":[[5,5],[30,20]],"radius":6,"color":[245,197,24],"opacity":0.8}
+        ]}"#;
+        let parsed: Recipe = serde_json::from_str(json).unwrap();
+        assert!(parsed.ops.iter().all(|op| op.enabled()));
+        let out = apply_recipe(&sample(), &parsed).unwrap();
+        assert_eq!(out.dimensions(), (30, 30));
+    }
+
+    #[test]
+    fn op_baru_dan_enabled_false() {
+        let json = r##"{"version":1,"ops":[
+            {"type":"flip","horizontal":true},
+            {"type":"border","size":4,"color":"#ff0000"},
+            {"type":"effect","kind":"grayscale","amount":1,"enabled":false},
+            {"type":"text","text":"HI","x":2,"y":2,"size":14,"color":"#ffffff"},
+            {"type":"shape","kind":"ellipse","x":40,"y":30,"w":16,"h":12,"color":[0,255,0],"filled":true},
+            {"type":"mosaic","x":0,"y":40,"w":32,"h":16,"block":8}
+        ]}"##;
+        let parsed: Recipe = serde_json::from_str(json).unwrap();
+        let out = apply_recipe(&sample(), &parsed).unwrap();
+        // Border 4 memperbesar 64x48 menjadi 72x56.
+        assert_eq!(out.dimensions(), (72, 56));
+        // Grayscale mati: piksel tengah tetap berwarna.
+        let rgba = out.to_rgba8();
+        let center = rgba.get_pixel(36, 28);
+        assert!(center[0] != center[1] || center[1] != center[2]);
+        // Border merah di pojok.
+        assert_eq!(rgba.get_pixel(0, 0).0, [255, 0, 0, 255]);
+    }
+
+    #[test]
+    fn efek_deterministik() {
+        for (kind, amount) in [
+            ("grayscale", 1.0),
+            ("sepia", 0.8),
+            ("negative", 1.0),
+            ("sharpen", 1.0),
+            ("blur", 3.0),
+            ("vignette", 0.9),
+        ] {
+            let r = recipe(vec![Op::Effect {
+                kind: kind.to_string(),
+                amount,
+                enabled: true,
+            }]);
+            let a = apply_recipe(&sample(), &r).unwrap();
+            let b = apply_recipe(&sample(), &r).unwrap();
+            assert_eq!(
+                sha256_hex(&encode_image(&a, "png", 90).unwrap()),
+                sha256_hex(&encode_image(&b, "png", 90).unwrap()),
+                "efek {kind} tidak deterministik"
+            );
+            assert_eq!(a.dimensions(), (64, 48));
+        }
+        // Grayscale penuh: r sama g sama b.
+        let gray = apply_recipe(
+            &sample(),
+            &recipe(vec![Op::Effect {
+                kind: "grayscale".to_string(),
+                amount: 100.0,
+                enabled: true,
+            }]),
+        )
+        .unwrap()
+        .to_rgba8();
+        let p = gray.get_pixel(10, 10);
+        assert_eq!(p[0], p[1]);
+        assert_eq!(p[1], p[2]);
+        // Negative membalik nilai.
+        let neg = apply_recipe(
+            &sample(),
+            &recipe(vec![Op::Effect {
+                kind: "negative".to_string(),
+                amount: 1.0,
+                enabled: true,
+            }]),
+        )
+        .unwrap()
+        .to_rgba8();
+        assert_eq!(neg.get_pixel(0, 0)[2], 255 - 128);
+        // Efek tidak dikenal gagal jelas.
+        assert!(apply_recipe(
+            &sample(),
+            &recipe(vec![Op::Effect {
+                kind: "ajaib".to_string(),
+                amount: 1.0,
+                enabled: true,
+            }])
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn warna_lanjutan_mengubah_piksel() {
+        let base = sample().to_rgba8();
+        let warm = apply_recipe(
+            &sample(),
+            &recipe(vec![Op::Color {
+                exposure: 0.0,
+                brightness: 0.0,
+                contrast: 0.0,
+                saturation: 0.0,
+                temperature: 100.0,
+                tint: 0.0,
+                hue: 0.0,
+                enabled: true,
+            }]),
+        )
+        .unwrap()
+        .to_rgba8();
+        assert!(warm.get_pixel(10, 10)[0] > base.get_pixel(10, 10)[0]);
+        assert!(warm.get_pixel(10, 10)[2] < base.get_pixel(10, 10)[2]);
+        let shifted = apply_recipe(
+            &sample(),
+            &recipe(vec![Op::Color {
+                exposure: 0.0,
+                brightness: 0.0,
+                contrast: 0.0,
+                saturation: 0.0,
+                temperature: 0.0,
+                tint: 0.0,
+                hue: 120.0,
+                enabled: true,
+            }]),
+        )
+        .unwrap()
+        .to_rgba8();
+        assert_ne!(shifted.get_pixel(30, 10).0, base.get_pixel(30, 10).0);
     }
 }

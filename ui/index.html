@@ -3,180 +3,451 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rovira Dev</title>
+<title>Rovira Dev 0.2.0</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span>
-    <strong>Rovira</strong> <span class="dev-tag">Dev 0.1.1 spike</span>
+    <strong>Rovira</strong> <span class="dev-tag">Dev 0.2.0</span>
   </div>
   <div class="top-actions">
     <button id="langToggle" type="button" aria-label="Bahasa / Language">ID / EN</button>
     <button id="themeToggle" type="button" data-i18n="theme">Tema</button>
+    <button id="settingsBtn" type="button" data-i18n="settings">Pengaturan</button>
   </div>
 </header>
 
 <div class="layout">
   <nav class="rail" aria-label="Modul">
-    <button type="button" class="rail-item active" data-module="viewer" aria-current="true" data-i18n="viewer">Penampil</button>
-    <button type="button" class="rail-item" data-module="editor" data-i18n="editor">Editor</button>
-    <button type="button" class="rail-item" data-module="batch" data-i18n="batch">Batch</button>
-    <button type="button" class="rail-item" disabled aria-disabled="true" title="Modul menyusul sesudah gerbang spike / Module follows after the spike gate" data-i18n="combine">Gabung · spike</button>
-    <button type="button" class="rail-item" disabled aria-disabled="true" title="Modul menyusul sesudah gerbang spike / Module follows after the spike gate" data-i18n="split">Belah · spike</button>
-    <button type="button" class="rail-item" data-module="picker" data-i18n="picker">Pemilih Warna</button>
-    <p class="rail-note" data-i18n="railNote">Spike fondasi. Modul penuh menyusul sesudah gerbang spike.</p>
+    <button type="button" class="rail-item active" data-module="viewer" aria-current="true"><span class="rail-dot" aria-hidden="true"></span><span data-i18n="viewer">Penampil</span></button>
+    <button type="button" class="rail-item" data-module="editor"><span class="rail-dot" aria-hidden="true"></span><span data-i18n="editor">Editor</span></button>
+    <button type="button" class="rail-item" data-module="batch"><span class="rail-dot" aria-hidden="true"></span><span data-i18n="batch">Batch</span></button>
+    <button type="button" class="rail-item" data-module="combine"><span class="rail-dot" aria-hidden="true"></span><span data-i18n="combine">Gabung</span></button>
+    <button type="button" class="rail-item" data-module="split"><span class="rail-dot" aria-hidden="true"></span><span data-i18n="split">Belah</span></button>
+    <button type="button" class="rail-item" data-module="picker"><span class="rail-dot" aria-hidden="true"></span><span data-i18n="picker">Pemilih Warna</span></button>
+    <p class="rail-note" data-i18n="railNote">Foto lokal. Hasil disimpan sebagai salinan. GPS ekspor dihapus.</p>
   </nav>
 
-  <main class="stage-wrap">
-    <section class="open-bar" aria-label="Buka gambar">
-      <label class="grow"><span data-i18n="pathLabel">Path gambar</span>
-        <input id="pathInput" type="text" placeholder="C:\Users\...\foto.jpg" autocomplete="off">
-      </label>
-      <button id="openBtn" type="button" data-i18n="open">Buka</button>
-      <button id="pasteBtn" type="button" data-i18n="paste">Tempel clipboard</button>
-      <span class="hint" data-i18n="dropHint">atau seret berkas dari Explorer ke jendela ini</span>
-    </section>
+  <div class="workspace">
+  <main class="modules">
 
-    <section id="stage" class="stage" tabindex="0" aria-label="Kanvas gambar">
-      <div id="emptyState" class="empty">
-        <p data-i18n="emptyTitle">Belum ada gambar</p>
-        <p class="hint" data-i18n="emptyHint">Buka berkas, seret dari Explorer, atau tempel dari clipboard.</p>
+  <!-- PENAMPIL -->
+  <section class="module-view" id="view-viewer">
+    <div class="stage-wrap">
+      <div class="open-bar">
+        <label class="grow"><span data-i18n="viewerPath">Path berkas atau folder</span>
+          <input id="viewerPath" type="text" placeholder="C:\Users\...\Foto" autocomplete="off"></label>
+        <button id="openFileBtn" type="button" data-i18n="openFile">Buka berkas</button>
+        <button id="scanFolderBtn" type="button" data-i18n="openFolder">Buka folder</button>
+        <button id="pasteBtn" type="button" data-i18n="paste">Tempel clipboard</button>
       </div>
-      <div id="viewport" class="viewport" hidden>
-        <img id="proxyImg" alt="">
-        <canvas id="overlay"></canvas>
+      <div class="toolbar">
+        <label class="inline"><span data-i18n="sort">Urut</span>
+          <select id="sortSelect">
+            <option value="name" data-i18n="sortName">Nama</option>
+            <option value="modified" data-i18n="sortDate">Tanggal</option>
+            <option value="size" data-i18n="sortSize">Ukuran</option>
+            <option value="dimensions" data-i18n="sortDim">Dimensi</option>
+          </select></label>
+        <span id="viewerCount" class="hint"></span>
+        <span class="spacer"></span>
+        <button id="openEditorBtn" type="button" data-i18n="toEditor">Buka di Editor</button>
+        <button id="sendBatchBtn" type="button" data-i18n="toBatch">Kirim ke Batch</button>
+        <button id="sendCombineBtn" type="button" data-i18n="toCombine">Kirim ke Gabung</button>
+        <button id="sendSplitBtn" type="button" data-i18n="toSplit">Kirim ke Belah</button>
+        <button id="sendPickerBtn" type="button" data-i18n="toPicker">Kirim ke Pemilih</button>
       </div>
-    </section>
-
-    <section class="stage-bar">
-      <button id="zoomOut" type="button" aria-label="Zoom keluar">-</button>
-      <span id="zoomLabel">100%</span>
-      <button id="zoomIn" type="button" aria-label="Zoom masuk">+</button>
-      <button id="zoomFit" type="button" data-i18n="fit">Pas layar</button>
-      <button id="tileBtn" type="button" data-i18n="tile">Tile 512 tengah</button>
-      <span id="docInfo" class="hint"></span>
-    </section>
-    <div id="tileBox" class="tile-box" hidden>
-      <img id="tileImg" alt="">
-      <span id="tileInfo" class="hint"></span>
+      <div id="viewerGrid" class="thumb-grid" role="listbox" aria-label="Grid thumbnail" tabindex="0"></div>
+      <p class="hint" data-i18n="viewerHint">Klik memilih dan melihat metadata. Klik dua kali membuka Editor. Seret berkas dari Explorer juga bisa.</p>
     </div>
-  </main>
+    <aside class="panel">
+      <h2 data-i18n="preview">Pratinjau</h2>
+      <div class="preview-box"><img id="viewerPreview" alt=""><p id="viewerPreviewEmpty" class="hint" data-i18n="noSelection">Belum ada pilihan. Buka folder lalu klik thumbnail.</p></div>
+      <h2 data-i18n="metaTitle">Metadata</h2>
+      <dl id="viewerMeta" class="meta"></dl>
+    </aside>
+  </section>
 
-  <aside class="panel">
-    <section id="editSection" tabindex="-1">
-      <h2 data-i18n="editTitle">Resep edit</h2>
+  <!-- EDITOR -->
+  <section class="module-view" id="view-editor" hidden>
+    <div class="stage-wrap">
+      <div class="open-bar">
+        <label class="grow"><span data-i18n="pathLabel">Path gambar</span>
+          <input id="editorPath" type="text" placeholder="C:\Users\...\foto.jpg" autocomplete="off"></label>
+        <button id="openEditorPathBtn" type="button" data-i18n="open">Buka</button>
+        <span class="hint" data-i18n="dropHint">atau seret berkas dari Explorer ke jendela ini</span>
+      </div>
+      <section id="stage" class="stage" tabindex="0" data-i18n-aria="canvasLabel" aria-label="Kanvas gambar">
+        <div id="emptyState" class="empty">
+          <p data-i18n="emptyTitle">Belum ada gambar</p>
+          <p class="hint" data-i18n="emptyHint">Buka berkas, seret dari Explorer, atau tempel dari clipboard.</p>
+        </div>
+        <div id="viewport" class="viewport" hidden>
+          <img id="proxyImg" alt="">
+          <canvas id="overlay"></canvas>
+        </div>
+      </section>
+      <div class="toolbar">
+        <button id="zoomOut" type="button" aria-label="Zoom -">-</button>
+        <span id="zoomLabel">100%</span>
+        <button id="zoomIn" type="button" aria-label="Zoom +">+</button>
+        <button id="zoomFit" type="button" data-i18n="fit">Pas layar</button>
+        <button id="zoom100Btn" type="button">100%</button>
+        <button id="beforeAfterBtn" type="button" data-i18n="beforeAfter">Tahan: sebelum</button>
+        <button id="tileBtn" type="button" data-i18n="tile">Tile 512 tengah</button>
+        <span id="docInfo" class="hint"></span>
+      </div>
+      <div id="tileBox" class="tile-box" hidden>
+        <img id="tileImg" alt=""><span id="tileInfo" class="hint"></span>
+      </div>
+    </div>
+    <aside class="panel">
       <div class="row">
-        <button id="rotateBtn" type="button" data-i18n="rotate">Putar 90</button>
         <button id="undoBtn" type="button">Undo</button>
         <button id="redoBtn" type="button">Redo</button>
-        <button id="resetBtn" type="button" data-i18n="reset">Reset</button>
+        <button id="resetBtn" type="button" data-i18n="reset">Reset resep</button>
       </div>
-      <label><span data-i18n="exposure">Exposure</span> <output id="exposureVal">0</output>
-        <input id="exposure" type="range" min="-2" max="2" step="0.05" value="0"></label>
-      <label><span data-i18n="brightness">Kecerahan</span> <output id="brightnessVal">0</output>
-        <input id="brightness" type="range" min="-100" max="100" step="1" value="0"></label>
-      <label><span data-i18n="contrast">Kontras</span> <output id="contrastVal">0</output>
-        <input id="contrast" type="range" min="-100" max="100" step="1" value="0"></label>
-      <label><span data-i18n="saturation">Saturasi</span> <output id="saturationVal">0</output>
-        <input id="saturation" type="range" min="-100" max="100" step="1" value="0"></label>
-      <p class="hint" data-i18n="sliderHint">Geser: pratinjau CSS. Lepas: Rust render final.</p>
-      <div class="grid2">
-        <label><span data-i18n="cropW">Crop lebar %</span>
-          <input id="cropW" type="number" min="10" max="100" value="100"></label>
-        <label><span data-i18n="cropH">Crop tinggi %</span>
-          <input id="cropH" type="number" min="10" max="100" value="100"></label>
+      <div class="group-tabs" role="tablist">
+        <button type="button" class="group-tab active" data-group="crop" data-i18n="groupCrop">Potong</button>
+        <button type="button" class="group-tab" data-group="color" data-i18n="groupColor">Warna</button>
+        <button type="button" class="group-tab" data-group="effect" data-i18n="groupEffect">Efek</button>
+        <button type="button" class="group-tab" data-group="object" data-i18n="groupObject">Objek</button>
+        <button type="button" class="group-tab" data-group="brush" data-i18n="groupBrush">Kuas</button>
       </div>
-      <button id="cropBtn" type="button" data-i18n="cropApply">Terapkan crop tengah</button>
-      <div class="grid2">
-        <label><span data-i18n="resizeW">Resize lebar</span>
-          <input id="resizeW" type="number" min="1" placeholder="1920"></label>
-        <label><span data-i18n="resizeH">Resize tinggi</span>
-          <input id="resizeH" type="number" min="1" placeholder="1080"></label>
-      </div>
-      <button id="resizeBtn" type="button" data-i18n="resizeApply">Terapkan resize</button>
-      <ol id="recipeList" class="recipe-list" aria-label="Daftar operasi resep"></ol>
-    </section>
 
-    <section id="brushSection" tabindex="-1">
-      <h2 data-i18n="brushTitle">Kuas</h2>
-      <div class="row">
-        <button id="brushToggle" type="button" aria-pressed="false" data-i18n="brushMode">Mode kuas</button>
-        <input id="brushColor" type="color" value="#f5c518" aria-label="Warna kuas">
-      </div>
-      <label><span data-i18n="brushSize">Ukuran kuas</span> <output id="brushSizeVal">40</output>
-        <input id="brushSize" type="range" min="2" max="300" step="1" value="40"></label>
-      <label><span data-i18n="brushOpacity">Opacity</span> <output id="brushOpacityVal">80</output>
-        <input id="brushOpacity" type="range" min="5" max="100" step="1" value="80"></label>
-    </section>
+      <section class="group-panel" id="group-crop">
+        <div class="row">
+          <button id="rotateLBtn" type="button" data-i18n="rotateL">Putar -90</button>
+          <button id="rotateRBtn" type="button" data-i18n="rotateR">Putar 90</button>
+          <button id="flipHBtn" type="button" data-i18n="flipH">Balik mendatar</button>
+          <button id="flipVBtn" type="button" data-i18n="flipV">Balik tegak</button>
+        </div>
+        <div class="grid2">
+          <label><span data-i18n="cropW">Crop lebar %</span><input id="cropW" type="number" min="10" max="100" value="80"></label>
+          <label><span data-i18n="cropH">Crop tinggi %</span><input id="cropH" type="number" min="10" max="100" value="80"></label>
+        </div>
+        <button id="cropBtn" type="button" data-i18n="cropApply">Terapkan crop tengah</button>
+        <div class="grid2">
+          <label><span data-i18n="resizeW">Resize lebar</span><input id="resizeW" type="number" min="1" placeholder="1920"></label>
+          <label><span data-i18n="resizeH">Resize tinggi</span><input id="resizeH" type="number" min="1" placeholder="1080"></label>
+        </div>
+        <button id="resizeBtn" type="button" data-i18n="resizeApply">Terapkan resize</button>
+        <div class="grid2">
+          <label><span data-i18n="borderSize">Bingkai px</span><input id="borderSize" type="number" min="1" value="24"></label>
+          <label><span data-i18n="borderColor">Warna bingkai</span><input id="borderColor" type="color" value="#ffffff"></label>
+        </div>
+        <button id="borderBtn" type="button" data-i18n="borderApply">Tambah bingkai</button>
+      </section>
 
-    <section id="pickerSection" tabindex="-1">
-      <h2 data-i18n="pickerTitle">Pemilih warna</h2>
-      <div class="row">
-        <button id="pickerToggle" type="button" aria-pressed="false" data-i18n="pickerMode">Mode pipet</button>
-        <span id="pickedSwatch" class="swatch" aria-hidden="true"></span>
-        <code id="pickedHex">#------</code>
-        <button id="copyHexBtn" type="button" data-i18n="copy">Salin</button>
-      </div>
-    </section>
+      <section class="group-panel" id="group-color" hidden>
+        <label><span data-i18n="exposure">Exposure</span> <output id="exposureVal">0</output>
+          <input id="exposure" type="range" min="-2" max="2" step="0.05" value="0"></label>
+        <label><span data-i18n="brightness">Kecerahan</span> <output id="brightnessVal">0</output>
+          <input id="brightness" type="range" min="-100" max="100" step="1" value="0"></label>
+        <label><span data-i18n="contrast">Kontras</span> <output id="contrastVal">0</output>
+          <input id="contrast" type="range" min="-100" max="100" step="1" value="0"></label>
+        <label><span data-i18n="saturation">Saturasi</span> <output id="saturationVal">0</output>
+          <input id="saturation" type="range" min="-100" max="100" step="1" value="0"></label>
+        <label><span data-i18n="temperature">Temperatur</span> <output id="temperatureVal">0</output>
+          <input id="temperature" type="range" min="-100" max="100" step="1" value="0"></label>
+        <label><span data-i18n="tint">Tint</span> <output id="tintVal">0</output>
+          <input id="tint" type="range" min="-100" max="100" step="1" value="0"></label>
+        <label><span data-i18n="hue">Hue</span> <output id="hueVal">0</output>
+          <input id="hue" type="range" min="-180" max="180" step="1" value="0"></label>
+        <button id="colorResetBtn" type="button" data-i18n="colorReset">Nolkan warna</button>
+        <p class="hint" data-i18n="sliderHint">Geser: pratinjau CSS. Lepas: Rust render final.</p>
+        <h3 data-i18n="histogram">Histogram</h3>
+        <canvas id="histCanvas" width="280" height="90"></canvas>
+        <button id="histBtn" type="button" data-i18n="histRefresh">Muat histogram</button>
+      </section>
 
-    <section id="exportSection" tabindex="-1">
-      <h2 data-i18n="exportTitle">Ekspor salinan</h2>
-      <label><span data-i18n="outDir">Folder tujuan</span>
-        <input id="outDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
-      <label><span data-i18n="fileName">Nama berkas</span>
-        <input id="fileName" type="text" value="hasil" autocomplete="off"></label>
+      <section class="group-panel" id="group-effect" hidden>
+        <label><span data-i18n="effectAmount">Kekuatan efek</span> <output id="effectAmountVal">70</output>
+          <input id="effectAmount" type="range" min="1" max="100" step="1" value="70"></label>
+        <div class="row">
+          <button type="button" data-effect="grayscale" data-i18n="fxGrayscale">Grayscale</button>
+          <button type="button" data-effect="sepia" data-i18n="fxSepia">Sepia</button>
+          <button type="button" data-effect="negative" data-i18n="fxNegative">Negatif</button>
+          <button type="button" data-effect="sharpen" data-i18n="fxSharpen">Tajamkan</button>
+          <button type="button" data-effect="blur" data-i18n="fxBlur">Blur</button>
+          <button type="button" data-effect="vignette" data-i18n="fxVignette">Vignette</button>
+        </div>
+        <p class="hint" data-i18n="effectHint">Efek masuk daftar resep dan bisa dimatikan per operasi.</p>
+      </section>
+
+      <section class="group-panel" id="group-object" hidden>
+        <label><span data-i18n="textContent">Teks</span><input id="objText" type="text" placeholder="Rovira"></label>
+        <div class="grid2">
+          <label><span data-i18n="textSize">Ukuran teks px</span><input id="objTextSize" type="number" min="8" value="64"></label>
+          <label><span data-i18n="objColor">Warna objek</span><input id="objColor" type="color" value="#f5c518"></label>
+          <label><span data-i18n="posX">Posisi X %</span><input id="objX" type="number" min="0" max="100" value="10"></label>
+          <label><span data-i18n="posY">Posisi Y %</span><input id="objY" type="number" min="0" max="100" value="85"></label>
+        </div>
+        <button id="addTextBtn" type="button" data-i18n="addText">Tambah teks</button>
+        <div class="grid2">
+          <label><span data-i18n="shapeKind">Bentuk</span>
+            <select id="shapeKind">
+              <option value="rect" data-i18n="shapeRect">Kotak</option>
+              <option value="ellipse" data-i18n="shapeEllipse">Elips</option>
+            </select></label>
+          <label class="check"><input id="shapeFilled" type="checkbox" checked><span data-i18n="shapeFilled">Isi penuh</span></label>
+          <label><span data-i18n="shapeW">Lebar bentuk %</span><input id="shapeW" type="number" min="1" max="100" value="30"></label>
+          <label><span data-i18n="shapeH">Tinggi bentuk %</span><input id="shapeH" type="number" min="1" max="100" value="20"></label>
+        </div>
+        <button id="addShapeBtn" type="button" data-i18n="addShape">Tambah bentuk</button>
+        <div class="grid2">
+          <label><span data-i18n="mosaicArea">Area mosaic tengah %</span><input id="mosaicArea" type="number" min="5" max="100" value="40"></label>
+          <label><span data-i18n="mosaicBlock">Blok mosaic px</span><input id="mosaicBlock" type="number" min="2" value="24"></label>
+        </div>
+        <button id="mosaicBtn" type="button" data-i18n="mosaicApply">Terapkan mosaic tengah</button>
+      </section>
+
+      <section class="group-panel" id="group-brush" hidden>
+        <div class="row">
+          <button id="brushToggle" type="button" aria-pressed="false" data-i18n="brushMode">Mode kuas</button>
+          <input id="brushColor" type="color" value="#f5c518" data-i18n-aria="brushColor" aria-label="Warna kuas">
+        </div>
+        <label><span data-i18n="brushSize">Ukuran kuas</span> <output id="brushSizeVal">40</output>
+          <input id="brushSize" type="range" min="2" max="300" step="1" value="40"></label>
+        <label><span data-i18n="brushOpacity">Opacity</span> <output id="brushOpacityVal">80</output>
+          <input id="brushOpacity" type="range" min="5" max="100" step="1" value="80"></label>
+        <p class="hint" data-i18n="brushHint">Seret di gambar untuk menggores. Tahan Spasi untuk pan.</p>
+      </section>
+
+      <section class="panel-block">
+        <h2 data-i18n="recipeTitle">Daftar resep</h2>
+        <ol id="recipeList" class="recipe-list"></ol>
+        <p id="recipeEmpty" class="hint" data-i18n="recipeEmpty">Belum ada operasi. Centang untuk mengaktifkan atau mematikan operasi.</p>
+      </section>
+
+      <section class="panel-block">
+        <h2 data-i18n="metaTitle">Metadata</h2>
+        <dl id="metaList" class="meta"></dl>
+        <label class="check"><input id="showGps" type="checkbox"><span data-i18n="showGps">Tampilkan GPS</span></label>
+        <p id="gpsText" class="mono" hidden></p>
+      </section>
+
+      <section class="panel-block">
+        <h2 data-i18n="exportTitle">Ekspor salinan</h2>
+        <label><span data-i18n="outDir">Folder tujuan</span><input id="outDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
+        <label><span data-i18n="fileName">Nama berkas</span><input id="fileName" type="text" value="hasil" autocomplete="off"></label>
+        <div class="grid2">
+          <label><span data-i18n="format">Format</span>
+            <select id="exportFormat"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF</option></select></label>
+          <label><span data-i18n="quality">Kualitas</span><input id="exportQuality" type="number" min="1" max="100" value="90"></label>
+        </div>
+        <button id="exportBtn" type="button" class="primary" data-i18n="export">Ekspor</button>
+        <p class="hint" data-i18n="exportHint">Berkas asli tidak ditimpa. GPS dan metadata tidak ikut.</p>
+        <p id="exportInfo" class="mono"></p>
+      </section>
+
+      <section class="panel-block">
+        <h2 data-i18n="projectTitle">Proyek .rovira</h2>
+        <label><span data-i18n="projectPath">Path proyek</span><input id="projectPath" type="text" placeholder="C:\Users\...\edit.rovira" autocomplete="off"></label>
+        <div class="row">
+          <button id="saveProjectBtn" type="button" data-i18n="projectSave">Simpan proyek</button>
+          <button id="openProjectBtn" type="button" data-i18n="projectOpen">Buka proyek</button>
+        </div>
+        <p class="hint" data-i18n="projectHint">Resep tersimpan otomatis di aplikasi ini dan dipulihkan saat mulai.</p>
+      </section>
+    </aside>
+  </section>
+
+  <!-- BATCH -->
+  <section class="module-view" id="view-batch" hidden>
+    <div class="stage-wrap">
+      <label><span data-i18n="batchPaths">Path berkas, satu per baris</span>
+        <textarea id="batchPaths" rows="7" placeholder="C:\...\a.jpg&#10;C:\...\b.png"></textarea></label>
+      <div class="toolbar">
+        <button id="addViewerBatchBtn" type="button" data-i18n="addSelected">Tambah pilihan Penampil</button>
+        <button id="addFolderBatchBtn" type="button" data-i18n="addFolderAll">Tambah semua folder</button>
+        <button id="clearBatchBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
+        <button id="batchPreviewBtn" type="button" data-i18n="previewOne">Pratinjau satu</button>
+        <span id="batchCount" class="hint"></span>
+      </div>
+      <div class="preview-box tall"><img id="batchPreview" alt=""><p id="batchPreviewInfo" class="hint" data-i18n="batchPreviewHint">Pratinjau berkas pertama tampil di sini.</p></div>
+      <h2 data-i18n="queueTitle">Antre</h2>
+      <ul id="batchList" class="batch-list"></ul>
+      <pre id="batchInfo" class="report"></pre>
+    </div>
+    <aside class="panel">
+      <h2 data-i18n="presetTitle">Preset</h2>
+      <label><span data-i18n="preset">Preset</span>
+        <select id="batchPreset">
+          <option value="web" data-i18n="presetWeb">Web, sisi maks 1920 JPEG</option>
+          <option value="marketplace" data-i18n="presetMarket">Marketplace, sisi maks 1200 JPEG</option>
+          <option value="convert" data-i18n="presetConvert">Konversi WebP</option>
+          <option value="rename" data-i18n="presetRename">Rename urut</option>
+          <option value="watermark" data-i18n="presetWatermark">Watermark teks</option>
+        </select></label>
+      <button id="applyPresetBtn" type="button" data-i18n="presetApply">Pakai preset</button>
+      <h2 data-i18n="stepsTitle">Langkah</h2>
+      <label class="check"><input id="stepResize" type="checkbox" checked><span data-i18n="stepResize">Resize</span></label>
+      <label class="check"><input id="stepFormat" type="checkbox" checked><span data-i18n="stepFormat">Format dan kualitas</span></label>
+      <label class="check"><input id="stepRename" type="checkbox"><span data-i18n="stepRename">Rename</span></label>
+      <label class="check"><input id="stepWatermark" type="checkbox"><span data-i18n="stepWatermark">Watermark</span></label>
+      <label><span data-i18n="resizeMaxSide">Sisi terpanjang maks px</span><input id="resizeMaxSide" type="number" min="16" value="1920"></label>
+      <label><span data-i18n="renamePattern">Pola rename</span><input id="renamePattern" type="text" value="rovira-{n}" autocomplete="off"></label>
+      <label><span data-i18n="watermarkText">Teks watermark</span><input id="watermarkText" type="text" placeholder="Rovira" autocomplete="off"></label>
+      <label><span data-i18n="watermarkOpacity">Opacity watermark %</span><input id="watermarkOpacity" type="number" min="1" max="100" value="35"></label>
+      <label><span data-i18n="batchOut">Folder tujuan batch</span><input id="batchOut" type="text" placeholder="C:\Users\...\RoviraBatch" autocomplete="off"></label>
       <div class="grid2">
         <label><span data-i18n="format">Format</span>
-          <select id="exportFormat">
-            <option value="jpeg">JPEG</option>
-            <option value="png">PNG</option>
-            <option value="webp">WebP</option>
-            <option value="bmp">BMP</option>
-            <option value="tiff">TIFF</option>
-            <option value="gif">GIF</option>
-          </select></label>
-        <label><span data-i18n="quality">Kualitas JPEG</span>
-          <input id="exportQuality" type="number" min="1" max="100" value="90"></label>
+          <select id="batchFormat"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF</option></select></label>
+        <label><span data-i18n="quality">Kualitas</span><input id="batchQuality" type="number" min="1" max="100" value="85"></label>
       </div>
-      <button id="exportBtn" type="button" data-i18n="export">Ekspor</button>
-      <p class="hint" data-i18n="exportHint">Berkas asli tidak ditimpa. GPS dan metadata tidak ikut.</p>
-      <p id="exportInfo" class="mono"></p>
-    </section>
-
-    <section id="batchSection" tabindex="-1">
-      <h2 data-i18n="batchTitle">Batch antre</h2>
-      <label><span data-i18n="batchPaths">Path berkas, satu per baris</span>
-        <textarea id="batchPaths" rows="5" placeholder="C:\...\a.jpg&#10;C:\...\b.png"></textarea></label>
-      <label><span data-i18n="batchOut">Folder tujuan batch</span>
-        <input id="batchOut" type="text" placeholder="C:\Users\...\RoviraBatch" autocomplete="off"></label>
+      <p class="hint" data-i18n="batchRecipeHint">Resep Editor yang aktif ikut diterapkan ke semua berkas.</p>
       <div class="row">
-        <button id="batchStart" type="button" data-i18n="batchRun">Jalankan batch</button>
+        <button id="batchStart" type="button" class="primary" data-i18n="batchRun">Jalankan batch</button>
         <button id="batchCancel" type="button" data-i18n="batchCancel">Batalkan</button>
+        <button id="batchRetryBtn" type="button" data-i18n="batchRetry">Coba lagi gagal</button>
+        <button id="copyReportBtn" type="button" data-i18n="copyReport">Salin laporan</button>
       </div>
-      <p class="hint" data-i18n="batchHint">Resep dan format ekspor di atas dipakai untuk semua berkas.</p>
-      <ul id="batchList" class="batch-list"></ul>
-      <p id="batchInfo" class="mono"></p>
-    </section>
+    </aside>
+  </section>
 
-    <section id="metaSection" tabindex="-1">
-      <h2 data-i18n="metaTitle">Metadata</h2>
-      <dl id="metaList" class="meta"></dl>
-      <label class="check"><input id="showGps" type="checkbox">
-        <span data-i18n="showGps">Tampilkan GPS</span></label>
-      <p id="gpsText" class="mono" hidden></p>
-    </section>
+  <!-- GABUNG -->
+  <section class="module-view" id="view-combine" hidden>
+    <div class="stage-wrap">
+      <h2 data-i18n="combineListTitle">Urutan gambar</h2>
+      <ol id="combineList" class="path-list"></ol>
+      <p id="combineEmpty" class="hint" data-i18n="combineEmpty">Belum ada gambar. Tambah path atau kirim dari Penampil.</p>
+      <div class="preview-box tall"><img id="combinePreview" alt=""><p id="combinePreviewEmpty" class="hint" data-i18n="combinePreviewHint">Pratinjau gabungan tampil di sini.</p></div>
+      <p id="combineInfo" class="mono"></p>
+    </div>
+    <aside class="panel">
+      <label><span data-i18n="combinePath">Path gambar</span><input id="combinePath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
+      <div class="row">
+        <button id="addCombineBtn" type="button" data-i18n="add">Tambah</button>
+        <button id="addViewerCombineBtn" type="button" data-i18n="addSelected">Tambah pilihan Penampil</button>
+        <button id="clearCombineBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
+      </div>
+      <label><span data-i18n="combineMode">Mode</span>
+        <select id="combineMode">
+          <option value="vertical" data-i18n="modeVertical">Vertikal</option>
+          <option value="horizontal" data-i18n="modeHorizontal">Horizontal</option>
+          <option value="grid" data-i18n="modeGrid">Grid</option>
+        </select></label>
+      <div class="grid2">
+        <label><span data-i18n="cols">Kolom grid</span><input id="combineCols" type="number" min="1" max="12" value="3"></label>
+        <label><span data-i18n="gap">Jarak px</span><input id="combineGap" type="number" min="0" value="12"></label>
+        <label><span data-i18n="bg">Latar</span><input id="combineBg" type="color" value="#111418"></label>
+        <label class="check"><input id="combineLabel" type="checkbox"><span data-i18n="labelName">Label nama berkas</span></label>
+      </div>
+      <button id="combinePreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
+      <h2 data-i18n="exportTitle">Ekspor salinan</h2>
+      <label><span data-i18n="outDir">Folder tujuan</span><input id="combineOut" type="text" autocomplete="off"></label>
+      <label><span data-i18n="fileName">Nama berkas</span><input id="combineName" type="text" value="gabungan" autocomplete="off"></label>
+      <div class="grid2">
+        <label><span data-i18n="format">Format</span>
+          <select id="combineFormat"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF</option></select></label>
+        <label><span data-i18n="quality">Kualitas</span><input id="combineQuality" type="number" min="1" max="100" value="90"></label>
+      </div>
+      <button id="combineExportBtn" type="button" class="primary" data-i18n="export">Ekspor</button>
+      <p id="combineExportInfo" class="mono"></p>
+    </aside>
+  </section>
 
-    <section id="reportSection" tabindex="-1">
-      <h2 data-i18n="reportTitle">Laporan spike</h2>
-      <button id="reportBtn" type="button" data-i18n="reportRefresh">Muat laporan</button>
-      <pre id="reportBox" class="report"></pre>
-    </section>
-  </aside>
+  <!-- BELAH -->
+  <section class="module-view" id="view-split" hidden>
+    <div class="stage-wrap">
+      <div class="preview-box tall split-box">
+        <div id="splitWrap" class="split-wrap" hidden>
+          <img id="splitPreview" alt=""><canvas id="splitOverlay"></canvas>
+        </div>
+        <p id="splitPreviewEmpty" class="hint" data-i18n="splitPreviewHint">Pratinjau petak tampil di sini.</p>
+      </div>
+      <p id="splitInfo" class="mono"></p>
+      <pre id="splitResult" class="report"></pre>
+    </div>
+    <aside class="panel">
+      <label><span data-i18n="pathLabel">Path gambar</span><input id="splitPath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
+      <button id="splitUseCurrentBtn" type="button" data-i18n="useCurrent">Pakai gambar terbuka</button>
+      <div class="grid2">
+        <label><span data-i18n="rows">Baris</span><input id="splitRows" type="number" min="1" max="20" value="3"></label>
+        <label><span data-i18n="cols">Kolom grid</span><input id="splitCols" type="number" min="1" max="20" value="3"></label>
+        <label><span data-i18n="gap">Jarak px</span><input id="splitGap" type="number" min="0" value="0"></label>
+        <label><span data-i18n="overlap">Tumpang tindih px</span><input id="splitOverlap" type="number" min="0" value="0"></label>
+      </div>
+      <button id="splitPreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
+      <h2 data-i18n="exportTitle">Ekspor salinan</h2>
+      <label><span data-i18n="outDir">Folder tujuan</span><input id="splitOut" type="text" autocomplete="off"></label>
+      <label><span data-i18n="baseName">Nama dasar</span><input id="splitBase" type="text" value="belah" autocomplete="off"></label>
+      <div class="grid2">
+        <label><span data-i18n="format">Format</span>
+          <select id="splitFormat"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF</option></select></label>
+        <label><span data-i18n="quality">Kualitas</span><input id="splitQuality" type="number" min="1" max="100" value="90"></label>
+      </div>
+      <button id="splitExportBtn" type="button" class="primary" data-i18n="export">Ekspor</button>
+    </aside>
+  </section>
+
+  <!-- PEMILIH WARNA -->
+  <section class="module-view" id="view-picker" hidden>
+    <div class="stage-wrap">
+      <div class="toolbar">
+        <button id="pickerUseCurrentBtn" type="button" data-i18n="useCurrent">Pakai gambar terbuka</button>
+        <button id="pickerUseSelectedBtn" type="button" data-i18n="useSelected">Pakai pilihan Penampil</button>
+        <span class="hint" data-i18n="pickerHint">Klik gambar untuk mengambil warna. Gerakkan kursor untuk loupe.</span>
+      </div>
+      <div id="pickerStage" class="preview-box tall picker-stage">
+        <img id="pickerImg" alt="">
+        <p id="pickerEmpty" class="hint" data-i18n="pickerEmpty">Belum ada gambar. Buka gambar dulu di Penampil atau Editor.</p>
+        <canvas id="pickerLoupe" width="150" height="150" hidden></canvas>
+      </div>
+    </div>
+    <aside class="panel">
+      <h2 data-i18n="pickerTitle">Pemilih warna</h2>
+      <div class="row"><span id="pickedSwatch" class="swatch big" aria-hidden="true"></span>
+        <code id="pickedHex">#------</code></div>
+      <dl class="meta">
+        <dt>RGB</dt><dd><code id="pickedRgb">-</code></dd>
+        <dt>HSL</dt><dd><code id="pickedHsl">-</code></dd>
+        <dt data-i18n="alpha">Alpha</dt><dd><code id="pickedAlpha">-</code></dd>
+      </dl>
+      <div class="row">
+        <button id="copyHexBtn" type="button" data-i18n="copyHex">Salin HEX</button>
+        <button id="copyRgbBtn" type="button" data-i18n="copyRgb">Salin RGB</button>
+        <button id="copyHslBtn" type="button" data-i18n="copyHsl">Salin HSL</button>
+      </div>
+      <h2 data-i18n="colorHistory">Riwayat warna</h2>
+      <div id="colorHistory" class="swatch-row"></div>
+      <button id="clearColorHistoryBtn" type="button" data-i18n="clearHistory">Hapus riwayat warna</button>
+    </aside>
+  </section>
+  </main>
+
+  <section class="filmstrip-bar" aria-label="Filmstrip">
+    <span class="filmstrip-label" data-i18n="filmstrip">Filmstrip</span>
+    <div id="filmstrip" class="filmstrip"></div>
+    <span id="filmstripEmpty" class="hint" data-i18n="filmstripEmpty">Buka folder di Penampil untuk mengisi filmstrip.</span>
+  </section>
+  </div>
 </div>
 
+<section id="settingsPanel" class="settings-panel" hidden aria-label="Pengaturan">
+  <div class="row spread"><h2 data-i18n="settings">Pengaturan</h2>
+    <button id="closeSettingsBtn" type="button" data-i18n="close">Tutup</button></div>
+  <label><span data-i18n="language">Bahasa</span>
+    <select id="langSelect"><option value="id">Indonesia</option><option value="en">English</option></select></label>
+  <label><span data-i18n="theme">Tema</span>
+    <select id="themeSelect"><option value="dark" data-i18n="themeDark">Gelap</option><option value="light" data-i18n="themeLight">Terang</option></select></label>
+  <label><span data-i18n="defaultOut">Folder tujuan bawaan</span>
+    <input id="defaultOutDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
+  <label class="check"><input id="gpsFixed" type="checkbox" checked disabled>
+    <span data-i18n="gpsFixed">GPS dihapus dari ekspor (tetap)</span></label>
+  <p class="hint" data-i18n="gpsFixedHint">Pilihan ini tidak bisa dimatikan pada Dev 0.2.0.</p>
+  <h3 data-i18n="recentPaths">Riwayat path</h3>
+  <ul id="recentPathsList" class="path-list small"></ul>
+  <button id="clearRecentBtn" type="button" data-i18n="clearRecent">Hapus riwayat path</button>
+  <h3 data-i18n="reportTitle">Laporan spike</h3>
+  <button id="reportBtn" type="button" data-i18n="reportRefresh">Muat laporan</button>
+  <pre id="reportBox" class="report"></pre>
+</section>
+
 <footer class="statusbar">
-  <span id="statusText" data-i18n="ready">Siap</span>
+  <span id="statusText" role="status">Siap</span>
   <span id="statusRight" class="hint"></span>
 </footer>
 
