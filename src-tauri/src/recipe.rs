@@ -33,6 +33,36 @@ fn default_block() -> u32 {
     12
 }
 
+fn default_white() -> u8 {
+    255
+}
+
+fn default_gamma() -> f32 {
+    1.0
+}
+
+fn default_opacity() -> f32 {
+    1.0
+}
+
+fn default_sticker_size() -> u32 {
+    160
+}
+
+fn default_frame_size() -> u32 {
+    24
+}
+
+/// Opacity UI: 0..1, atau persen 1..100 bila di atas 1.
+pub fn opacity_fraction(value: Option<f32>, fallback: f32) -> f32 {
+    match value {
+        None => fallback.clamp(0.0, 1.0),
+        Some(v) if v.is_nan() => fallback.clamp(0.0, 1.0),
+        Some(v) if v > 1.0 => (v / 100.0).clamp(0.0, 1.0),
+        Some(v) => v.clamp(0.0, 1.0),
+    }
+}
+
 /// Warna operasi: hex "#rrggbb" dari UI baru, atau array RGB/RGBA.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -145,11 +175,33 @@ pub enum Op {
         text: String,
         x: i32,
         y: i32,
-        /// Tinggi huruf target piksel. Skala bitmap = size/7.
+        /// Tinggi huruf target piksel (font sistem) atau skala
+        /// bitmap = size/7 pada fallback.
         #[serde(default = "default_text_size")]
         size: u32,
         #[serde(default)]
         color: ColorSpec,
+        /// Keluarga font sistem; kosong = font bawaan sistem.
+        /// Tidak ketemu = huruf bitmap orisinal (fallback jujur).
+        #[serde(default)]
+        font_family: Option<String>,
+        #[serde(default)]
+        bold: bool,
+        #[serde(default)]
+        italic: bool,
+        /// Opacity 0..1 (di atas 1 dibaca persen).
+        #[serde(default)]
+        opacity: Option<f32>,
+        #[serde(default)]
+        outline_color: Option<ColorSpec>,
+        #[serde(default)]
+        outline_width: u32,
+        #[serde(default)]
+        shadow_color: Option<ColorSpec>,
+        #[serde(default)]
+        shadow_dx: i32,
+        #[serde(default)]
+        shadow_dy: i32,
         #[serde(default = "default_true")]
         enabled: bool,
     },
@@ -209,6 +261,98 @@ pub enum Op {
         #[serde(default = "default_true")]
         enabled: bool,
     },
+    /// Preset filter 0.7 (lihat FILTER_PRESETS). amount 0..100
+    /// menskalakan semua parameter preset secara monoton.
+    Filter {
+        preset: String,
+        #[serde(default = "default_amount")]
+        amount: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Level: titik hitam/putih masukan, gamma, titik keluaran.
+    Levels {
+        #[serde(default)]
+        black: u8,
+        #[serde(default = "default_white")]
+        white: u8,
+        #[serde(default = "default_gamma")]
+        gamma: f32,
+        #[serde(default)]
+        out_black: u8,
+        #[serde(default = "default_white")]
+        out_white: u8,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Kurva tonal: titik [masukan 0..255, keluaran 0..255],
+    /// diinterpolasi linear dan dijepit monoton di ujung.
+    Curves {
+        points: Vec<[f32; 2]>,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Clone stamp: salin piksel dari titik tujuan digeser
+    /// (dx, dy) ke sepanjang titik goresan, tepi lunak.
+    CloneStamp {
+        points: Vec<[f32; 2]>,
+        radius: f32,
+        dx: f32,
+        dy: f32,
+        #[serde(default = "default_opacity")]
+        opacity: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Healing dasar: isi goresan dengan warna rata-rata cincin
+    /// di sekelilingnya, tekstur lokal dipertahankan sebagian.
+    Healing {
+        points: Vec<[f32; 2]>,
+        radius: f32,
+        #[serde(default = "default_opacity")]
+        opacity: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Red eye dasar: piksel merah dominan di lingkaran
+    /// didesaturasi ke abu-abu gelap.
+    RedEye {
+        x: f32,
+        y: f32,
+        radius: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Stiker orisinal prosedural (draw::STICKER_KINDS).
+    /// x,y titik tengah.
+    Sticker {
+        kind: String,
+        x: i32,
+        y: i32,
+        #[serde(default = "default_sticker_size")]
+        size: u32,
+        #[serde(default)]
+        color: ColorSpec,
+        #[serde(default)]
+        opacity: Option<f32>,
+        #[serde(default)]
+        rotation: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Frame orisinal (draw::FRAME_KINDS). Polaroid memperluas
+    /// kanvas; yang lain digambar di atas tepi gambar.
+    Frame {
+        kind: String,
+        #[serde(default = "default_frame_size")]
+        size: u32,
+        #[serde(default)]
+        color: ColorSpec,
+        #[serde(default)]
+        opacity: Option<f32>,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
 }
 
 impl Op {
@@ -227,7 +371,15 @@ impl Op {
             | Op::Brush { enabled, .. }
             | Op::Straighten { enabled, .. }
             | Op::AutoEnhance { enabled, .. }
-            | Op::CutOut { enabled, .. } => *enabled,
+            | Op::CutOut { enabled, .. }
+            | Op::Filter { enabled, .. }
+            | Op::Levels { enabled, .. }
+            | Op::Curves { enabled, .. }
+            | Op::CloneStamp { enabled, .. }
+            | Op::Healing { enabled, .. }
+            | Op::RedEye { enabled, .. }
+            | Op::Sticker { enabled, .. }
+            | Op::Frame { enabled, .. } => *enabled,
         }
     }
 }
@@ -306,11 +458,86 @@ fn apply_op(img: DynamicImage, op: &Op) -> Result<DynamicImage, String> {
             y,
             size,
             color,
+            font_family,
+            bold,
+            italic,
+            opacity,
+            outline_color,
+            outline_width,
+            shadow_color,
+            shadow_dx,
+            shadow_dy,
             ..
         } => {
             let mut rgba = img.to_rgba8();
-            let scale = ((*size as f32 / 7.0).round() as u32).clamp(1, 128);
-            crate::draw::draw_text(&mut rgba, *x, *y, scale, color.to_rgba()?, 1.0, text);
+            let rgba_color = color.to_rgba()?;
+            let opacity = opacity_fraction(*opacity, 1.0);
+            let style = crate::fonts::TextStyle {
+                bold: *bold,
+                italic: *italic,
+                outline_color: match outline_color {
+                    Some(c) if *outline_width > 0 => Some(c.to_rgba()?),
+                    _ => None,
+                },
+                outline_width: *outline_width,
+                shadow_color: match shadow_color {
+                    Some(c) => Some(c.to_rgba()?),
+                    None => None,
+                },
+                shadow_dx: *shadow_dx,
+                shadow_dy: *shadow_dy,
+            };
+            let drawn = crate::fonts::draw_system_text(
+                &mut rgba,
+                *x,
+                *y,
+                *size,
+                rgba_color,
+                opacity,
+                text,
+                font_family.as_deref(),
+                style,
+            );
+            if !drawn {
+                // Fallback jujur: huruf bitmap orisinal. Bayangan
+                // dan garis tepi sederhana tetap digambar.
+                let scale = ((*size as f32 / 7.0).round() as u32).clamp(1, 128);
+                if let Some(shadow) = style.shadow_color {
+                    crate::draw::draw_text(
+                        &mut rgba,
+                        *x + *shadow_dx,
+                        *y + *shadow_dy,
+                        scale,
+                        shadow,
+                        opacity,
+                        text,
+                    );
+                }
+                if let Some(outline) = style.outline_color {
+                    let w = (*outline_width).clamp(1, 8) as i32;
+                    for dy in -w..=w {
+                        for dx in -w..=w {
+                            if dx != 0 || dy != 0 {
+                                crate::draw::draw_text(
+                                    &mut rgba, *x + dx, *y + dy, scale, outline, opacity, text,
+                                );
+                            }
+                        }
+                    }
+                }
+                crate::draw::draw_text(&mut rgba, *x, *y, scale, rgba_color, opacity, text);
+                if *bold {
+                    crate::draw::draw_text(
+                        &mut rgba,
+                        *x + scale as i32 / 2 + 1,
+                        *y,
+                        scale,
+                        rgba_color,
+                        opacity,
+                        text,
+                    );
+                }
+            }
             Ok(DynamicImage::ImageRgba8(rgba))
         }
         Op::Shape {
@@ -347,6 +574,61 @@ fn apply_op(img: DynamicImage, op: &Op) -> Result<DynamicImage, String> {
         Op::Straighten { angle, .. } => Ok(apply_straighten(img, *angle)),
         Op::AutoEnhance { amount, .. } => Ok(apply_auto_enhance(img, *amount)),
         Op::CutOut { points, .. } => apply_cutout(img, points),
+        Op::Filter { preset, amount, .. } => apply_filter_preset(img, preset, *amount),
+        Op::Levels {
+            black,
+            white,
+            gamma,
+            out_black,
+            out_white,
+            ..
+        } => Ok(apply_levels(img, *black, *white, *gamma, *out_black, *out_white)),
+        Op::Curves { points, .. } => apply_curves(img, points),
+        Op::CloneStamp {
+            points,
+            radius,
+            dx,
+            dy,
+            opacity,
+            ..
+        } => Ok(apply_clone_stamp(img, points, *radius, *dx, *dy, *opacity)),
+        Op::Healing {
+            points,
+            radius,
+            opacity,
+            ..
+        } => Ok(apply_healing(img, points, *radius, *opacity)),
+        Op::RedEye { x, y, radius, .. } => Ok(apply_red_eye(img, *x, *y, *radius)),
+        Op::Sticker {
+            kind,
+            x,
+            y,
+            size,
+            color,
+            opacity,
+            rotation,
+            ..
+        } => {
+            let mut rgba = img.to_rgba8();
+            crate::draw::draw_sticker(
+                &mut rgba,
+                kind,
+                *x,
+                *y,
+                *size,
+                color.to_rgba()?,
+                opacity_fraction(*opacity, 1.0),
+                *rotation,
+            )?;
+            Ok(DynamicImage::ImageRgba8(rgba))
+        }
+        Op::Frame {
+            kind,
+            size,
+            color,
+            opacity,
+            ..
+        } => apply_frame(img, kind, *size, color.to_rgba()?, opacity_fraction(*opacity, 1.0)),
     }
 }
 
@@ -702,6 +984,12 @@ fn apply_shape(
                 }
             }
         }
+        "arrow" | "bubble" | "star" | "heart" => {
+            let cx = x + w / 2;
+            let cy = y + h / 2;
+            let size = (w.unsigned_abs().max(h.unsigned_abs())).max(8);
+            crate::draw::draw_sticker(&mut rgba, kind, cx, cy, size, color, 1.0, 0.0)?;
+        }
         other => return Err(format!("bentuk {other} tidak dikenal")),
     }
     let _ = (iw, ih);
@@ -896,6 +1184,431 @@ fn apply_cutout(img: DynamicImage, points: &[[f32; 2]]) -> Result<DynamicImage, 
             if !inside { rgba.get_pixel_mut(x, y)[3] = 0; }
         }
     }
+    Ok(DynamicImage::ImageRgba8(rgba))
+}
+
+
+// ---------- 0.7 Filter preset, level, kurva, retouch ----------
+
+/// Parameter satu preset filter. Semua diskalakan amount/100.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FilterParams {
+    pub brightness: f32,
+    pub contrast: f32,
+    pub saturation: f32,
+    pub temperature: f32,
+    pub tint: f32,
+    pub hue: f32,
+    /// Angkat titik hitam (fade) 0..80.
+    pub fade: f32,
+    pub sepia: f32,
+    pub grayscale: f32,
+    pub vignette: f32,
+    pub sharpen: f32,
+    pub blur: f32,
+    /// Butiran film deterministik 0..40.
+    pub grain: f32,
+}
+
+/// Preset filter orisinal Rovira: (id, nama ID, nama EN, params).
+/// Nama dan angka kurasi sendiri, bukan daftar PhotoScape.
+pub const FILTER_PRESETS: &[(&str, &str, &str, FilterParams)] = &[
+    ("alami", "Alami", "Natural", FilterParams { brightness: 4.0, contrast: 8.0, saturation: 10.0, temperature: 0.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 15.0, blur: 0.0, grain: 0.0 }),
+    ("cerah", "Cerah", "Bright", FilterParams { brightness: 18.0, contrast: 6.0, saturation: 14.0, temperature: 4.0, tint: 0.0, hue: 0.0, fade: 6.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 10.0, blur: 0.0, grain: 0.0 }),
+    ("produk", "Produk Tajam", "Product Sharp", FilterParams { brightness: 8.0, contrast: 14.0, saturation: 12.0, temperature: -4.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 45.0, blur: 0.0, grain: 0.0 }),
+    ("makanan", "Makanan Hangat", "Warm Food", FilterParams { brightness: 10.0, contrast: 12.0, saturation: 28.0, temperature: 22.0, tint: 4.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 18.0, sharpen: 25.0, blur: 0.0, grain: 0.0 }),
+    ("kulit", "Kulit Lembut", "Soft Skin", FilterParams { brightness: 12.0, contrast: -8.0, saturation: -6.0, temperature: 10.0, tint: 6.0, hue: 0.0, fade: 14.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 0.0, blur: 6.0, grain: 0.0 }),
+    ("senja", "Senja", "Sunset", FilterParams { brightness: 2.0, contrast: 16.0, saturation: 34.0, temperature: 42.0, tint: 14.0, hue: -6.0, fade: 0.0, sepia: 18.0, grayscale: 0.0, vignette: 30.0, sharpen: 10.0, blur: 0.0, grain: 0.0 }),
+    ("pagi", "Pagi Sejuk", "Cool Morning", FilterParams { brightness: 14.0, contrast: 4.0, saturation: 8.0, temperature: -30.0, tint: -6.0, hue: 0.0, fade: 10.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 12.0, blur: 0.0, grain: 0.0 }),
+    ("hutan", "Hutan", "Forest", FilterParams { brightness: -4.0, contrast: 18.0, saturation: 30.0, temperature: -14.0, tint: -22.0, hue: 8.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 26.0, sharpen: 20.0, blur: 0.0, grain: 0.0 }),
+    ("laut", "Laut", "Sea", FilterParams { brightness: 6.0, contrast: 14.0, saturation: 32.0, temperature: -36.0, tint: -10.0, hue: 6.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 12.0, sharpen: 18.0, blur: 0.0, grain: 0.0 }),
+    ("langit", "Langit Biru", "Blue Sky", FilterParams { brightness: 10.0, contrast: 20.0, saturation: 36.0, temperature: -24.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 22.0, blur: 0.0, grain: 0.0 }),
+    ("film-70", "Film 70an", "70s Film", FilterParams { brightness: 6.0, contrast: -14.0, saturation: -18.0, temperature: 26.0, tint: 8.0, hue: 0.0, fade: 34.0, sepia: 30.0, grayscale: 0.0, vignette: 34.0, sharpen: 0.0, blur: 0.0, grain: 22.0 }),
+    ("film-90", "Film 90an", "90s Film", FilterParams { brightness: 10.0, contrast: -6.0, saturation: -10.0, temperature: 12.0, tint: -8.0, hue: 0.0, fade: 22.0, sepia: 12.0, grayscale: 0.0, vignette: 20.0, sharpen: 0.0, blur: 0.0, grain: 16.0 }),
+    ("kertas", "Kertas Lama", "Old Paper", FilterParams { brightness: 14.0, contrast: -18.0, saturation: -42.0, temperature: 30.0, tint: 6.0, hue: 0.0, fade: 40.0, sepia: 62.0, grayscale: 0.0, vignette: 42.0, sharpen: 0.0, blur: 0.0, grain: 18.0 }),
+    ("sepia-kuat", "Sepia Kuat", "Strong Sepia", FilterParams { brightness: 4.0, contrast: 8.0, saturation: 0.0, temperature: 10.0, tint: 0.0, hue: 0.0, fade: 8.0, sepia: 92.0, grayscale: 0.0, vignette: 24.0, sharpen: 8.0, blur: 0.0, grain: 8.0 }),
+    ("mono", "Hitam Putih", "Black and White", FilterParams { brightness: 2.0, contrast: 16.0, saturation: 0.0, temperature: 0.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 100.0, vignette: 18.0, sharpen: 18.0, blur: 0.0, grain: 0.0 }),
+    ("mono-lembut", "Mono Lembut", "Soft Mono", FilterParams { brightness: 12.0, contrast: -12.0, saturation: 0.0, temperature: 0.0, tint: 0.0, hue: 0.0, fade: 26.0, sepia: 0.0, grayscale: 100.0, vignette: 12.0, sharpen: 0.0, blur: 0.0, grain: 12.0 }),
+    ("mono-kontras", "Mono Kontras", "Contrast Mono", FilterParams { brightness: -6.0, contrast: 44.0, saturation: 0.0, temperature: 0.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 100.0, vignette: 36.0, sharpen: 30.0, blur: 0.0, grain: 14.0 }),
+    ("dramatis", "Dramatis", "Dramatic", FilterParams { brightness: -12.0, contrast: 38.0, saturation: 18.0, temperature: -8.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 52.0, sharpen: 28.0, blur: 0.0, grain: 10.0 }),
+    ("malam", "Malam Kota", "City Night", FilterParams { brightness: -8.0, contrast: 30.0, saturation: 24.0, temperature: -34.0, tint: 16.0, hue: 10.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 46.0, sharpen: 20.0, blur: 0.0, grain: 16.0 }),
+    ("neon", "Neon", "Neon", FilterParams { brightness: 0.0, contrast: 26.0, saturation: 58.0, temperature: -18.0, tint: 34.0, hue: 18.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 30.0, sharpen: 16.0, blur: 0.0, grain: 0.0 }),
+    ("pastel", "Pastel", "Pastel", FilterParams { brightness: 18.0, contrast: -20.0, saturation: -16.0, temperature: 8.0, tint: 14.0, hue: 0.0, fade: 36.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 0.0, blur: 4.0, grain: 0.0 }),
+    ("pastel-biru", "Pastel Biru", "Blue Pastel", FilterParams { brightness: 18.0, contrast: -18.0, saturation: -12.0, temperature: -26.0, tint: 8.0, hue: 0.0, fade: 34.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 0.0, blur: 4.0, grain: 0.0 }),
+    ("pastel-merah", "Pastel Merah Muda", "Pink Pastel", FilterParams { brightness: 18.0, contrast: -18.0, saturation: -8.0, temperature: 18.0, tint: 30.0, hue: 0.0, fade: 34.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 0.0, blur: 4.0, grain: 0.0 }),
+    ("vivid", "Vivid", "Vivid", FilterParams { brightness: 4.0, contrast: 22.0, saturation: 52.0, temperature: 6.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 10.0, sharpen: 24.0, blur: 0.0, grain: 0.0 }),
+    ("matte", "Matte", "Matte", FilterParams { brightness: 8.0, contrast: -24.0, saturation: -22.0, temperature: 6.0, tint: 0.0, hue: 0.0, fade: 44.0, sepia: 6.0, grayscale: 0.0, vignette: 8.0, sharpen: 0.0, blur: 0.0, grain: 6.0 }),
+    ("dingin", "Dingin", "Cold", FilterParams { brightness: 2.0, contrast: 18.0, saturation: -14.0, temperature: -48.0, tint: -8.0, hue: 0.0, fade: 8.0, sepia: 0.0, grayscale: 0.0, vignette: 22.0, sharpen: 14.0, blur: 0.0, grain: 0.0 }),
+    ("hangat", "Hangat", "Warm", FilterParams { brightness: 8.0, contrast: 10.0, saturation: 20.0, temperature: 44.0, tint: 8.0, hue: 0.0, fade: 6.0, sepia: 14.0, grayscale: 0.0, vignette: 16.0, sharpen: 10.0, blur: 0.0, grain: 0.0 }),
+    ("emas", "Emas", "Golden", FilterParams { brightness: 10.0, contrast: 14.0, saturation: 30.0, temperature: 52.0, tint: 12.0, hue: -8.0, fade: 10.0, sepia: 26.0, grayscale: 0.0, vignette: 26.0, sharpen: 12.0, blur: 0.0, grain: 0.0 }),
+    ("tembaga", "Tembaga", "Copper", FilterParams { brightness: 2.0, contrast: 20.0, saturation: 16.0, temperature: 36.0, tint: 20.0, hue: -14.0, fade: 12.0, sepia: 44.0, grayscale: 0.0, vignette: 30.0, sharpen: 14.0, blur: 0.0, grain: 12.0 }),
+    ("salju", "Salju", "Snow", FilterParams { brightness: 24.0, contrast: 10.0, saturation: -24.0, temperature: -28.0, tint: 0.0, hue: 0.0, fade: 16.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 16.0, blur: 0.0, grain: 0.0 }),
+    ("kabut", "Kabut", "Fog", FilterParams { brightness: 20.0, contrast: -34.0, saturation: -34.0, temperature: -16.0, tint: 0.0, hue: 0.0, fade: 52.0, sepia: 0.0, grayscale: 0.0, vignette: 6.0, sharpen: 0.0, blur: 8.0, grain: 0.0 }),
+    ("studio", "Studio", "Studio", FilterParams { brightness: 12.0, contrast: 18.0, saturation: 6.0, temperature: -6.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 14.0, sharpen: 34.0, blur: 0.0, grain: 0.0 }),
+    ("majalah", "Majalah", "Magazine", FilterParams { brightness: 6.0, contrast: 28.0, saturation: 34.0, temperature: 8.0, tint: 6.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 20.0, sharpen: 38.0, blur: 0.0, grain: 0.0 }),
+    ("retro-hijau", "Retro Hijau", "Retro Green", FilterParams { brightness: 6.0, contrast: -10.0, saturation: -8.0, temperature: -10.0, tint: -34.0, hue: 14.0, fade: 30.0, sepia: 10.0, grayscale: 0.0, vignette: 28.0, sharpen: 0.0, blur: 0.0, grain: 20.0 }),
+    ("retro-ungu", "Retro Ungu", "Retro Purple", FilterParams { brightness: 4.0, contrast: -8.0, saturation: 6.0, temperature: -20.0, tint: 40.0, hue: -18.0, fade: 28.0, sepia: 0.0, grayscale: 0.0, vignette: 28.0, sharpen: 0.0, blur: 0.0, grain: 20.0 }),
+    ("jepang", "Jepang Cerah", "Bright Japan", FilterParams { brightness: 20.0, contrast: -14.0, saturation: 18.0, temperature: -12.0, tint: 10.0, hue: 0.0, fade: 24.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 14.0, blur: 0.0, grain: 0.0 }),
+    ("korea", "Korea Lembut", "Soft Korea", FilterParams { brightness: 22.0, contrast: -16.0, saturation: -10.0, temperature: 4.0, tint: 18.0, hue: 0.0, fade: 30.0, sepia: 0.0, grayscale: 0.0, vignette: 0.0, sharpen: 0.0, blur: 5.0, grain: 0.0 }),
+    ("barat", "Barat", "Western", FilterParams { brightness: -4.0, contrast: 24.0, saturation: -28.0, temperature: 30.0, tint: -6.0, hue: 0.0, fade: 18.0, sepia: 36.0, grayscale: 0.0, vignette: 44.0, sharpen: 12.0, blur: 0.0, grain: 24.0 }),
+    ("arsitektur", "Arsitektur", "Architecture", FilterParams { brightness: 2.0, contrast: 32.0, saturation: -18.0, temperature: -18.0, tint: 0.0, hue: 0.0, fade: 0.0, sepia: 0.0, grayscale: 0.0, vignette: 24.0, sharpen: 48.0, blur: 0.0, grain: 0.0 }),
+    ("potret", "Potret", "Portrait", FilterParams { brightness: 10.0, contrast: 6.0, saturation: 10.0, temperature: 14.0, tint: 8.0, hue: 0.0, fade: 12.0, sepia: 0.0, grayscale: 0.0, vignette: 30.0, sharpen: 12.0, blur: 3.0, grain: 0.0 }),
+];
+
+pub fn filter_preset(id: &str) -> Option<FilterParams> {
+    FILTER_PRESETS
+        .iter()
+        .find(|(preset_id, _, _, _)| *preset_id == id)
+        .map(|(_, _, _, params)| *params)
+}
+
+fn grain_noise(x: u32, y: u32) -> f32 {
+    // Hash deterministik: resep yang sama selalu hasil yang sama.
+    let mut h = (x.wrapping_mul(0x9E3779B1)) ^ (y.wrapping_mul(0x85EBCA6B));
+    h ^= h >> 13;
+    h = h.wrapping_mul(0xC2B2AE35);
+    h ^= h >> 16;
+    (h % 2001) as f32 / 1000.0 - 1.0
+}
+
+pub fn apply_filter_preset(img: DynamicImage, preset: &str, amount: f32) -> Result<DynamicImage, String> {
+    let params = filter_preset(preset)
+        .ok_or_else(|| format!("filter {preset} tidak dikenal"))?;
+    let t = effect_amount_clamped(amount) / 100.0;
+    if t <= 0.0 {
+        return Ok(img);
+    }
+    let mut out = apply_color(
+        img,
+        0.0,
+        params.brightness * t,
+        params.contrast * t,
+        params.saturation * t,
+        params.temperature * t,
+        params.tint * t,
+        params.hue * t,
+    );
+    // Fade, sepia, grayscale, vignette, grain satu lintasan.
+    let rgba = out.to_rgba8();
+    let (w, h) = rgba.dimensions();
+    let cx = w as f32 / 2.0;
+    let cy = h as f32 / 2.0;
+    let max_dist = (cx * cx + cy * cy).sqrt().max(1.0);
+    let mut buf = ImageBuffer::new(w, h);
+    for (x, y, p) in rgba.enumerate_pixels() {
+        let mut rgb = [p[0] as f32, p[1] as f32, p[2] as f32];
+        let fade = params.fade * t;
+        if fade > 0.0 {
+            for v in rgb.iter_mut() {
+                *v = fade + *v * (255.0 - fade) / 255.0;
+            }
+        }
+        let sepia_t = params.sepia * t / 100.0;
+        if sepia_t > 0.0 {
+            let target = [
+                0.393 * rgb[0] + 0.769 * rgb[1] + 0.189 * rgb[2],
+                0.349 * rgb[0] + 0.686 * rgb[1] + 0.168 * rgb[2],
+                0.272 * rgb[0] + 0.534 * rgb[1] + 0.131 * rgb[2],
+            ];
+            for i in 0..3 {
+                rgb[i] += (target[i] - rgb[i]) * sepia_t;
+            }
+        }
+        let gray_t = params.grayscale * t / 100.0;
+        if gray_t > 0.0 {
+            let gray = 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2];
+            for v in rgb.iter_mut() {
+                *v += (gray - *v) * gray_t;
+            }
+        }
+        let vig = params.vignette * t / 100.0;
+        if vig > 0.0 {
+            let dx = x as f32 - cx;
+            let dy = y as f32 - cy;
+            let d = (dx * dx + dy * dy).sqrt() / max_dist;
+            let factor = 1.0 - 0.85 * vig * d * d;
+            for v in rgb.iter_mut() {
+                *v *= factor;
+            }
+        }
+        let grain = params.grain * t;
+        if grain > 0.0 {
+            let noise = grain_noise(x, y) * grain;
+            for v in rgb.iter_mut() {
+                *v += noise;
+            }
+        }
+        buf.put_pixel(x, y, Rgba([clamp255(rgb[0]), clamp255(rgb[1]), clamp255(rgb[2]), p[3]]));
+    }
+    out = DynamicImage::ImageRgba8(buf);
+    if params.blur * t >= 1.0 {
+        out = apply_blur(out, ((params.blur * t) / 4.0).round().clamp(1.0, 8.0) as u32);
+    }
+    if params.sharpen * t >= 1.0 {
+        out = apply_sharpen(out, params.sharpen * t / 50.0);
+    }
+    Ok(out)
+}
+
+fn apply_lut(img: DynamicImage, lut: [u8; 256]) -> DynamicImage {
+    let mut rgba = img.to_rgba8();
+    for p in rgba.pixels_mut() {
+        p[0] = lut[p[0] as usize];
+        p[1] = lut[p[1] as usize];
+        p[2] = lut[p[2] as usize];
+    }
+    DynamicImage::ImageRgba8(rgba)
+}
+
+pub fn levels_lut(black: u8, white: u8, gamma: f32, out_black: u8, out_white: u8) -> [u8; 256] {
+    let black = black as f32;
+    let white = (white as f32).max(black + 1.0);
+    let gamma = if gamma.is_nan() { 1.0 } else { gamma.clamp(0.1, 5.0) };
+    let mut lut = [0u8; 256];
+    for (i, slot) in lut.iter_mut().enumerate() {
+        let norm = ((i as f32 - black) / (white - black)).clamp(0.0, 1.0);
+        let corrected = norm.powf(1.0 / gamma);
+        *slot = clamp255(out_black as f32 + corrected * (out_white as f32 - out_black as f32));
+    }
+    lut
+}
+
+fn apply_levels(img: DynamicImage, black: u8, white: u8, gamma: f32, out_black: u8, out_white: u8) -> DynamicImage {
+    apply_lut(img, levels_lut(black, white, gamma, out_black, out_white))
+}
+
+pub fn curves_lut(points: &[[f32; 2]]) -> Result<[u8; 256], String> {
+    if points.len() < 2 {
+        return Err("kurva perlu minimal 2 titik".to_string());
+    }
+    let mut pts: Vec<[f32; 2]> = points
+        .iter()
+        .map(|p| [p[0].clamp(0.0, 255.0), p[1].clamp(0.0, 255.0)])
+        .collect();
+    pts.sort_by(|a, b| a[0].partial_cmp(&b[0]).unwrap_or(std::cmp::Ordering::Equal));
+    let mut lut = [0u8; 256];
+    for (i, slot) in lut.iter_mut().enumerate() {
+        let x = i as f32;
+        let y = if x <= pts[0][0] {
+            pts[0][1]
+        } else if x >= pts[pts.len() - 1][0] {
+            pts[pts.len() - 1][1]
+        } else {
+            let mut value = x;
+            for pair in pts.windows(2) {
+                if x >= pair[0][0] && x <= pair[1][0] {
+                    let span = (pair[1][0] - pair[0][0]).max(f32::EPSILON);
+                    let t = (x - pair[0][0]) / span;
+                    value = pair[0][1] + (pair[1][1] - pair[0][1]) * t;
+                    break;
+                }
+            }
+            value
+        };
+        *slot = clamp255(y);
+    }
+    Ok(lut)
+}
+
+fn apply_curves(img: DynamicImage, points: &[[f32; 2]]) -> Result<DynamicImage, String> {
+    Ok(apply_lut(img, curves_lut(points)?))
+}
+
+/// Titik cap di sepanjang goresan (sisipan agar menyambung).
+fn stroke_stamps(points: &[[f32; 2]], radius: f32) -> Vec<[f32; 2]> {
+    let mut stamps = Vec::new();
+    for pair in points.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        let dist = ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt();
+        let steps = (dist / (radius * 0.4).max(1.0)).ceil() as usize;
+        for s in 0..steps.max(1) {
+            let t = s as f32 / steps.max(1) as f32;
+            stamps.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+        }
+    }
+    if let Some(last) = points.last() {
+        stamps.push(*last);
+    }
+    stamps
+}
+
+fn stamp_falloff(dx: i32, dy: i32, radius: f32) -> f32 {
+    let d = ((dx * dx + dy * dy) as f32).sqrt() / radius;
+    if d > 1.0 {
+        0.0
+    } else if d < 0.7 {
+        1.0
+    } else {
+        (1.0 - d) / 0.3
+    }
+}
+
+fn apply_clone_stamp(
+    img: DynamicImage,
+    points: &[[f32; 2]],
+    radius: f32,
+    dx: f32,
+    dy: f32,
+    opacity: f32,
+) -> DynamicImage {
+    let radius = radius.clamp(1.0, 500.0);
+    let opacity = opacity_fraction(Some(opacity), 1.0);
+    let src = img.to_rgba8();
+    let mut out = src.clone();
+    let (w, h) = src.dimensions();
+    let ri = radius.ceil() as i32;
+    for center in stroke_stamps(points, radius) {
+        let cx = center[0].round() as i32;
+        let cy = center[1].round() as i32;
+        for oy in -ri..=ri {
+            for ox in -ri..=ri {
+                let falloff = stamp_falloff(ox, oy, radius);
+                if falloff <= 0.0 {
+                    continue;
+                }
+                let (px, py) = (cx + ox, cy + oy);
+                let (sx, sy) = (px + dx.round() as i32, py + dy.round() as i32);
+                if px < 0 || py < 0 || px >= w as i32 || py >= h as i32 {
+                    continue;
+                }
+                if sx < 0 || sy < 0 || sx >= w as i32 || sy >= h as i32 {
+                    continue;
+                }
+                let a = opacity * falloff;
+                let from = *src.get_pixel(sx as u32, sy as u32);
+                let p = out.get_pixel_mut(px as u32, py as u32);
+                for i in 0..4 {
+                    p[i] = clamp255(p[i] as f32 * (1.0 - a) + from[i] as f32 * a);
+                }
+            }
+        }
+    }
+    DynamicImage::ImageRgba8(out)
+}
+
+fn apply_healing(img: DynamicImage, points: &[[f32; 2]], radius: f32, opacity: f32) -> DynamicImage {
+    let radius = radius.clamp(2.0, 500.0);
+    let opacity = opacity_fraction(Some(opacity), 1.0);
+    let src = img.to_rgba8();
+    let (w, h) = src.dimensions();
+    // Tekstur lokal: selisih piksel terhadap blur kasar.
+    let blur_radius = (radius / 3.0).round().clamp(1.0, 25.0) as u32;
+    let blurred = apply_blur(img.clone(), blur_radius).to_rgba8();
+    let mut out = src.clone();
+    let ri = radius.ceil() as i32;
+    for center in stroke_stamps(points, radius) {
+        let cx = center[0].round() as i32;
+        let cy = center[1].round() as i32;
+        // Warna rata-rata cincin 1,0..1,6 radius di sekeliling cap.
+        let outer = (radius * 1.6).ceil() as i32;
+        let mut sum = [0f64; 3];
+        let mut count = 0u64;
+        for oy in -outer..=outer {
+            for ox in -outer..=outer {
+                let d = ((ox * ox + oy * oy) as f32).sqrt();
+                if d < radius || d > radius * 1.6 {
+                    continue;
+                }
+                let (px, py) = (cx + ox, cy + oy);
+                if px < 0 || py < 0 || px >= w as i32 || py >= h as i32 {
+                    continue;
+                }
+                let p = src.get_pixel(px as u32, py as u32);
+                for i in 0..3 {
+                    sum[i] += p[i] as f64;
+                }
+                count += 1;
+            }
+        }
+        if count == 0 {
+            continue;
+        }
+        let ring = [
+            (sum[0] / count as f64) as f32,
+            (sum[1] / count as f64) as f32,
+            (sum[2] / count as f64) as f32,
+        ];
+        for oy in -ri..=ri {
+            for ox in -ri..=ri {
+                let falloff = stamp_falloff(ox, oy, radius);
+                if falloff <= 0.0 {
+                    continue;
+                }
+                let (px, py) = (cx + ox, cy + oy);
+                if px < 0 || py < 0 || px >= w as i32 || py >= h as i32 {
+                    continue;
+                }
+                let a = opacity * falloff;
+                let orig = *src.get_pixel(px as u32, py as u32);
+                let soft = *blurred.get_pixel(px as u32, py as u32);
+                let p = out.get_pixel_mut(px as u32, py as u32);
+                for i in 0..3 {
+                    // Isi cincin + separuh tekstur lokal asli.
+                    let healed = ring[i] + (orig[i] as f32 - soft[i] as f32) * 0.5;
+                    p[i] = clamp255(orig[i] as f32 * (1.0 - a) + healed * a);
+                }
+            }
+        }
+    }
+    DynamicImage::ImageRgba8(out)
+}
+
+fn apply_red_eye(img: DynamicImage, x: f32, y: f32, radius: f32) -> DynamicImage {
+    let radius = radius.clamp(2.0, 500.0);
+    let mut rgba = img.to_rgba8();
+    let (w, h) = rgba.dimensions();
+    let ri = radius.ceil() as i32;
+    let (cx, cy) = (x.round() as i32, y.round() as i32);
+    for oy in -ri..=ri {
+        for ox in -ri..=ri {
+            let (px, py) = (cx + ox, cy + oy);
+            if px < 0 || py < 0 || px >= w as i32 || py >= h as i32 {
+                continue;
+            }
+            let falloff = stamp_falloff(ox, oy, radius);
+            if falloff <= 0.0 {
+                continue;
+            }
+            let p = rgba.get_pixel_mut(px as u32, py as u32);
+            let (r, g, b) = (p[0] as f32, p[1] as f32, p[2] as f32);
+            // Hanya piksel merah dominan (mata merah flash).
+            if r > 90.0 && r > g * 1.45 && r > b * 1.45 {
+                let gray = (g + b) / 2.0;
+                let target = [gray * 0.85, g, b];
+                for i in 0..3 {
+                    let cur = [r, g, b][i];
+                    p[i] = clamp255(cur + (target[i] - cur) * falloff);
+                }
+            }
+        }
+    }
+    DynamicImage::ImageRgba8(rgba)
+}
+
+fn apply_frame(
+    img: DynamicImage,
+    kind: &str,
+    size: u32,
+    color: [u8; 4],
+    opacity: f32,
+) -> Result<DynamicImage, String> {
+    if kind == "polaroid" {
+        // Kanvas membesar: tepi size, bawah 3,5x size.
+        let size = size.clamp(4, 1000);
+        let (w, h) = img.dimensions();
+        let bottom = (size as f32 * 3.5) as u32;
+        let nw = w + size * 2;
+        let nh = h + size + bottom;
+        crate::pipeline::check_limits(nw, nh)?;
+        let mut canvas = ImageBuffer::from_pixel(nw, nh, Rgba(color));
+        let src = img.to_rgba8();
+        for (x, y, p) in src.enumerate_pixels() {
+            canvas.put_pixel(x + size, y + size, *p);
+        }
+        return Ok(DynamicImage::ImageRgba8(canvas));
+    }
+    let mut rgba = img.to_rgba8();
+    crate::draw::draw_frame(&mut rgba, kind, color, size, opacity)?;
     Ok(DynamicImage::ImageRgba8(rgba))
 }
 
@@ -1219,5 +1932,161 @@ mod tests {
         assert_eq!(cut.get_pixel(10, 10)[3], 255);
         assert_eq!(cut.get_pixel(1, 1)[3], 0);
         assert!(apply_recipe(&img, &recipe(vec![Op::CutOut { points: vec![[0.0,0.0],[1.0,1.0]], enabled: true }])).is_err());
+    }
+    #[test]
+    fn filter_preset_40_dan_amount_monoton() {
+        assert!(FILTER_PRESETS.len() >= 30 && FILTER_PRESETS.len() <= 50);
+        let mut ids: Vec<&str> = FILTER_PRESETS.iter().map(|p| p.0).collect();
+        ids.sort();
+        ids.dedup();
+        assert_eq!(ids.len(), FILTER_PRESETS.len(), "id filter harus unik");
+        let img = sample();
+        for (id, _, _, _) in FILTER_PRESETS {
+            let out = apply_filter_preset(img.clone(), id, 80.0).unwrap();
+            assert_eq!(out.dimensions(), img.dimensions(), "filter {id}");
+        }
+        // Amount 0 = tanpa perubahan; 100 lebih jauh dari asli
+        // daripada 30 untuk preset kontras.
+        let zero = apply_filter_preset(img.clone(), "dramatis", 0.0).unwrap().to_rgba8();
+        assert_eq!(zero.as_raw(), img.to_rgba8().as_raw());
+        let dist = |a: &image::RgbaImage| -> u64 {
+            a.pixels()
+                .zip(img.to_rgba8().pixels())
+                .map(|(x, y)| (0..3).map(|i| (x[i] as i32 - y[i] as i32).unsigned_abs() as u64).sum::<u64>())
+                .sum()
+        };
+        let d30 = dist(&apply_filter_preset(img.clone(), "dramatis", 30.0).unwrap().to_rgba8());
+        let d100 = dist(&apply_filter_preset(img.clone(), "dramatis", 100.0).unwrap().to_rgba8());
+        assert!(d100 > d30, "amount harus monoton: {d30} vs {d100}");
+        assert!(apply_filter_preset(img, "tidak-ada", 50.0).is_err());
+        // Grain deterministik.
+        let g1 = apply_filter_preset(sample(), "film-70", 90.0).unwrap().to_rgba8();
+        let g2 = apply_filter_preset(sample(), "film-70", 90.0).unwrap().to_rgba8();
+        assert_eq!(g1.as_raw(), g2.as_raw());
+    }
+
+    #[test]
+    fn level_dan_kurva_lut_benar() {
+        let lut = levels_lut(50, 200, 1.0, 0, 255);
+        assert_eq!(lut[0], 0);
+        assert_eq!(lut[50], 0);
+        assert_eq!(lut[200], 255);
+        assert_eq!(lut[255], 255);
+        assert!(lut[125] > 110 && lut[125] < 145);
+        let gamma = levels_lut(0, 255, 2.2, 0, 255);
+        assert!(gamma[64] > 64, "gamma > 1 mencerahkan tengah");
+        let curve = curves_lut(&[[0.0, 0.0], [128.0, 180.0], [255.0, 255.0]]).unwrap();
+        assert_eq!(curve[0], 0);
+        assert_eq!(curve[128], 180);
+        assert_eq!(curve[255], 255);
+        assert!(curve[64] > 64);
+        assert!(curves_lut(&[[0.0, 0.0]]).is_err());
+        // Lewat resep JSON (kontrak UI).
+        let recipe: Recipe = serde_json::from_value(serde_json::json!({
+            "version": 1,
+            "ops": [
+                {"type": "levels", "black": 20, "white": 230, "gamma": 1.2},
+                {"type": "curves", "points": [[0, 10], [255, 245]]},
+                {"type": "filter", "preset": "senja", "amount": 70}
+            ]
+        }))
+        .unwrap();
+        assert!(apply_recipe(&sample(), &recipe).is_ok());
+    }
+
+    #[test]
+    fn clone_healing_redeye_bekerja() {
+        // Clone: salin blok hijau ke area merah.
+        let mut buf = ImageBuffer::from_pixel(80, 60, Rgba([200, 30, 30, 255]));
+        for y in 0..60 {
+            for x in 50..80 {
+                buf.put_pixel(x, y, Rgba([30, 200, 30, 255]));
+            }
+        }
+        let img = DynamicImage::ImageRgba8(buf);
+        let cloned = apply_recipe(
+            &img,
+            &recipe(vec![Op::CloneStamp {
+                points: vec![[20.0, 30.0]],
+                radius: 10.0,
+                dx: 45.0,
+                dy: 0.0,
+                opacity: 1.0,
+                enabled: true,
+            }]),
+        )
+        .unwrap()
+        .to_rgba8();
+        assert!(cloned.get_pixel(20, 30)[1] > 150, "clone harus hijau");
+        // Healing: noda merah di tengah kulit rata kembali mendekati kulit.
+        let mut skin = ImageBuffer::from_pixel(90, 90, Rgba([220, 180, 150, 255]));
+        for y in 40..50 {
+            for x in 40..50 {
+                skin.put_pixel(x, y, Rgba([230, 40, 40, 255]));
+            }
+        }
+        let healed = apply_healing(
+            DynamicImage::ImageRgba8(skin),
+            &[[45.0, 45.0]],
+            12.0,
+            1.0,
+        )
+        .to_rgba8();
+        let p = healed.get_pixel(45, 45);
+        assert!(p[1] > 120, "healing harus menaikkan kanal hijau noda: {p:?}");
+        // Red eye: merah dominan turun, kulit di luar lingkaran utuh.
+        let mut eye = ImageBuffer::from_pixel(60, 60, Rgba([220, 180, 150, 255]));
+        for y in 25..35 {
+            for x in 25..35 {
+                eye.put_pixel(x, y, Rgba([240, 30, 30, 255]));
+            }
+        }
+        let fixed = apply_red_eye(DynamicImage::ImageRgba8(eye), 30.0, 30.0, 12.0).to_rgba8();
+        assert!(fixed.get_pixel(30, 30)[0] < 90, "mata merah harus turun");
+        assert_eq!(fixed.get_pixel(2, 2).0, [220, 180, 150, 255]);
+    }
+
+    #[test]
+    fn teks_font_stiker_frame_lewat_resep() {
+        let recipe: Recipe = serde_json::from_value(serde_json::json!({
+            "version": 1,
+            "ops": [
+                {"type": "text", "text": "Promo", "x": 4, "y": 4, "size": 28,
+                 "color": "#ffffff", "bold": true, "italic": true,
+                 "outline_color": "#000000", "outline_width": 2,
+                 "shadow_color": "#333333", "shadow_dx": 2, "shadow_dy": 2},
+                {"type": "sticker", "kind": "burst", "x": 45, "y": 30, "size": 40,
+                 "color": "#f5c518", "rotation": 12},
+                {"type": "frame", "kind": "double", "size": 6, "color": "#ffffff"}
+            ]
+        }))
+        .unwrap();
+        let out = apply_recipe(&sample(), &recipe).unwrap();
+        assert_eq!(out.dimensions(), sample().dimensions());
+        // Polaroid memperluas kanvas.
+        let polaroid: Recipe = serde_json::from_value(serde_json::json!({
+            "version": 1,
+            "ops": [{"type": "frame", "kind": "polaroid", "size": 10, "color": "#ffffff"}]
+        }))
+        .unwrap();
+        let out = apply_recipe(&sample(), &polaroid).unwrap();
+        assert_eq!(out.dimensions(), (64 + 20, 48 + 10 + 35));
+        // Resep lama tanpa field font tetap terbaca.
+        let legacy: Recipe = serde_json::from_value(serde_json::json!({
+            "version": 1,
+            "ops": [{"type": "text", "text": "Lama", "x": 2, "y": 2, "size": 21}]
+        }))
+        .unwrap();
+        assert!(apply_recipe(&sample(), &legacy).is_ok());
+        // Bentuk baru panah/balon.
+        for kind in ["arrow", "bubble", "star", "heart"] {
+            let r: Recipe = serde_json::from_value(serde_json::json!({
+                "version": 1,
+                "ops": [{"type": "shape", "kind": kind, "x": 5, "y": 5, "w": 40, "h": 30,
+                         "color": "#ff0000", "filled": true}]
+            }))
+            .unwrap();
+            assert!(apply_recipe(&sample(), &r).is_ok(), "bentuk {kind}");
+        }
     }
 }

@@ -9,7 +9,10 @@ use std::path::Path;
 use std::sync::{Mutex, OnceLock};
 use std::time::UNIX_EPOCH;
 
-pub const SCAN_LIMIT_MAX: usize = 500;
+/// Batas metadata satu folder. Grid virtual di UI hanya meminta
+/// thumbnail untuk baris yang terlihat, jadi batas ini jauh di
+/// atas 500 lama tanpa decode semua berkas.
+pub const SCAN_LIMIT_MAX: usize = 10_000;
 pub const THUMB_MAX_SIDE: u32 = 192;
 pub const HISTOGRAM_BINS: usize = 64;
 
@@ -105,6 +108,15 @@ pub struct ScanResult {
 /// sort: "name" naik, "date" terbaru dulu, "size" terbesar dulu.
 /// limit dijepit 1..500.
 pub fn scan_folder(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, String> {
+    scan_folder_inner(path, sort, limit, true)
+}
+
+fn scan_folder_inner(
+    path: &Path,
+    sort: &str,
+    limit: usize,
+    with_thumbs: bool,
+) -> Result<ScanResult, String> {
     if !path.is_dir() {
         return Err(format!("folder {} tidak ditemukan", path.display()));
     }
@@ -150,6 +162,11 @@ pub fn scan_folder(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, 
             b.2.cmp(&a.2)
                 .then_with(|| a.1.to_ascii_lowercase().cmp(&b.1.to_ascii_lowercase()))
         }),
+        // Dimensi diurut UI sesudah metadata terbaca; di sini nama
+        // sebagai urutan stabil awal.
+        "dimensions" => {
+            found.sort_by(|a, b| a.1.to_ascii_lowercase().cmp(&b.1.to_ascii_lowercase()))
+        }
         _ => found.sort_by(|a, b| a.1.to_ascii_lowercase().cmp(&b.1.to_ascii_lowercase())),
     }
     let total = found.len();
@@ -167,14 +184,27 @@ pub fn scan_folder(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, 
             thumb: None,
             error: None,
         };
-        // Cache thumbnail: berkas sama (path+mtime+ukuran) tidak
-        // di-decode ulang pada pindai berikutnya.
+        if !with_thumbs {
+            match dimensions_path(&file_path) {
+                Ok((w, h, format)) => {
+                    item.width = Some(w);
+                    item.height = Some(h);
+                    item.format = Some(format);
+                }
+                Err(e) => item.error = Some(e),
+            }
+            items.push(item);
+            continue;
+        }
+        // Cache thumbnail memori lalu disk: berkas sama
+        // (path+mtime+ukuran) tidak di-decode ulang.
         let key = thumb_key(&file_path, size, THUMB_MAX_SIDE);
         if let Some(entry) = key.as_ref().and_then(|k| {
             thumb_cache()
                 .lock()
                 .unwrap_or_else(|e| e.into_inner())
                 .get(k)
+                .or_else(|| disk_cache_get(k))
         }) {
             item.width = Some(entry.width);
             item.height = Some(entry.height);
@@ -201,18 +231,17 @@ pub fn scan_folder(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, 
                     if let (Some(k), Some(w), Some(h), Some(format)) =
                         (key, item.width, item.height, item.format.clone())
                     {
+                        let entry = ThumbEntry {
+                            width: w,
+                            height: h,
+                            format,
+                            thumb: thumb.clone(),
+                        };
                         thumb_cache()
                             .lock()
                             .unwrap_or_else(|e| e.into_inner())
-                            .put(
-                                k,
-                                ThumbEntry {
-                                    width: w,
-                                    height: h,
-                                    format,
-                                    thumb: thumb.clone(),
-                                },
-                            );
+                            .put(k.clone(), entry.clone());
+                        disk_cache_put(&k, &entry);
                     }
                     item.thumb = Some(thumb);
                 }
@@ -227,6 +256,251 @@ pub fn scan_folder(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, 
         total,
         truncated,
     })
+}
+
+
+// ---------- Cache thumbnail disk 0.5 ----------
+
+/// Batas cache disk: 256 MB atau 5.000 berkas, yang tercapai dulu.
+/// Eviksi berkas tertua (mtime cache) saat melewati batas.
+pub const THUMB_DISK_MAX_BYTES: u64 = 256 * 1024 * 1024;
+pub const THUMB_DISK_MAX_FILES: usize = 5_000;
+
+/// Folder cache thumbnail. ROVIRA_CACHE_DIR menimpa (uji/portabel);
+/// Windows %LOCALAPPDATA%\RoviraDev\thumb-cache, selain itu
+/// $XDG_CACHE_HOME/rovira/thumb-cache atau ~/.cache/rovira.
+pub fn thumb_cache_dir() -> std::path::PathBuf {
+    if let Ok(dir) = std::env::var("ROVIRA_CACHE_DIR") {
+        if !dir.trim().is_empty() {
+            return std::path::PathBuf::from(dir).join("thumb-cache");
+        }
+    }
+    if let Ok(local) = std::env::var("LOCALAPPDATA") {
+        if !local.trim().is_empty() {
+            return std::path::PathBuf::from(local)
+                .join("RoviraDev")
+                .join("thumb-cache");
+        }
+    }
+    if let Ok(xdg) = std::env::var("XDG_CACHE_HOME") {
+        if !xdg.trim().is_empty() {
+            return std::path::PathBuf::from(xdg).join("rovira").join("thumb-cache");
+        }
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        return std::path::PathBuf::from(home)
+            .join(".cache")
+            .join("rovira")
+            .join("thumb-cache");
+    }
+    std::env::temp_dir().join("rovira-thumb-cache")
+}
+
+fn disk_cache_key(key: &ThumbKey) -> String {
+    crate::pipeline::sha256_hex(
+        format!(
+            "{}\0{}\0{}\0{}",
+            key.path, key.modified_nanos, key.size, key.max_side
+        )
+        .as_bytes(),
+    )
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct ThumbCacheStats {
+    pub dir: String,
+    pub files: usize,
+    pub bytes: u64,
+    pub max_bytes: u64,
+    pub max_files: usize,
+}
+
+fn disk_cache_entries(dir: &Path) -> Vec<(std::path::PathBuf, u64, std::time::SystemTime)> {
+    let mut entries = Vec::new();
+    if let Ok(read) = std::fs::read_dir(dir) {
+        for entry in read.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) != Some("png") {
+                continue;
+            }
+            if let Ok(meta) = entry.metadata() {
+                entries.push((
+                    path,
+                    meta.len(),
+                    meta.modified().unwrap_or(UNIX_EPOCH),
+                ));
+            }
+        }
+    }
+    entries
+}
+
+pub fn thumb_cache_stats() -> ThumbCacheStats {
+    let dir = thumb_cache_dir();
+    let entries = disk_cache_entries(&dir);
+    ThumbCacheStats {
+        dir: dir.to_string_lossy().to_string(),
+        files: entries.len(),
+        bytes: entries.iter().map(|e| e.1).sum(),
+        max_bytes: THUMB_DISK_MAX_BYTES,
+        max_files: THUMB_DISK_MAX_FILES,
+    }
+}
+
+/// Kosongkan cache disk dan memori. Hanya folder cache Rovira
+/// sendiri yang dihapus isinya, bukan folder pengguna.
+pub fn clear_thumb_cache() -> Result<ThumbCacheStats, String> {
+    {
+        let mut cache = thumb_cache().lock().unwrap_or_else(|e| e.into_inner());
+        cache.map.clear();
+        cache.order.clear();
+    }
+    let dir = thumb_cache_dir();
+    if dir.is_dir() {
+        let read = std::fs::read_dir(&dir)
+            .map_err(|e| format!("cache thumbnail tidak bisa dibaca: {e}"))?;
+        for entry in read.flatten() {
+            let path = entry.path();
+            if path.is_file() {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+    Ok(thumb_cache_stats())
+}
+
+fn prune_disk_cache(dir: &Path) {
+    let mut entries = disk_cache_entries(dir);
+    let mut total: u64 = entries.iter().map(|e| e.1).sum();
+    if total <= THUMB_DISK_MAX_BYTES && entries.len() <= THUMB_DISK_MAX_FILES {
+        return;
+    }
+    entries.sort_by_key(|e| e.2);
+    for (path, size, _) in entries {
+        if total <= THUMB_DISK_MAX_BYTES && disk_cache_entries(dir).len() <= THUMB_DISK_MAX_FILES {
+            break;
+        }
+        let meta = path.with_extension("json");
+        if std::fs::remove_file(&path).is_ok() {
+            total = total.saturating_sub(size);
+            let _ = std::fs::remove_file(meta);
+        }
+    }
+}
+
+fn disk_cache_get(key: &ThumbKey) -> Option<ThumbEntry> {
+    let dir = thumb_cache_dir();
+    let stem = disk_cache_key(key);
+    let png_path = dir.join(format!("{stem}.png"));
+    let meta_path = dir.join(format!("{stem}.json"));
+    let meta_text = std::fs::read_to_string(&meta_path).ok()?;
+    let meta: serde_json::Value = serde_json::from_str(&meta_text).ok()?;
+    let png = std::fs::read(&png_path).ok()?;
+    if png.is_empty() || png.len() > 8 * 1024 * 1024 {
+        return None;
+    }
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    Some(ThumbEntry {
+        width: meta.get("width")?.as_u64()? as u32,
+        height: meta.get("height")?.as_u64()? as u32,
+        format: meta.get("format")?.as_str()?.to_string(),
+        thumb: format!("data:image/png;base64,{}", STANDARD.encode(&png)),
+    })
+}
+
+fn disk_cache_put(key: &ThumbKey, entry: &ThumbEntry) {
+    // Data URL hasil scaled_data_url adalah PNG.
+    let Some(b64) = entry.thumb.split(',').nth(1) else {
+        return;
+    };
+    use base64::{engine::general_purpose::STANDARD, Engine as _};
+    let Ok(png) = STANDARD.decode(b64.as_bytes()) else {
+        return;
+    };
+    let dir = thumb_cache_dir();
+    if std::fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+    let stem = disk_cache_key(key);
+    let meta = serde_json::json!({
+        "width": entry.width, "height": entry.height, "format": entry.format
+    });
+    // Tulis atomik lewat helper keamanan yang sama dengan ekspor.
+    let _ = crate::security::write_atomic(&dir.join(format!("{stem}.png")), &png);
+    let _ = crate::security::write_atomic(
+        &dir.join(format!("{stem}.json")),
+        meta.to_string().as_bytes(),
+    );
+    prune_disk_cache(&dir);
+}
+
+/// Satu thumbnail (memori -> disk -> decode). Dipakai grid virtual
+/// untuk baris yang terlihat saja.
+pub fn thumbnail_for(path: &Path) -> Result<ScanItem, String> {
+    let meta = std::fs::metadata(path)
+        .map_err(|e| format!("berkas tidak bisa dibaca: {e}"))?;
+    let size = meta.len();
+    let modified = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_secs());
+    let mut item = ScanItem {
+        path: path.to_string_lossy().to_string(),
+        name: path
+            .file_name()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default(),
+        size,
+        modified,
+        width: None,
+        height: None,
+        format: None,
+        thumb: None,
+        error: None,
+    };
+    let key = thumb_key(path, size, THUMB_MAX_SIDE);
+    if let Some(entry) = key.as_ref().and_then(|k| {
+        thumb_cache()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(k)
+            .or_else(|| disk_cache_get(k))
+    }) {
+        item.width = Some(entry.width);
+        item.height = Some(entry.height);
+        item.format = Some(entry.format);
+        item.thumb = Some(entry.thumb);
+        return Ok(item);
+    }
+    let (w, h, format) = dimensions_path(path)?;
+    item.width = Some(w);
+    item.height = Some(h);
+    item.format = Some(format.clone());
+    let decoded = decode_path(path)?;
+    let (thumb, _, _) = scaled_data_url(&decoded.image, THUMB_MAX_SIDE)?;
+    if let Some(k) = key {
+        let entry = ThumbEntry {
+            width: w,
+            height: h,
+            format,
+            thumb: thumb.clone(),
+        };
+        thumb_cache()
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .put(k.clone(), entry.clone());
+        disk_cache_put(&k, &entry);
+    }
+    item.thumb = Some(thumb);
+    Ok(item)
+}
+
+/// Pindai metadata saja (tanpa decode thumbnail) untuk folder
+/// besar. Dimensi dibaca dari header; berkas rusak jadi item
+/// galat. limit dijepit 1..10000.
+pub fn scan_folder_metadata(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, String> {
+    scan_folder_inner(path, sort, limit, false)
 }
 
 #[derive(Serialize)]
@@ -389,7 +663,52 @@ mod tests {
             })
             .is_none());
     }
+    #[test]
+    fn cache_disk_dan_pindai_metadata_besar() {
+        // Folder cache khusus uji lewat variabel lingkungan proses
+        // ini; tes lain yang memakai cache memakai folder yang sama
+        // tetapi kunci berbeda per path, jadi tidak saling ganggu.
+        let cache_base = std::env::temp_dir().join(format!("rovira-cache-uji-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&cache_base);
+        std::env::set_var("ROVIRA_CACHE_DIR", &cache_base);
+
+        let dir = std::env::temp_dir().join(format!("rovira-scan-besar-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let img = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(24, 16, Rgba([80, 160, 40, 255])));
+        for i in 0..620 {
+            img.save(dir.join(format!("foto-{i:04}.png"))).unwrap();
+        }
+        // Metadata: 620 > batas lama 500, tanpa thumbnail.
+        let meta = scan_folder_metadata(&dir, "name", 10_000).unwrap();
+        assert_eq!(meta.total, 620);
+        assert_eq!(meta.items.len(), 620);
+        assert!(!meta.truncated);
+        assert!(meta.items.iter().all(|i| i.thumb.is_none()));
+        assert_eq!(meta.items[0].width, Some(24));
+
+        // Thumbnail satu berkas menulis cache disk.
+        let one = thumbnail_for(&dir.join("foto-0001.png")).unwrap();
+        assert!(one.thumb.is_some());
+        let stats = thumb_cache_stats();
+        assert!(stats.files >= 1 && stats.bytes > 0, "cache disk harus terisi: {stats:?}");
+        assert_eq!(stats.max_bytes, THUMB_DISK_MAX_BYTES);
+
+        // Bersihkan: cache kosong lagi.
+        let cleared = clear_thumb_cache().unwrap();
+        assert_eq!(cleared.files, 0);
+        assert_eq!(cleared.bytes, 0);
+
+        // Sesudah dibersihkan thumbnail tetap bisa dibuat ulang.
+        let again = thumbnail_for(&dir.join("foto-0002.png")).unwrap();
+        assert!(again.thumb.is_some());
+        let _ = clear_thumb_cache();
+        std::env::remove_var("ROVIRA_CACHE_DIR");
+        let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&cache_base);
+    }
 }
+
 
 #[derive(Serialize)]
 pub struct DirEntry {

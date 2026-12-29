@@ -1,7 +1,7 @@
 [package]
 name = "rovira"
-version = "0.4.0"
-description = "Rovira Dev - alat foto lokal untuk Windows"
+version = "0.10.0"
+description = "Rovira Dev 0.10.0 - alat foto lokal untuk Windows"
 authors = ["Agung Indra Oktoverianto"]
 edition = "2021"
 
@@ -37,6 +37,9 @@ rfd = "=0.18.0"
 # Inflate/deflate zlib untuk chunk iCCP PNG (profil ICC).
 # Backend Rust murni (miniz_oxide), tanpa pustaka sistem.
 flate2 = "=1.2.0"
+# Rasterisasi font sistem (TTF/OTF) untuk teks dan watermark.
+# Lisensi Apache-2.0; dicatat di NOTICE. Versi dipin eksak.
+ab_glyph = "=0.2.32"
 
 [profile.release]
 opt-level = 3

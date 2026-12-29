@@ -1,4 +1,4 @@
-//! Rovira Dev 0.2.0 MVP inti.
+//! Rovira Dev 0.10.0 (tahap 0.5-0.9 + poles tahap 6).
 //! Rust memegang piksel, berkas, resep, batch, metadata, ekspor.
 //! UI web hanya panel, overlay, dan pratinjau proxy.
 //!
@@ -11,6 +11,7 @@
 
 mod batch;
 mod draw;
+mod fonts;
 mod layout;
 mod metadata;
 mod pipeline;
@@ -18,6 +19,7 @@ mod project;
 mod recipe;
 mod security;
 mod viewer;
+mod windows_ops;
 
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use batch::{BatchOptions, BatchShared, SharedBatch};
@@ -634,9 +636,9 @@ fn take_dropped(state: tauri::State<'_, SharedState>) -> Vec<String> {
     std::mem::take(&mut s.dropped)
 }
 
-/// Pindai folder non-rekursif untuk Penampil. sort name|date|size,
-/// limit dijepit maks 500, thumbnail maks 192 piksel dan
-/// ter-cache berdasarkan path+mtime+ukuran.
+/// Pindai folder non-rekursif untuk Penampil dengan thumbnail.
+/// Untuk folder besar UI memakai scan_folder_metadata + grid
+/// virtual; perintah ini tetap untuk kompatibilitas.
 #[tauri::command]
 async fn scan_folder(
     path: String,
@@ -875,6 +877,271 @@ async fn histogram(
     .await
 }
 
+
+/// Pindai metadata saja (tanpa decode thumbnail) sampai 10.000
+/// berkas. Grid virtual meminta thumbnail baris terlihat lewat
+/// thumbnails_for.
+#[tauri::command]
+async fn scan_folder_metadata(
+    path: String,
+    sort: Option<String>,
+    limit: Option<usize>,
+) -> Result<viewer::ScanResult, String> {
+    blocking(move || {
+        viewer::scan_folder_metadata(
+            &PathBuf::from(path),
+            sort.as_deref().unwrap_or("name"),
+            limit.unwrap_or(viewer::SCAN_LIMIT_MAX),
+        )
+    })
+    .await
+}
+
+/// Thumbnail untuk daftar path (maks 120 per panggilan), dari
+/// cache memori/disk bila ada. Item gagal jadi item galat.
+#[tauri::command]
+async fn thumbnails_for(paths: Vec<String>) -> Result<Vec<viewer::ScanItem>, String> {
+    blocking(move || {
+        let mut items = Vec::new();
+        for path in paths.into_iter().take(120) {
+            match viewer::thumbnail_for(&PathBuf::from(&path)) {
+                Ok(item) => items.push(item),
+                Err(e) => items.push(viewer::ScanItem {
+                    path: path.clone(),
+                    name: PathBuf::from(&path)
+                        .file_name()
+                        .map(|s| s.to_string_lossy().to_string())
+                        .unwrap_or_default(),
+                    size: 0,
+                    modified: None,
+                    width: None,
+                    height: None,
+                    format: None,
+                    thumb: None,
+                    error: Some(e),
+                }),
+            }
+        }
+        Ok(items)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn thumb_cache_stats() -> Result<viewer::ThumbCacheStats, String> {
+    blocking(|| Ok(viewer::thumb_cache_stats())).await
+}
+
+#[tauri::command]
+async fn clear_thumb_cache() -> Result<viewer::ThumbCacheStats, String> {
+    blocking(viewer::clear_thumb_cache).await
+}
+
+/// Daftar font sistem untuk teks/watermark. Kosong berarti UI
+/// menampilkan fallback huruf bitmap jujur.
+#[tauri::command]
+async fn list_fonts() -> Result<Vec<fonts::FontInfo>, String> {
+    blocking(|| Ok(fonts::list_system_fonts())).await
+}
+
+#[derive(Serialize)]
+struct FilterInfo {
+    id: String,
+    name_id: String,
+    name_en: String,
+}
+
+/// Daftar preset filter (untuk pilihan Batch tanpa dokumen).
+#[tauri::command]
+fn filter_list() -> Vec<FilterInfo> {
+    recipe::FILTER_PRESETS
+        .iter()
+        .map(|(id, name_id, name_en, _)| FilterInfo {
+            id: id.to_string(),
+            name_id: name_id.to_string(),
+            name_en: name_en.to_string(),
+        })
+        .collect()
+}
+
+#[derive(Serialize)]
+struct FilterPreview {
+    id: String,
+    name_id: String,
+    name_en: String,
+    thumb: String,
+}
+
+/// Pratinjau thumbnail semua preset filter pada dokumen terbuka
+/// (resep aktif diterapkan dulu, lalu preset di atasnya).
+#[tauri::command]
+async fn filter_previews(
+    state: tauri::State<'_, SharedState>,
+    recipe: Recipe,
+    amount: Option<f32>,
+) -> Result<Vec<FilterPreview>, String> {
+    let doc = current_doc(state.inner())?;
+    blocking(move || {
+        let rendered = {
+            let mut doc = lock_doc(&doc);
+            render_cached(&mut doc, &recipe)?
+        };
+        let small = pipeline::resize_max_side(&rendered, 192);
+        let amount = amount.unwrap_or(80.0);
+        let mut previews = Vec::new();
+        for (id, name_id, name_en, _) in recipe::FILTER_PRESETS {
+            let filtered = recipe::apply_filter_preset(small.clone(), id, amount)?;
+            let (thumb, _, _) = pipeline::scaled_data_url(&filtered, 192)?;
+            previews.push(FilterPreview {
+                id: id.to_string(),
+                name_id: name_id.to_string(),
+                name_en: name_en.to_string(),
+                thumb,
+            });
+        }
+        Ok(previews)
+    })
+    .await
+}
+
+/// Kolase templat bebas (hero-left, mosaic, polaroid-scatter,
+/// dan lain-lain) atau grid lama.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn collage_template_preview(
+    paths: Vec<String>,
+    template: String,
+    gap: u32,
+    background: String,
+    texts: Option<Vec<String>>,
+) -> Result<layout::LayoutPreview, String> {
+    blocking(move || {
+        let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
+        let bg = parse_hex_color(&background)?;
+        layout::collage_template_preview(&paths, &template, gap, bg, &texts.unwrap_or_default())
+    })
+    .await
+}
+
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+async fn collage_template_export(
+    paths: Vec<String>,
+    template: String,
+    gap: u32,
+    background: String,
+    texts: Option<Vec<String>>,
+    out_dir: String,
+    format: String,
+    quality: u8,
+) -> Result<layout::LayoutReport, String> {
+    blocking(move || {
+        let paths: Vec<PathBuf> = paths.into_iter().map(PathBuf::from).collect();
+        let bg = parse_hex_color(&background)?;
+        layout::collage_template_export(
+            &paths,
+            &template,
+            gap,
+            bg,
+            &texts.unwrap_or_default(),
+            &PathBuf::from(out_dir),
+            &format,
+            quality,
+        )
+    })
+    .await
+}
+
+/// GIF durasi per frame; urutan frames adalah urutan tampil.
+#[tauri::command]
+async fn gif_create_frames(
+    frames: Vec<layout::GifFrameSpec>,
+    out_path: String,
+    delay_ms: u32,
+    max_width: u32,
+    repeat: Option<bool>,
+) -> Result<layout::LayoutReport, String> {
+    blocking(move || {
+        layout::gif_create_frames(
+            &frames,
+            &PathBuf::from(out_path),
+            delay_ms,
+            max_width,
+            repeat.unwrap_or(true),
+        )
+    })
+    .await
+}
+
+/// Gambar resolusi penuh (PNG data URL) untuk dialog cetak sistem
+/// lewat WebView2. Resep aktif ikut tercetak; GPS tidak ikut
+/// karena encode dari piksel saja.
+#[tauri::command]
+async fn print_data_url(
+    state: tauri::State<'_, SharedState>,
+    recipe: Recipe,
+) -> Result<String, String> {
+    let doc = current_doc(state.inner())?;
+    blocking(move || {
+        let rendered = {
+            let mut doc = lock_doc(&doc);
+            render_cached(&mut doc, &recipe)?
+        };
+        let (w, h) = image::GenericImageView::dimensions(&rendered);
+        // Batas wajar data URL cetak: sisi maks 6000 piksel.
+        let img = if w.max(h) > 6000 {
+            pipeline::resize_max_side(&rendered, 6000)
+        } else {
+            rendered
+        };
+        let bytes = encode_image(&img, "png", 100)?;
+        Ok(format!(
+            "data:image/png;base64,{}",
+            STANDARD.encode(&bytes)
+        ))
+    })
+    .await
+}
+
+/// Screen capture Windows (screen|window|region). UI meminta
+/// konfirmasi pengguna sebelum memanggil perintah ini.
+#[tauri::command]
+async fn capture_screen(
+    mode: String,
+    x: Option<i32>,
+    y: Option<i32>,
+    width: Option<u32>,
+    height: Option<u32>,
+    delay_ms: Option<u32>,
+) -> Result<windows_ops::CaptureResult, String> {
+    blocking(move || {
+        windows_ops::capture_screen(
+            &mode,
+            x.unwrap_or(0),
+            y.unwrap_or(0),
+            width.unwrap_or(0),
+            height.unwrap_or(0),
+            delay_ms.unwrap_or(0),
+        )
+    })
+    .await
+}
+
+#[tauri::command]
+async fn explorer_status() -> Result<windows_ops::ExplorerStatus, String> {
+    blocking(|| Ok(windows_ops::explorer_status())).await
+}
+
+/// Integrasi Explorer opsional dari Pengaturan. Tidak memaksa:
+/// menu konteks HKCU dan daftar Open with saja.
+#[tauri::command]
+async fn set_explorer_integration(
+    context_menu: bool,
+    file_assoc: bool,
+) -> Result<windows_ops::ExplorerStatus, String> {
+    blocking(move || windows_ops::set_explorer_integration(context_menu, file_assoc)).await
+}
+
 #[tauri::command]
 fn spike_report(state: tauri::State<'_, SharedState>) -> Vec<String> {
     let (mut lines, doc) = {
@@ -897,14 +1164,34 @@ fn spike_report(state: tauri::State<'_, SharedState>) -> Vec<String> {
 
 #[tauri::command]
 fn app_info() -> String {
-    "Rovira Dev 0.2.0".to_string()
+    "Rovira Dev 0.10.0".to_string()
 }
 
 pub fn run() {
+    // Berkas dari menu konteks Explorer / Open with: argumen
+    // pertama yang berupa berkas gambar masuk antre drop, UI
+    // membukanya lewat polling take_dropped yang sama.
+    let initial_dropped: Vec<String> = std::env::args()
+        .skip(1)
+        .filter(|arg| {
+            let path = PathBuf::from(arg);
+            path.is_file()
+                && path
+                    .extension()
+                    .map(|e| {
+                        matches!(
+                            e.to_string_lossy().to_ascii_lowercase().as_str(),
+                            "jpg" | "jpeg" | "png" | "webp" | "bmp" | "tif" | "tiff" | "gif"
+                        )
+                    })
+                    .unwrap_or(false)
+        })
+        .take(1)
+        .collect();
     tauri::Builder::default()
         .manage(Arc::new(Mutex::new(AppState {
             doc: None,
-            dropped: Vec::new(),
+            dropped: initial_dropped,
             log: Vec::new(),
             batch: Arc::new(Mutex::new(BatchShared::default())),
             batch_cancel: Arc::new(AtomicBool::new(false)),
@@ -936,6 +1223,20 @@ pub fn run() {
             save_project,
             open_project,
             histogram,
+            scan_folder_metadata,
+            thumbnails_for,
+            thumb_cache_stats,
+            clear_thumb_cache,
+            list_fonts,
+            filter_list,
+            filter_previews,
+            collage_template_preview,
+            collage_template_export,
+            gif_create_frames,
+            print_data_url,
+            capture_screen,
+            explorer_status,
+            set_explorer_integration,
             spike_report,
             app_info
         ])

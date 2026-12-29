@@ -785,6 +785,426 @@ pub fn gif_create(
     })
 }
 
+
+// ---------- 0.8 Kolase templat bebas dan GIF per frame ----------
+
+/// Templat kolase orisinal: sel persegi panjang bebas (bukan grid
+/// seragam), koordinat ternormalisasi 0..1 terhadap kanvas.
+/// Tiap templat punya varian jumlah foto; foto berlebih dari sel
+/// terakhir tidak dipakai dan dicatat di laporan.
+#[allow(dead_code)] // daftar templat untuk UI/tes
+pub const COLLAGE_TEMPLATES: &[&str] = &[
+    "grid", "hero-left", "hero-top", "trio-strip", "mosaic", "polaroid-scatter",
+];
+
+/// Sel templat: (x, y, w, h) fraksi kanvas + rotasi derajat.
+pub fn collage_template_cells(template: &str, count: usize) -> Result<Vec<(f32, f32, f32, f32, f32)>, String> {
+    let cells: Vec<(f32, f32, f32, f32, f32)> = match template {
+        "hero-left" => match count {
+            0 | 1 => vec![(0.0, 0.0, 1.0, 1.0, 0.0)],
+            2 => vec![(0.0, 0.0, 0.62, 1.0, 0.0), (0.62, 0.0, 0.38, 1.0, 0.0)],
+            3 => vec![
+                (0.0, 0.0, 0.62, 1.0, 0.0),
+                (0.62, 0.0, 0.38, 0.5, 0.0),
+                (0.62, 0.5, 0.38, 0.5, 0.0),
+            ],
+            _ => vec![
+                (0.0, 0.0, 0.58, 1.0, 0.0),
+                (0.58, 0.0, 0.42, 0.34, 0.0),
+                (0.58, 0.34, 0.42, 0.33, 0.0),
+                (0.58, 0.67, 0.42, 0.33, 0.0),
+                (0.0, 0.72, 0.29, 0.28, 0.0),
+                (0.29, 0.72, 0.29, 0.28, 0.0),
+            ],
+        },
+        "hero-top" => match count {
+            0 | 1 => vec![(0.0, 0.0, 1.0, 1.0, 0.0)],
+            2 => vec![(0.0, 0.0, 1.0, 0.62, 0.0), (0.0, 0.62, 1.0, 0.38, 0.0)],
+            3 => vec![
+                (0.0, 0.0, 1.0, 0.6, 0.0),
+                (0.0, 0.6, 0.5, 0.4, 0.0),
+                (0.5, 0.6, 0.5, 0.4, 0.0),
+            ],
+            _ => vec![
+                (0.0, 0.0, 1.0, 0.56, 0.0),
+                (0.0, 0.56, 0.34, 0.44, 0.0),
+                (0.34, 0.56, 0.33, 0.44, 0.0),
+                (0.67, 0.56, 0.33, 0.44, 0.0),
+                (0.72, 0.06, 0.24, 0.3, 0.0),
+                (0.04, 0.06, 0.24, 0.3, 0.0),
+            ],
+        },
+        "trio-strip" => match count {
+            0 | 1 => vec![(0.0, 0.0, 1.0, 1.0, 0.0)],
+            2 => vec![(0.0, 0.0, 0.5, 1.0, 0.0), (0.5, 0.0, 0.5, 1.0, 0.0)],
+            3 => vec![
+                (0.0, 0.0, 0.34, 1.0, 0.0),
+                (0.34, 0.0, 0.33, 1.0, 0.0),
+                (0.67, 0.0, 0.33, 1.0, 0.0),
+            ],
+            _ => vec![
+                (0.0, 0.0, 0.26, 1.0, 0.0),
+                (0.26, 0.0, 0.26, 1.0, 0.0),
+                (0.52, 0.0, 0.24, 0.52, 0.0),
+                (0.52, 0.52, 0.24, 0.48, 0.0),
+                (0.76, 0.0, 0.24, 1.0, 0.0),
+                (0.26, 0.68, 0.26, 0.32, 0.0),
+            ],
+        },
+        "mosaic" => vec![
+            (0.0, 0.0, 0.5, 0.55, 0.0),
+            (0.5, 0.0, 0.28, 0.4, 0.0),
+            (0.78, 0.0, 0.22, 0.4, 0.0),
+            (0.5, 0.4, 0.5, 0.32, 0.0),
+            (0.0, 0.55, 0.3, 0.45, 0.0),
+            (0.3, 0.55, 0.42, 0.45, 0.0),
+            (0.72, 0.72, 0.28, 0.28, 0.0),
+            (0.0, 0.0, 0.24, 0.28, 0.0),
+        ],
+        "polaroid-scatter" => vec![
+            (0.04, 0.06, 0.44, 0.52, -4.0),
+            (0.52, 0.04, 0.44, 0.52, 3.0),
+            (0.08, 0.52, 0.42, 0.44, 2.5),
+            (0.54, 0.5, 0.42, 0.46, -3.0),
+            (0.3, 0.28, 0.4, 0.44, 0.0),
+            (0.02, 0.3, 0.3, 0.38, -6.0),
+        ],
+        other => return Err(format!("templat kolase {other} tidak dikenal")),
+    };
+    Ok(cells.into_iter().take(count.max(1)).collect())
+}
+
+/// Putar gambar RGBA sudut kecil, sudut kosong transparan.
+fn rotate_rgba(img: &DynamicImage, angle_deg: f32) -> DynamicImage {
+    if angle_deg.abs() < 0.01 {
+        return img.clone();
+    }
+    let src = img.to_rgba8();
+    let (w, h) = src.dimensions();
+    let (cx, cy) = (w as f32 / 2.0, h as f32 / 2.0);
+    let rad = (-angle_deg).to_radians();
+    let (sin, cos) = rad.sin_cos();
+    let mut out = ImageBuffer::new(w, h);
+    for y in 0..h {
+        for x in 0..w {
+            let dx = x as f32 - cx;
+            let dy = y as f32 - cy;
+            let sx = cx + dx * cos - dy * sin;
+            let sy = cy + dx * sin + dy * cos;
+            let ix = sx.round() as i32;
+            let iy = sy.round() as i32;
+            if ix >= 0 && iy >= 0 && (ix as u32) < w && (iy as u32) < h {
+                out.put_pixel(x, y, *src.get_pixel(ix as u32, iy as u32));
+            }
+        }
+    }
+    DynamicImage::ImageRgba8(out)
+}
+
+/// Render kolase templat. Kanvas 1600x1200 untuk ekspor (skala
+/// pratinjau mengecil). Teks per sel opsional digambar di bawah
+/// tiap sel. Mengembalikan gambar, dimensi, catatan foto berlebih.
+#[allow(clippy::too_many_arguments)]
+pub fn collage_template_render(
+    paths: &[PathBuf],
+    template: &str,
+    gap: u32,
+    bg: [u8; 4],
+    texts: &[String],
+    max_side: Option<u32>,
+) -> Result<(DynamicImage, u32, u32, Option<String>), String> {
+    if paths.is_empty() {
+        return Err("daftar kolase kosong".to_string());
+    }
+    if paths.len() > 500 {
+        return Err("kolase dibatasi 500 gambar".to_string());
+    }
+    if gap > 500 {
+        return Err("jarak kolase dibatasi 500 piksel".to_string());
+    }
+    if template == "grid" {
+        let (img, w, h, warning) = collage_render(paths, 0, gap, bg, max_side)?;
+        return Ok((img, w, h, warning));
+    }
+    let cells = collage_template_cells(template, paths.len())?;
+    let used = cells.len().min(paths.len());
+    let note = if paths.len() > used {
+        Some(format!(
+            "templat {template} memakai {used} foto pertama; {} foto berlebih tidak dipakai",
+            paths.len() - used
+        ))
+    } else {
+        None
+    };
+    let (full_w, full_h) = (1600u32, 1200u32);
+    let scale = match max_side {
+        Some(limit) if full_w > limit => limit as f32 / full_w as f32,
+        _ => 1.0,
+    };
+    let canvas_w = ((full_w as f32 * scale).round() as u32).max(1);
+    let canvas_h = ((full_h as f32 * scale).round() as u32).max(1);
+    check_limits(canvas_w, canvas_h)?;
+    let gap_px = ((gap as f32 * scale).round() as i32).max(0);
+    let mut canvas = ImageBuffer::from_pixel(canvas_w, canvas_h, Rgba(bg));
+    let text_color = {
+        let luma = 0.299 * bg[0] as f32 + 0.587 * bg[1] as f32 + 0.114 * bg[2] as f32;
+        if luma > 140.0 { [20, 20, 20, 255] } else { [240, 240, 240, 255] }
+    };
+    for (i, cell) in cells.iter().enumerate().take(used) {
+        let decoded = decode_path(&paths[i])?;
+        let cell_x = (cell.0 * canvas_w as f32).round() as i32 + gap_px / 2;
+        let cell_y = (cell.1 * canvas_h as f32).round() as i32 + gap_px / 2;
+        let cell_w = ((cell.2 * canvas_w as f32).round() as i32 - gap_px).max(1) as u32;
+        let cell_h = ((cell.3 * canvas_h as f32).round() as i32 - gap_px).max(1) as u32;
+        let mut photo = crop_center_to_cell(&decoded.image, cell_w, cell_h);
+        if template == "polaroid-scatter" {
+            // Bingkai putih polaroid di sekeliling foto.
+            let frame: RecipeFrame = serde_json::from_value(serde_json::json!({
+                "version": 1,
+                "ops": [{"type": "frame", "kind": "polaroid",
+                         "size": (cell_w / 18).clamp(4, 60), "color": "#ffffff"}]
+            }))
+            .map_err(|e| e.to_string())?;
+            photo = crate::recipe::apply_recipe(&photo, &frame)?;
+            photo = photo.resize_exact(cell_w, cell_h, image::imageops::FilterType::Triangle);
+        }
+        if cell.4 != 0.0 {
+            photo = rotate_rgba(&photo, cell.4);
+        }
+        let rgba = photo.to_rgba8();
+        for (px, py, p) in rgba.enumerate_pixels() {
+            crate::draw::blend_pixel(
+                &mut canvas,
+                cell_x + px as i32,
+                cell_y + py as i32,
+                p.0,
+                1.0,
+            );
+        }
+        if let Some(text) = texts.get(i).filter(|t| !t.trim().is_empty()) {
+            let font_size = ((cell_h as f32 * 0.09).round() as u32).clamp(12, 72);
+            let tx = cell_x + 10;
+            let ty = cell_y + cell_h as i32 - font_size as i32 - 10;
+            let style = crate::fonts::TextStyle {
+                shadow_color: Some([0, 0, 0, 255]),
+                shadow_dx: 2,
+                shadow_dy: 2,
+                ..Default::default()
+            };
+            let drawn = crate::fonts::draw_system_text(
+                &mut canvas,
+                tx,
+                ty,
+                font_size,
+                [255, 255, 255, 255],
+                1.0,
+                text.trim(),
+                None,
+                style,
+            );
+            if !drawn {
+                let scale_font = (font_size / 7).clamp(1, 10);
+                crate::draw::draw_text(
+                    &mut canvas,
+                    tx,
+                    ty,
+                    scale_font,
+                    text_color,
+                    1.0,
+                    text.trim(),
+                );
+            }
+        }
+    }
+    Ok((DynamicImage::ImageRgba8(canvas), full_w, full_h, note))
+}
+
+type RecipeFrame = crate::recipe::Recipe;
+
+pub fn collage_template_preview(
+    paths: &[PathBuf],
+    template: &str,
+    gap: u32,
+    bg: [u8; 4],
+    texts: &[String],
+) -> Result<LayoutPreview, String> {
+    let (img, width, height, warning) =
+        collage_template_render(paths, template, gap, bg, texts, Some(PROXY_LONG_SIDE))?;
+    let (data_url, _, _) = scaled_data_url(&img, PROXY_LONG_SIDE)?;
+    Ok(LayoutPreview {
+        proxy: data_url.clone(),
+        data_url,
+        width,
+        height,
+        warning,
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn collage_template_export(
+    paths: &[PathBuf],
+    template: &str,
+    gap: u32,
+    bg: [u8; 4],
+    texts: &[String],
+    out_dir: &Path,
+    format_name: &str,
+    quality: u8,
+) -> Result<LayoutReport, String> {
+    let format = parse_format(format_name)?;
+    let (img, width, height, warning) =
+        collage_template_render(paths, template, gap, bg, texts, None)?;
+    let bytes = if format == image::ImageFormat::Jpeg {
+        encode_image(&flatten_to_color(&img, bg), format_name, quality)?
+    } else {
+        encode_image(&img, format_name, quality)?
+    };
+    std::fs::create_dir_all(out_dir)
+        .map_err(|e| format!("folder tujuan tidak bisa dibuat: {e}"))?;
+    let file_name = format!("kolase-{template}.{}", extension_for(format));
+    validate_file_name(&file_name)?;
+    let target = unique_path(&safe_join(out_dir, &file_name)?);
+    write_atomic(&target, &bytes)?;
+    let path_text = target.to_string_lossy().to_string();
+    let mut note = warning.unwrap_or_default();
+    if let Some(webp_note) = format_note(format_name) {
+        if !note.is_empty() {
+            note.push(' ');
+        }
+        note.push_str(webp_note);
+    }
+    Ok(LayoutReport {
+        report: format!(
+            "Kolase templat {template} {} foto menjadi {width}x{height} piksel: {path_text}",
+            paths.len()
+        ),
+        path: Some(path_text.clone()),
+        files: vec![path_text],
+        count: 1,
+        width,
+        height,
+        bytes: bytes.len() as u64,
+        note,
+    })
+}
+
+/// Satu frame GIF: path + durasi sendiri. Urutan vec = urutan frame.
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GifFrameSpec {
+    pub path: String,
+    #[serde(default)]
+    pub delay_ms: Option<u32>,
+}
+
+/// GIF dengan durasi per frame dan urutan dari pemanggil.
+/// repeat true = berulang tanpa henti, false = sekali jalan.
+pub fn gif_create_frames(
+    frames: &[GifFrameSpec],
+    out_path: &Path,
+    default_delay_ms: u32,
+    max_width: u32,
+    repeat: bool,
+) -> Result<LayoutReport, String> {
+    if frames.is_empty() {
+        return Err("daftar GIF kosong".to_string());
+    }
+    if frames.len() > 500 {
+        return Err("GIF dibatasi 500 frame".to_string());
+    }
+    let paths: Vec<PathBuf> = frames.iter().map(|f| PathBuf::from(&f.path)).collect();
+    let mut dims = Vec::with_capacity(paths.len());
+    for path in &paths {
+        let (w, h, _) = dimensions_path(path)?;
+        dims.push((w, h));
+    }
+    let widest = dims.iter().map(|d| d.0).max().unwrap_or(1);
+    let frame_w = if max_width > 0 {
+        max_width.min(widest)
+    } else {
+        widest.min(1920)
+    }
+    .clamp(1, 4096);
+    let (first_w, first_h) = dims[0];
+    let frame_h = ((frame_w as f64 * first_h as f64 / first_w as f64).round() as u32).clamp(1, 4096);
+    check_limits(frame_w, frame_h)?;
+
+    let normalize_delay = |ms: u32| ((ms.clamp(20, 10_000) + 5) / 10 * 10).max(20);
+    let delays: Vec<u32> = frames
+        .iter()
+        .map(|f| normalize_delay(f.delay_ms.unwrap_or(default_delay_ms)))
+        .collect();
+
+    let mut buf: Vec<u8> = Vec::new();
+    {
+        let mut encoder = image::codecs::gif::GifEncoder::new(&mut buf);
+        encoder
+            .set_repeat(if repeat {
+                image::codecs::gif::Repeat::Infinite
+            } else {
+                image::codecs::gif::Repeat::Finite(0)
+            })
+            .map_err(|e| format!("gagal menyiapkan encoder GIF: {e}"))?;
+        for (i, path) in paths.iter().enumerate() {
+            let decoded = decode_path(path)?;
+            let frame = crop_center_to_cell(&decoded.image, frame_w, frame_h).to_rgba8();
+            encoder
+                .encode_frame(image::Frame::from_parts(
+                    frame,
+                    0,
+                    0,
+                    image::Delay::from_numer_denom_ms(delays[i], 1),
+                ))
+                .map_err(|e| format!("gagal encode frame GIF: {e}"))?;
+        }
+    }
+    let file_name = out_path
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .ok_or_else(|| "path tujuan GIF tanpa nama berkas".to_string())?;
+    validate_file_name(&file_name)?;
+    if !file_name.to_ascii_lowercase().ends_with(".gif") {
+        return Err("berkas tujuan GIF harus berekstensi .gif".to_string());
+    }
+    let parent = out_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."));
+    std::fs::create_dir_all(&parent)
+        .map_err(|e| format!("folder tujuan tidak bisa dibuat: {e}"))?;
+    let target = unique_path(&safe_join(&parent, &file_name)?);
+    let renamed = target != out_path;
+    write_atomic(&target, &buf)?;
+    let path_text = target.to_string_lossy().to_string();
+    let delay_list = delays
+        .iter()
+        .map(|d| d.to_string())
+        .collect::<Vec<_>>()
+        .join(", ");
+    let mut note = format!(
+        "GIF {} frame, durasi per frame ms: {delay_list}; {}.",
+        frames.len(),
+        if repeat { "berulang tanpa henti" } else { "sekali jalan" }
+    );
+    if renamed {
+        note.push_str(" Nama tujuan sudah ada, hasil diberi nomor.");
+    }
+    Ok(LayoutReport {
+        report: format!(
+            "GIF animasi {} frame {frame_w}x{frame_h} piksel: {path_text}",
+            frames.len()
+        ),
+        path: Some(path_text.clone()),
+        files: vec![path_text],
+        count: frames.len(),
+        width: frame_w,
+        height: frame_h,
+        bytes: buf.len() as u64,
+        note,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -939,6 +1359,117 @@ mod tests {
         assert_eq!(std::fs::read(&out).unwrap(), bytes);
         // Ekstensi salah ditolak.
         assert!(gif_create(&[dir.join("a.png")], &dir.join("x.png"), 100, 0).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+    #[test]
+    fn kolase_templat_bebas_dan_teks_sel() {
+        let dir = temp_dir("templat");
+        let colors = [
+            [255, 0, 0, 255],
+            [0, 200, 0, 255],
+            [0, 0, 255, 255],
+            [255, 200, 0, 255],
+            [200, 0, 200, 255],
+            [0, 200, 200, 255],
+        ];
+        let mut paths = Vec::new();
+        for (i, color) in colors.iter().enumerate() {
+            paths.push(write_png(&dir, &format!("f{i}.png"), 120, 90, *color));
+        }
+        for template in COLLAGE_TEMPLATES {
+            let cells = collage_template_cells(template, 4).unwrap_or_else(|_| {
+                // grid ditangani collage_render, bukan sel templat
+                assert_eq!(*template, "grid");
+                vec![(0.0, 0.0, 1.0, 1.0, 0.0)]
+            });
+            assert!(!cells.is_empty());
+            let (img, w, h, _) = collage_template_render(
+                &paths[..4],
+                template,
+                12,
+                [255, 255, 255, 255],
+                &["Satu".to_string(), "Dua".to_string()],
+                None,
+            )
+            .unwrap();
+            assert!(w >= 100 && h >= 100, "templat {template} {w}x{h}");
+            assert!(img.dimensions().0 >= 100);
+        }
+        // Hero-left: sel kiri lebih lebar dari sel kanan.
+        let cells = collage_template_cells("hero-left", 3).unwrap();
+        assert!(cells[0].2 > cells[1].2);
+        assert!(collage_template_cells("tidak-ada", 3).is_err());
+        // Foto berlebih dicatat, bukan diam-diam hilang.
+        let (_, _, _, note) = collage_template_render(
+            &paths,
+            "hero-left",
+            8,
+            [0, 0, 0, 255],
+            &[],
+            Some(800),
+        )
+        .unwrap();
+        // hero-left 6 sel untuk 6 foto: tanpa catatan. 7 foto: catatan.
+        assert!(note.is_none());
+        let mut seven = paths.clone();
+        seven.push(paths[0].clone());
+        let (_, _, _, note) =
+            collage_template_render(&seven, "hero-left", 8, [0, 0, 0, 255], &[], Some(800))
+                .unwrap();
+        assert!(note.unwrap().contains("berlebih"));
+        // Ekspor templat menulis berkas bernama templat.
+        let out = dir.join("keluar");
+        let report = collage_template_export(
+            &paths[..3],
+            "mosaic",
+            10,
+            [255, 255, 255, 255],
+            &[],
+            &out,
+            "png",
+            90,
+        )
+        .unwrap();
+        assert!(out.join("kolase-mosaic.png").exists());
+        assert_eq!(report.count, 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn gif_durasi_per_frame_dan_urutan() {
+        let dir = temp_dir("gif-frame");
+        let a = write_png(&dir, "a.png", 60, 40, [255, 0, 0, 255]);
+        let b = write_png(&dir, "b.png", 60, 40, [0, 255, 0, 255]);
+        let c = write_png(&dir, "c.png", 60, 40, [0, 0, 255, 255]);
+        let out = dir.join("animasi.gif");
+        // Urutan c, a, b dengan durasi berbeda-beda.
+        let frames = vec![
+            GifFrameSpec { path: c.to_string_lossy().to_string(), delay_ms: Some(100) },
+            GifFrameSpec { path: a.to_string_lossy().to_string(), delay_ms: Some(250) },
+            GifFrameSpec { path: b.to_string_lossy().to_string(), delay_ms: None },
+        ];
+        let report = gif_create_frames(&frames, &out, 500, 60, true).unwrap();
+        assert_eq!(report.count, 3);
+        assert!(report.note.contains("100, 250, 500"), "{}", report.note);
+        let bytes = std::fs::read(&out).unwrap();
+        assert_eq!(crate::pipeline::gif_frame_count(&bytes), Some(3));
+        // Delay GIF tersimpan dalam satuan 10 ms di Graphic Control
+        // Extension (0x21 0xF9): cari urutan 10, 25, 50.
+        let mut delays = Vec::new();
+        let mut i = 0;
+        while i + 5 < bytes.len() {
+            if bytes[i] == 0x21 && bytes[i + 1] == 0xF9 {
+                delays.push(u16::from_le_bytes([bytes[i + 4], bytes[i + 5]]));
+                i += 8;
+            } else {
+                i += 1;
+            }
+        }
+        assert_eq!(delays, vec![10, 25, 50], "durasi frame di berkas GIF");
+        // Sekali jalan dan tujuan sama diberi nomor.
+        let report2 = gif_create_frames(&frames[..2], &out, 100, 60, false).unwrap();
+        assert!(report2.note.contains("sekali jalan"));
+        assert!(report2.path.unwrap().contains("animasi (1).gif"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

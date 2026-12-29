@@ -63,6 +63,38 @@ pub struct BatchOptions {
     /// Kualitas encode untuk pratinjau batch. Bawaan 90.
     #[serde(default)]
     pub quality: Option<u8>,
+    /// Jumlah worker paralel. Kosong/0 = otomatis dibatasi CPU
+    /// (maks 8). 1 = berurutan seperti dulu.
+    #[serde(default)]
+    pub workers: Option<usize>,
+    /// Logo watermark (path gambar). Kosong = watermark teks saja.
+    #[serde(default)]
+    pub watermark_image_path: Option<String>,
+    /// Posisi watermark: top-left, top-center, top-right,
+    /// center-left, center, center-right, bottom-left,
+    /// bottom-center, bottom-right. Bawaan bottom-right.
+    #[serde(default)]
+    pub watermark_position: Option<String>,
+    /// Lebar logo watermark sebagai persen lebar gambar (1..100).
+    #[serde(default)]
+    pub watermark_scale_percent: Option<f32>,
+    /// Keluarga font sistem untuk watermark teks.
+    #[serde(default)]
+    pub watermark_font_family: Option<String>,
+    #[serde(default)]
+    pub watermark_bold: bool,
+    /// Preset filter 0.7 untuk semua berkas (id FILTER_PRESETS).
+    #[serde(default)]
+    pub filter_preset: Option<String>,
+    #[serde(default)]
+    pub filter_amount: Option<f32>,
+    /// Frame orisinal untuk semua berkas (draw::FRAME_KINDS).
+    #[serde(default)]
+    pub frame_kind: Option<String>,
+    #[serde(default)]
+    pub frame_size: Option<u32>,
+    #[serde(default)]
+    pub frame_color: Option<String>,
 }
 
 impl BatchOptions {
@@ -129,21 +161,139 @@ fn sanitize_stem(raw: &str, fallback: &str) -> String {
     }
 }
 
-/// Watermark teks bitmap pojok bawah kanan, putih berbayang gelap
-/// supaya terbaca di foto terang dan gelap.
-pub fn apply_watermark(img: DynamicImage, text: &str, opacity: f32) -> DynamicImage {
+/// Titik pojok kiri atas kotak (box_w x box_h) di dalam gambar
+/// untuk posisi 9 titik. Posisi tidak dikenal = bottom-right.
+pub fn watermark_xy(
+    img_w: u32,
+    img_h: u32,
+    box_w: u32,
+    box_h: u32,
+    position: Option<&str>,
+    pad: u32,
+) -> (i32, i32) {
+    let pos = position.unwrap_or("bottom-right");
+    let x = if pos.ends_with("left") {
+        pad as i32
+    } else if pos.ends_with("center") || pos == "center" {
+        (img_w as i32 - box_w as i32) / 2
+    } else {
+        img_w as i32 - pad as i32 - box_w as i32
+    };
+    let y = if pos.starts_with("top") {
+        pad as i32
+    } else if pos.starts_with("center") || pos == "center" {
+        (img_h as i32 - box_h as i32) / 2
+    } else {
+        img_h as i32 - pad as i32 - box_h as i32
+    };
+    (x.max(0), y.max(0))
+}
+
+fn normalize_opacity(opacity: f32) -> f32 {
+    if opacity > 1.0 {
+        (opacity / 100.0).clamp(0.0, 1.0)
+    } else {
+        opacity.clamp(0.0, 1.0)
+    }
+}
+
+/// Watermark logo gambar: diskalakan ke persen lebar gambar,
+/// alpha logo dikalikan opacity, posisi 9 titik.
+pub fn apply_watermark_image(
+    img: DynamicImage,
+    logo: &DynamicImage,
+    opacity: f32,
+    scale_percent: f32,
+    position: Option<&str>,
+) -> DynamicImage {
+    let opacity = normalize_opacity(opacity);
+    if opacity <= 0.0 {
+        return img;
+    }
+    let (w, h) = img.dimensions();
+    let percent = if scale_percent.is_nan() || scale_percent <= 0.0 {
+        22.0
+    } else {
+        scale_percent.clamp(1.0, 100.0)
+    };
+    let target_w = ((w as f32 * percent / 100.0).round() as u32).clamp(1, w.max(1));
+    let (lw, lh) = logo.dimensions();
+    let target_h = ((target_w as f32 * lh as f32 / lw.max(1) as f32).round() as u32)
+        .clamp(1, h.max(1));
+    let scaled = logo
+        .resize_exact(target_w, target_h, image::imageops::FilterType::Triangle)
+        .to_rgba8();
+    let pad = (w / 60).clamp(4, 48);
+    let (x0, y0) = watermark_xy(w, h, target_w, target_h, position, pad);
+    let mut rgba = img.to_rgba8();
+    for (lx, ly, p) in scaled.enumerate_pixels() {
+        crate::draw::blend_pixel(&mut rgba, x0 + lx as i32, y0 + ly as i32, p.0, opacity);
+    }
+    DynamicImage::ImageRgba8(rgba)
+}
+
+/// Watermark teks dengan posisi dan font sistem. Font tidak ada
+/// berarti huruf bitmap orisinal (fallback jujur). Putih berbayang
+/// gelap supaya terbaca di foto terang dan gelap.
+pub fn apply_watermark_styled(
+    img: DynamicImage,
+    text: &str,
+    opacity: f32,
+    position: Option<&str>,
+    font_family: Option<&str>,
+    bold: bool,
+) -> DynamicImage {
     let text = text.trim();
     if text.is_empty() {
         return img;
     }
-    let opacity = if opacity > 1.0 {
-        (opacity / 100.0).clamp(0.0, 1.0)
-    } else {
-        opacity.clamp(0.0, 1.0)
-    };
+    let opacity = normalize_opacity(opacity);
     if opacity <= 0.0 {
         return img;
     }
+    let (w, h) = img.dimensions();
+    // Tinggi teks target sekitar 4,5% lebar, dijepit wajar.
+    let size = ((w as f32 * 0.045).round() as u32).clamp(14, 160);
+    let pad = (w / 60).clamp(4, 48);
+    let mut rgba = img.to_rgba8();
+    if let Some((text_w, text_h)) =
+        crate::fonts::system_text_size(text, size, font_family, bold, false)
+    {
+        if text_w <= w.saturating_sub(pad * 2).max(1) {
+            let (x, y) = watermark_xy(w, h, text_w, text_h, position, pad);
+            let style = crate::fonts::TextStyle {
+                bold,
+                italic: false,
+                outline_color: None,
+                outline_width: 0,
+                shadow_color: Some([0, 0, 0, 255]),
+                shadow_dx: (size / 16).max(1) as i32,
+                shadow_dy: (size / 16).max(1) as i32,
+            };
+            if crate::fonts::draw_system_text(
+                &mut rgba,
+                x,
+                y,
+                size,
+                [255, 255, 255, 255],
+                opacity,
+                text,
+                font_family,
+                style,
+            ) {
+                return DynamicImage::ImageRgba8(rgba);
+            }
+        }
+    }
+    apply_watermark_at(DynamicImage::ImageRgba8(rgba), text, opacity, position)
+}
+
+fn apply_watermark_at(
+    img: DynamicImage,
+    text: &str,
+    opacity: f32,
+    position: Option<&str>,
+) -> DynamicImage {
     let (w, h) = img.dimensions();
     let scale = (w / 240).clamp(1, 8);
     let pad = 8 * scale;
@@ -152,8 +302,7 @@ pub fn apply_watermark(img: DynamicImage, text: &str, opacity: f32) -> DynamicIm
         return img;
     }
     let (text_w, text_h) = crate::draw::text_size(&shown, scale);
-    let x = (w as i32 - pad as i32 - text_w as i32).max(0);
-    let y = (h as i32 - pad as i32 - text_h as i32).max(0);
+    let (x, y) = watermark_xy(w, h, text_w, text_h, position, pad);
     let mut rgba = img.to_rgba8();
     crate::draw::draw_text(
         &mut rgba,
@@ -174,6 +323,20 @@ pub fn apply_watermark(img: DynamicImage, text: &str, opacity: f32) -> DynamicIm
         &shown,
     );
     DynamicImage::ImageRgba8(rgba)
+}
+
+/// Watermark teks pojok bawah kanan (kontrak lama).
+#[allow(dead_code)] // kontrak lama, dipakai tes
+pub fn apply_watermark(img: DynamicImage, text: &str, opacity: f32) -> DynamicImage {
+    let text = text.trim();
+    if text.is_empty() {
+        return img;
+    }
+    let opacity = normalize_opacity(opacity);
+    if opacity <= 0.0 {
+        return img;
+    }
+    apply_watermark_at(img, text, opacity, None)
 }
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -199,6 +362,56 @@ pub struct BatchShared {
 }
 
 pub type SharedBatch = Arc<Mutex<BatchShared>>;
+
+/// Jumlah worker: permintaan pengguna dijepit 1..8 dan tidak
+/// melebihi jumlah berkas; kosong berarti CPU tersedia maks 8.
+pub fn worker_count(requested: Option<usize>, items: usize) -> usize {
+    let cpu = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(2);
+    let wanted = match requested {
+        Some(n) if n > 0 => n,
+        _ => cpu,
+    };
+    wanted.clamp(1, 8).min(items.max(1))
+}
+
+/// Nama keluaran yang sudah diklaim worker batch ini.
+pub type ClaimedNames = Arc<Mutex<std::collections::HashSet<PathBuf>>>;
+
+/// Seperti unique_path, tetapi juga menghormati klaim worker lain
+/// dan mengklaim hasil sebelum berkas ditulis.
+fn unique_claimed(path: &Path, claimed: &ClaimedNames) -> PathBuf {
+    let mut guard = claimed.lock().unwrap_or_else(|e| e.into_inner());
+    let mut candidate = unique_path(path);
+    while guard.contains(&candidate) {
+        // Beri nomor berikutnya dari nama asal.
+        let stem = candidate
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_else(|| "hasil".to_string());
+        let ext = candidate
+            .extension()
+            .map(|e| format!(".{}", e.to_string_lossy()))
+            .unwrap_or_default();
+        let base_stem = match stem.rfind(" (") {
+            Some(i) if stem.ends_with(')') => stem[..i].to_string(),
+            _ => stem,
+        };
+        let mut n = 1u32;
+        loop {
+            let name = format!("{base_stem} ({n}){ext}");
+            let next = candidate.with_file_name(name);
+            if !next.exists() && !guard.contains(&next) {
+                candidate = next;
+                break;
+            }
+            n += 1;
+        }
+    }
+    guard.insert(candidate.clone());
+    candidate
+}
 
 pub fn run_batch(
     sources: Vec<PathBuf>,
@@ -244,40 +457,70 @@ pub fn run_batch(
         return;
     }
 
-    for (i, source) in sources.iter().enumerate() {
-        if cancel.load(Ordering::Relaxed) {
-            set_item(&shared, i, "cancelled", "dibatalkan pengguna", None, None);
-            continue;
-        }
-        set_item(&shared, i, "processing", "", None, None);
-        let item_start = Instant::now();
-        match process_one(
-            source,
-            &out_dir,
-            recipe.as_ref(),
-            format,
-            &format_name,
-            quality,
-            &options,
-            i + 1,
-        ) {
-            Ok((out, note)) => set_item(
-                &shared,
-                i,
-                "done",
-                &note,
-                Some(out.to_string_lossy().to_string()),
-                Some(item_start.elapsed().as_millis()),
-            ),
-            Err(e) => set_item(
-                &shared,
-                i,
-                "failed",
-                &e,
-                None,
-                Some(item_start.elapsed().as_millis()),
-            ),
-        }
+    // Worker paralel terbatas CPU. Klaim nama keluaran bersama
+    // mencegah dua worker menulis berkas yang sama.
+    let workers = worker_count(options.workers, sources.len());
+    let next_index = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let claimed: ClaimedNames = Arc::new(Mutex::new(std::collections::HashSet::new()));
+    let sources = Arc::new(sources);
+    let recipe = Arc::new(recipe);
+    let options = Arc::new(options);
+    let out_dir = Arc::new(out_dir);
+    let format_name = Arc::new(format_name);
+    let mut handles = Vec::new();
+    for _ in 0..workers {
+        let next_index = next_index.clone();
+        let claimed = claimed.clone();
+        let sources = sources.clone();
+        let recipe = recipe.clone();
+        let options = options.clone();
+        let out_dir = out_dir.clone();
+        let format_name = format_name.clone();
+        let cancel = cancel.clone();
+        let shared = shared.clone();
+        handles.push(std::thread::spawn(move || loop {
+            let i = next_index.fetch_add(1, Ordering::Relaxed);
+            if i >= sources.len() {
+                break;
+            }
+            if cancel.load(Ordering::Relaxed) {
+                set_item(&shared, i, "cancelled", "dibatalkan pengguna", None, None);
+                continue;
+            }
+            set_item(&shared, i, "processing", "", None, None);
+            let item_start = Instant::now();
+            match process_one(
+                &sources[i],
+                &out_dir,
+                recipe.as_ref().as_ref(),
+                format,
+                &format_name,
+                quality,
+                &options,
+                i + 1,
+                &claimed,
+            ) {
+                Ok((out, note)) => set_item(
+                    &shared,
+                    i,
+                    "done",
+                    &note,
+                    Some(out.to_string_lossy().to_string()),
+                    Some(item_start.elapsed().as_millis()),
+                ),
+                Err(e) => set_item(
+                    &shared,
+                    i,
+                    "failed",
+                    &e,
+                    None,
+                    Some(item_start.elapsed().as_millis()),
+                ),
+            }
+        }));
+    }
+    for handle in handles {
+        let _ = handle.join();
     }
 
     // Laporan hasil teks di folder tujuan.
@@ -294,6 +537,74 @@ pub fn run_batch(
 }
 
 #[allow(clippy::too_many_arguments)]
+/// Langkah batch 0.6/0.7: filter preset, frame, watermark logo
+/// dan/atau teks berposisi. Dipakai proses dan pratinjau supaya
+/// pratinjau sungguhan setara hasil.
+fn apply_batch_extras(
+    mut rendered: DynamicImage,
+    options: &BatchOptions,
+    steps: &BatchSteps,
+) -> Result<DynamicImage, String> {
+    if let Some(preset) = options
+        .filter_preset
+        .as_deref()
+        .filter(|p| !p.trim().is_empty())
+    {
+        rendered = crate::recipe::apply_filter_preset(
+            rendered,
+            preset.trim(),
+            options.filter_amount.unwrap_or(80.0),
+        )?;
+    }
+    if let Some(kind) = options.frame_kind.as_deref().filter(|k| !k.trim().is_empty()) {
+        let color = crate::pipeline::parse_hex_color(
+            options.frame_color.as_deref().unwrap_or("#ffffff"),
+        )?;
+        let recipe: Recipe = serde_json::from_value(serde_json::json!({
+            "version": 1,
+            "ops": [{
+                "type": "frame", "kind": kind.trim(),
+                "size": options.frame_size.unwrap_or(24),
+                "color": [color[0], color[1], color[2], color[3]]
+            }]
+        }))
+        .map_err(|e| format!("frame batch tidak valid: {e}"))?;
+        rendered = apply_recipe(&rendered, &recipe)?;
+    }
+    if steps.watermark_on() {
+        let opacity = options.watermark_opacity.unwrap_or(0.8);
+        if let Some(logo_path) = options
+            .watermark_image_path
+            .as_deref()
+            .filter(|p| !p.trim().is_empty())
+        {
+            let logo = decode_path(Path::new(logo_path.trim()))
+                .map_err(|e| format!("logo watermark tidak terbaca: {e}"))?;
+            rendered = apply_watermark_image(
+                rendered,
+                &logo.image,
+                opacity,
+                options.watermark_scale_percent.unwrap_or(22.0),
+                options.watermark_position.as_deref(),
+            );
+        }
+        if let Some(text) = options.watermark_text.as_deref() {
+            if !text.trim().is_empty() {
+                rendered = apply_watermark_styled(
+                    rendered,
+                    text,
+                    opacity,
+                    options.watermark_position.as_deref(),
+                    options.watermark_font_family.as_deref(),
+                    options.watermark_bold,
+                );
+            }
+        }
+    }
+    Ok(rendered)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn process_one(
     source: &Path,
     out_dir: &Path,
@@ -303,6 +614,7 @@ fn process_one(
     quality: u8,
     options: &BatchOptions,
     index: usize,
+    claimed: &ClaimedNames,
 ) -> Result<(PathBuf, String), String> {
     let steps = options.steps();
     let stem = source
@@ -336,7 +648,7 @@ fn process_one(
             format!("{stem}.{ext}")
         };
         validate_file_name(&file_name)?;
-        let target = unique_path(&safe_join(out_dir, &file_name)?);
+        let target = unique_claimed(&safe_join(out_dir, &file_name)?, claimed);
         write_atomic(&target, &bytes)?;
         return Ok((
             target,
@@ -359,11 +671,7 @@ fn process_one(
             }
         }
     }
-    if steps.watermark_on() {
-        if let Some(text) = options.watermark_text.as_deref() {
-            rendered = apply_watermark(rendered, text, options.watermark_opacity.unwrap_or(0.8));
-        }
-    }
+    rendered = apply_batch_extras(rendered, options, &steps)?;
     // Langkah format mati: format sumber dipertahankan.
     let (effective_format, effective_name) = if steps.format_on() {
         (format, format_name.to_string())
@@ -379,7 +687,7 @@ fn process_one(
     let (bytes, icc_copied) = encode_with_icc(&rendered, &effective_name, quality, icc)?;
     let file_name = format!("{stem}.{}", extension_for(effective_format));
     validate_file_name(&file_name)?;
-    let target = unique_path(&safe_join(out_dir, &file_name)?);
+    let target = unique_claimed(&safe_join(out_dir, &file_name)?, claimed);
     // Sumber tidak pernah ditimpa: unique_path sudah memberi nomor
     // bila target sama dengan berkas yang ada, termasuk sumber.
     write_atomic(&target, &bytes)?;
@@ -447,16 +755,39 @@ pub fn batch_preview(
             }
         }
     }
-    if steps.watermark_on() {
-        if let Some(text) = options.watermark_text.as_deref() {
-            if !text.trim().is_empty() {
-                rendered = apply_watermark(
-                    rendered,
-                    text,
-                    options.watermark_opacity.unwrap_or(0.8),
-                );
-                notes.push("watermark teks".to_string());
-            }
+    {
+        let has_logo = options
+            .watermark_image_path
+            .as_deref()
+            .map(|p| !p.trim().is_empty())
+            .unwrap_or(false);
+        let has_text = options
+            .watermark_text
+            .as_deref()
+            .map(|t| !t.trim().is_empty())
+            .unwrap_or(false);
+        rendered = apply_batch_extras(rendered, options, &steps)?;
+        if steps.watermark_on() && has_logo {
+            notes.push("watermark logo".to_string());
+        }
+        if steps.watermark_on() && has_text {
+            notes.push("watermark teks".to_string());
+        }
+        if options
+            .filter_preset
+            .as_deref()
+            .map(|p| !p.trim().is_empty())
+            .unwrap_or(false)
+        {
+            notes.push("filter preset".to_string());
+        }
+        if options
+            .frame_kind
+            .as_deref()
+            .map(|k| !k.trim().is_empty())
+            .unwrap_or(false)
+        {
+            notes.push("frame".to_string());
         }
     }
     let effective_name = if steps.format_on() {
@@ -777,5 +1108,103 @@ mod tests {
         assert_eq!(px[0], px[1]);
         assert_eq!(px[1], px[2]);
         let _ = std::fs::remove_dir_all(&base);
+    }
+    #[test]
+    fn batch_paralel_tabrakan_nama_aman() {
+        assert_eq!(worker_count(Some(1), 100), 1);
+        assert_eq!(worker_count(Some(99), 100), 8);
+        assert_eq!(worker_count(Some(4), 2), 2);
+        assert!(worker_count(None, 100) >= 1);
+
+        let base = std::env::temp_dir().join(format!("rovira-batch-par-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let src = base.join("sumber");
+        let out = base.join("tujuan");
+        std::fs::create_dir_all(&src).unwrap();
+        // 24 berkas nama sama dari folder berbeda: klaim nama
+        // harus memberi 24 keluaran berbeda tanpa saling timpa.
+        let mut paths = Vec::new();
+        for i in 0..24 {
+            let dir = src.join(format!("d{i}"));
+            std::fs::create_dir_all(&dir).unwrap();
+            let img = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(
+                40,
+                30,
+                Rgba([(i * 9) as u8, 90, 140, 255]),
+            ));
+            let path = dir.join("foto.png");
+            img.save(&path).unwrap();
+            paths.push(path);
+        }
+        let options: BatchOptions =
+            serde_json::from_value(serde_json::json!({"workers": 8})).unwrap();
+        let shared: SharedBatch = Arc::new(Mutex::new(BatchShared::default()));
+        run_batch(
+            paths,
+            out.clone(),
+            None,
+            "png".to_string(),
+            90,
+            options,
+            Arc::new(AtomicBool::new(false)),
+            shared.clone(),
+        );
+        let s = shared.lock().unwrap();
+        assert!(s.items.iter().all(|i| i.status == "done"), "{:?}", s.items.iter().map(|i| &i.status).collect::<Vec<_>>());
+        let outputs: std::collections::HashSet<&String> =
+            s.items.iter().filter_map(|i| i.output.as_ref()).collect();
+        assert_eq!(outputs.len(), 24, "keluaran harus unik");
+        drop(s);
+        let written = std::fs::read_dir(&out)
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().extension().and_then(|x| x.to_str()) == Some("png"))
+            .count();
+        assert_eq!(written, 24);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn watermark_logo_posisi_dan_filter_frame_batch() {
+        // Posisi 9 titik.
+        assert_eq!(watermark_xy(200, 100, 40, 20, Some("top-left"), 10), (10, 10));
+        assert_eq!(watermark_xy(200, 100, 40, 20, Some("center"), 10), (80, 40));
+        assert_eq!(watermark_xy(200, 100, 40, 20, Some("bottom-right"), 10), (150, 70));
+        assert_eq!(watermark_xy(200, 100, 40, 20, Some("aneh"), 10), (150, 70));
+
+        let base = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(240, 160, Rgba([40, 40, 40, 255])));
+        let logo = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(60, 60, Rgba([255, 0, 0, 255])));
+        let marked = apply_watermark_image(base.clone(), &logo, 1.0, 25.0, Some("top-left")).to_rgba8();
+        assert!(marked.get_pixel(10, 10)[0] > 200, "logo di kiri atas");
+        assert_eq!(marked.get_pixel(230, 150).0, [40, 40, 40, 255]);
+        let half = apply_watermark_image(base.clone(), &logo, 0.5, 25.0, Some("bottom-right")).to_rgba8();
+        assert!(half.get_pixel(220, 140)[0] > 100 && half.get_pixel(220, 140)[0] < 200);
+
+        // Lewat opsi batch + pratinjau: logo, filter, frame.
+        let dir = std::env::temp_dir().join(format!("rovira-batch-logo-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let src = dir.join("foto.png");
+        base.save(&src).unwrap();
+        let logo_path = dir.join("logo.png");
+        logo.save(&logo_path).unwrap();
+        let options: BatchOptions = serde_json::from_value(serde_json::json!({
+            "watermarkImagePath": logo_path.to_string_lossy(),
+            "watermarkPosition": "top-right",
+            "watermarkScalePercent": 25,
+            "watermarkOpacity": 90,
+            "filterPreset": "senja",
+            "filterAmount": 80,
+            "frameKind": "simple",
+            "frameSize": 6,
+            "frameColor": "#ffffff",
+            "format": "png"
+        }))
+        .unwrap();
+        let preview = batch_preview(&src, &options, None).unwrap();
+        assert!(preview.note.contains("watermark logo"), "{}", preview.note);
+        assert!(preview.note.contains("filter"), "{}", preview.note);
+        assert!(preview.note.contains("frame"), "{}", preview.note);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

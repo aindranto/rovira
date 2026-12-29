@@ -14,6 +14,19 @@ regenerated from Cargo.lock before any public release.
 - serde, serde_json (MIT OR Apache-2.0) - recipe and IPC data.
 - base64 0.22.1 (MIT OR Apache-2.0) - proxy and tile data URLs.
 - sha2 0.10.8 (MIT OR Apache-2.0) - file hashes.
+- rfd 0.18.0 (MIT) - native open/save/folder dialogs.
+- flate2 1.2.0 (MIT OR Apache-2.0) - zlib for PNG iCCP chunks.
+- ab_glyph 0.2.32 (Apache-2.0), with ab_glyph_rasterizer
+  0.1.10 (Apache-2.0) and owned_ttf_parser/ttf-parser 0.25.1
+  (Apache-2.0) - system font rasterization for text
+  and watermarks. System fonts themselves are not bundled or
+  redistributed; Rovira reads the fonts already installed on
+  the user's Windows.
+
+Filter presets, stickers, frames, collage templates, and the
+bitmap letterforms are original procedural work in this
+repository, drawn by code. No third-party sticker, frame, or
+filter assets are bundled.
 
 No PhotoScape or PhotoScape X assets, names, icons, filters,
 stickers, frames, sounds, text, or project formats are used.

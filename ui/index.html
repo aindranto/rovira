@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rovira Dev 0.4.0</title>
+<title>Rovira Dev 0.10.0</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24 L12 8 L18 17 L22 11 L30 24 Z" fill="currentColor"/></svg>
-    <strong>Rovira</strong> <span class="dev-tag">Dev 0.4.0</span>
+    <strong>Rovira</strong> <span class="dev-tag">Dev 0.10.0</span>
   </div>
   <nav class="ws-tabs" aria-label="Ruang kerja">
     <button type="button" class="ws-tab active" data-ws="jelajah" data-i18n="wsBrowse">Jelajah</button>
@@ -22,6 +22,8 @@
     <button id="topUndoBtn" type="button" data-i18n="undo">Urungkan</button>
     <button id="topRedoBtn" type="button" data-i18n="redo">Ulangi</button>
     <button id="topSaveBtn" type="button" class="primary" data-i18n="saveCopy">Simpan salinan</button>
+    <button id="printBtnTop" type="button" data-i18n="print">Cetak</button>
+    <button id="captureBtnTop" type="button" data-i18n="capture">Tangkap layar</button>
     <button id="langToggle" type="button" aria-label="Bahasa / Language">ID / EN</button>
     <button id="themeToggle" type="button" data-i18n="theme">Tema</button>
     <button id="settingsBtn" type="button" data-i18n="settings">Pengaturan</button>
@@ -38,13 +40,13 @@
     <aside class="folder-tree" aria-label="Folder">
       <h2 data-i18n="folders">Folder</h2>
       <div id="quickFolders" class="folder-list"></div>
-      <p id="currentFolder" class="hint mono"></p>
+      <p id="currentFolder" class="hint mono path-field"></p>
       <button id="parentFolderBtn" type="button" data-i18n="parentFolder">Folder atas</button>
       <div id="subFolders" class="folder-list"></div>
     </aside>
     <div class="stage-wrap">
       <div class="open-bar">
-        <label class="grow"><span data-i18n="viewerPath">Berkas atau folder</span>
+        <label class="path-field grow"><span data-i18n="viewerPath">Berkas atau folder</span>
           <input id="viewerPath" type="text" placeholder="C:\Users\...\Foto" autocomplete="off"></label>
         <button id="openFileBtn" type="button" data-i18n="openFile">Buka berkas</button>
         <button id="scanFolderBtn" type="button" data-i18n="openFolder">Buka folder</button>
@@ -63,6 +65,7 @@
         <span id="viewerCount" class="hint"></span>
         <span class="spacer"></span>
         <button id="openEditorBtn" type="button" data-i18n="toEditor">Buka di Editor</button>
+        <button id="viewerPrintBtn" type="button" data-i18n="print">Cetak</button>
       </div>
       <div id="viewerGrid" class="thumb-grid" role="listbox" aria-label="Grid thumbnail" tabindex="0"></div>
       <p class="hint" data-i18n="viewerHint">Klik memilih dan melihat metadata. Klik dua kali membuka Editor. Seret berkas dari Explorer juga bisa.</p>
@@ -95,7 +98,7 @@
     </nav>
     <div class="stage-wrap">
       <div class="open-bar">
-        <label class="grow"><span data-i18n="pathLabel">Lokasi gambar</span>
+        <label class="path-field grow"><span data-i18n="pathLabel">Lokasi gambar</span>
           <input id="editorPath" type="text" placeholder="C:\Users\...\foto.jpg" autocomplete="off"></label>
         <button id="openEditorPathBtn" type="button" data-i18n="open">Buka</button>
         <button id="editorBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
@@ -119,6 +122,7 @@
         <button id="zoom100Btn" type="button">100%</button>
         <button id="beforeAfterBtn" type="button" data-i18n="beforeAfter">Tahan: sebelum</button>
         <button id="detailBtn" type="button" data-i18n="detail">Detail tengah 512</button>
+        <button id="printBtn" type="button" data-i18n="print">Cetak</button>
         <span id="docInfo" class="hint"></span>
       </div>
       <div id="detailBox" class="detail-box" hidden>
@@ -191,6 +195,22 @@
         <button id="autoEnhanceBtn" type="button" class="primary" data-i18n="autoEnhance">Perbaiki otomatis</button>
         <button id="colorResetBtn" type="button" data-i18n="colorReset">Nolkan warna</button>
         <p class="hint" data-i18n="sliderHint">Geser: pratinjau hasil akhir, diperbarui saat digeser.</p>
+        <h3 data-i18n="levelsTitle">Level</h3>
+        <label><span data-i18n="levelBlack">Titik hitam</span> <output id="levelBlackVal">0</output>
+          <input id="levelBlack" type="range" min="0" max="200" step="1" value="0"></label>
+        <label><span data-i18n="levelWhite">Titik putih</span> <output id="levelWhiteVal">255</output>
+          <input id="levelWhite" type="range" min="55" max="255" step="1" value="255"></label>
+        <label><span data-i18n="levelGamma">Gamma</span> <output id="levelGammaVal">1.0</output>
+          <input id="levelGamma" type="range" min="0.3" max="3" step="0.05" value="1"></label>
+        <button id="levelsBtn" type="button" data-i18n="levelsApply">Terapkan level</button>
+        <h3 data-i18n="curvesTitle">Kurva</h3>
+        <label><span data-i18n="curveShadow">Bayangan</span> <output id="curveShadowVal">0</output>
+          <input id="curveShadow" type="range" min="-80" max="80" step="1" value="0"></label>
+        <label><span data-i18n="curveMid">Tengah</span> <output id="curveMidVal">0</output>
+          <input id="curveMid" type="range" min="-80" max="80" step="1" value="0"></label>
+        <label><span data-i18n="curveHigh">Terang</span> <output id="curveHighVal">0</output>
+          <input id="curveHigh" type="range" min="-80" max="80" step="1" value="0"></label>
+        <button id="curvesBtn" type="button" data-i18n="curvesApply">Terapkan kurva</button>
         <h3 data-i18n="histogram">Histogram</h3>
         <canvas id="histCanvas" width="280" height="90"></canvas>
         <button id="histBtn" type="button" data-i18n="histRefresh">Muat histogram</button>
@@ -208,6 +228,10 @@
           <button type="button" data-effect="vignette" data-i18n="fxVignette">Vignette</button>
         </div>
         <p class="hint" data-i18n="effectHint">Efek masuk daftar edit dan bisa dimatikan per operasi.</p>
+        <h3 data-i18n="filterPresets">Preset filter</h3>
+        <button id="filterPreviewBtn" type="button" data-i18n="filterLoad">Muat pratinjau filter</button>
+        <div id="filterGrid" class="filter-grid"></div>
+        <p class="hint" data-i18n="filterHint">Klik pratinjau untuk memakai filter. Kekuatan mengikuti slider di atas.</p>
       </section>
 
       <section class="group-panel" id="group-object" hidden>
@@ -218,6 +242,19 @@
           <label><span data-i18n="posX">Posisi X %</span><input id="objX" type="number" min="0" max="100" value="10"></label>
           <label><span data-i18n="posY">Posisi Y %</span><input id="objY" type="number" min="0" max="100" value="85"></label>
         </div>
+        <label><span data-i18n="fontFamily">Font sistem</span>
+          <select id="objFont"><option value="" data-i18n="fontDefault">Bawaan sistem</option></select></label>
+        <p id="fontNote" class="hint"></p>
+        <div class="row">
+          <label class="check"><input id="objBold" type="checkbox"><span data-i18n="bold">Tebal</span></label>
+          <label class="check"><input id="objItalic" type="checkbox"><span data-i18n="italic">Miring</span></label>
+          <label class="check"><input id="objShadow" type="checkbox" checked><span data-i18n="shadow">Bayangan</span></label>
+        </div>
+        <div class="grid2">
+          <label><span data-i18n="outlineWidth">Garis tepi px</span><input id="objOutlineWidth" type="number" min="0" max="24" value="0"></label>
+          <label><span data-i18n="outlineColor">Warna garis tepi</span><input id="objOutlineColor" type="color" value="#000000"></label>
+          <label><span data-i18n="textOpacity">Opacity teks %</span><input id="objOpacity" type="number" min="5" max="100" value="100"></label>
+        </div>
         <button id="addTextBtn" type="button" data-i18n="addText">Tambah teks</button>
         <button id="textMoveBtn" type="button" aria-pressed="false" data-i18n="moveText">Geser teks terakhir dengan mouse</button>
         <div class="grid2">
@@ -225,6 +262,11 @@
             <select id="shapeKind">
               <option value="rect" data-i18n="shapeRect">Kotak</option>
               <option value="ellipse" data-i18n="shapeEllipse">Elips</option>
+              <option value="line" data-i18n="shapeLine">Garis</option>
+              <option value="arrow" data-i18n="shapeArrow">Panah</option>
+              <option value="bubble" data-i18n="shapeBubble">Balon kata</option>
+              <option value="star" data-i18n="shapeStar">Bintang</option>
+              <option value="heart" data-i18n="shapeHeart">Hati</option>
             </select></label>
           <label class="check"><input id="shapeFilled" type="checkbox" checked><span data-i18n="shapeFilled">Isi penuh</span></label>
           <label><span data-i18n="shapeW">Lebar bentuk %</span><input id="shapeW" type="number" min="1" max="100" value="30"></label>
@@ -238,6 +280,38 @@
         </div>
         <button id="mosaicBtn" type="button" data-i18n="mosaicApply">Terapkan mosaic</button>
         <button id="mosaicSelectBtn" type="button" aria-pressed="false" data-i18n="selectMosaic">Pilih area mosaic dengan mouse</button>
+        <h3 data-i18n="stickerTitle">Stiker orisinal</h3>
+        <div class="grid2">
+          <label><span data-i18n="stickerKind">Stiker</span>
+            <select id="stickerKind">
+              <option value="star" data-i18n="stickerStar">Bintang</option>
+              <option value="heart" data-i18n="stickerHeart">Hati</option>
+              <option value="arrow" data-i18n="shapeArrow">Panah</option>
+              <option value="bubble" data-i18n="shapeBubble">Balon kata</option>
+              <option value="burst" data-i18n="stickerBurst">Ledakan harga</option>
+              <option value="check" data-i18n="stickerCheck">Centang</option>
+              <option value="flower" data-i18n="stickerFlower">Bunga</option>
+              <option value="mountain" data-i18n="stickerMountain">Gunung</option>
+            </select></label>
+          <label><span data-i18n="stickerSize">Ukuran stiker px</span><input id="stickerSize" type="number" min="16" value="220"></label>
+          <label><span data-i18n="stickerRotation">Putaran derajat</span><input id="stickerRotation" type="number" min="-180" max="180" value="0"></label>
+        </div>
+        <button id="addStickerBtn" type="button" data-i18n="addSticker">Tambah stiker</button>
+        <h3 data-i18n="frameTitle">Frame orisinal</h3>
+        <div class="grid2">
+          <label><span data-i18n="frameKind">Frame</span>
+            <select id="frameKind">
+              <option value="simple" data-i18n="frameSimple">Sederhana</option>
+              <option value="double" data-i18n="frameDouble">Ganda</option>
+              <option value="dashed" data-i18n="frameDashed">Putus-putus</option>
+              <option value="scallop" data-i18n="frameScallop">Gelombang</option>
+              <option value="film" data-i18n="frameFilm">Pita film</option>
+              <option value="polaroid" data-i18n="framePolaroid">Polaroid</option>
+              <option value="rounded" data-i18n="frameRounded">Sudut membulat</option>
+            </select></label>
+          <label><span data-i18n="frameSize">Lebar frame px</span><input id="frameSize" type="number" min="2" value="24"></label>
+        </div>
+        <button id="addFrameBtn" type="button" data-i18n="addFrame">Tambah frame</button>
       </section>
 
       <section class="group-panel" id="group-brush" hidden>
@@ -250,6 +324,13 @@
         <label><span data-i18n="brushOpacity">Opacity</span> <output id="brushOpacityVal">80</output>
           <input id="brushOpacity" type="range" min="5" max="100" step="1" value="80"></label>
         <p class="hint" data-i18n="brushHint">Seret di gambar untuk menggores. Tahan Spasi untuk pan.</p>
+        <h3 data-i18n="retouchTitle">Retouch</h3>
+        <div class="row">
+          <button id="cloneToggle" type="button" aria-pressed="false" data-i18n="cloneMode">Clone stamp</button>
+          <button id="healingToggle" type="button" aria-pressed="false" data-i18n="healingMode">Healing</button>
+          <button id="redEyeToggle" type="button" aria-pressed="false" data-i18n="redEyeMode">Red eye</button>
+        </div>
+        <p class="hint" data-i18n="retouchHint">Clone: klik titik sumber dulu (atau Alt+klik), lalu seret di area tujuan. Healing: seret di noda. Red eye: klik mata merah. Ukuran dan opacity mengikuti slider kuas.</p>
       </section>
 
       <section class="group-panel" id="group-cutout" hidden>
@@ -277,7 +358,7 @@
 
       <section class="panel-block">
         <h2 data-i18n="exportTitle">Ekspor salinan</h2>
-        <label><span data-i18n="outDir">Folder tujuan</span><input id="outDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
+        <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="outDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
         <div class="row"><button id="outDirBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
         <button id="exportSaveBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button></div>
         <label><span data-i18n="fileName">Nama berkas</span><input id="fileName" type="text" value="hasil" autocomplete="off"></label>
@@ -294,7 +375,7 @@
 
       <section class="panel-block">
         <h2 data-i18n="projectTitle">Proyek .rovira</h2>
-        <label><span data-i18n="projectPath">Lokasi proyek</span><input id="projectPath" type="text" placeholder="C:\Users\...\edit.rovira" autocomplete="off"></label>
+        <label class="path-field"><span data-i18n="projectPath">Lokasi proyek</span><input id="projectPath" type="text" placeholder="C:\Users\...\edit.rovira" autocomplete="off"></label>
         <div class="row">
           <button id="projectBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button>
           <button id="saveProjectBtn" type="button" data-i18n="projectSave">Simpan proyek</button>
@@ -308,7 +389,7 @@
   <!-- BATCH -->
   <section class="module-view" id="view-batch" hidden>
     <div class="stage-wrap">
-      <label><span data-i18n="batchPaths">Daftar berkas, satu per baris</span>
+      <label class="path-field"><span data-i18n="batchPaths">Daftar berkas, satu per baris</span>
         <textarea id="batchPaths" rows="7" placeholder="C:\...\a.jpg&#10;C:\...\b.png"></textarea></label>
       <div class="toolbar">
         <button id="addViewerBatchBtn" type="button" data-i18n="addSelected">Tambah pilihan Penampil</button>
@@ -318,6 +399,7 @@
         <button id="batchPreviewBtn" type="button" data-i18n="previewOne">Pratinjau satu</button>
         <span id="batchCount" class="hint"></span>
       </div>
+      <ul id="batchFileList" class="path-list thumb-list"></ul>
       <div class="preview-box tall"><img id="batchPreview" alt=""><p id="batchPreviewInfo" class="hint" data-i18n="batchPreviewHint">Pratinjau berkas pertama tampil di sini.</p></div>
       <h2 data-i18n="queueTitle">Antre</h2>
       <ul id="batchList" class="batch-list"></ul>
@@ -348,7 +430,50 @@
       <label><span data-i18n="renamePattern">Pola rename</span><input id="renamePattern" type="text" value="rovira-{n}" autocomplete="off"></label>
       <label><span data-i18n="watermarkText">Teks watermark</span><input id="watermarkText" type="text" placeholder="Rovira" autocomplete="off"></label>
       <label><span data-i18n="watermarkOpacity">Opacity watermark %</span><input id="watermarkOpacity" type="number" min="1" max="100" value="35"></label>
-      <label><span data-i18n="batchOut">Folder tujuan batch</span><input id="batchOut" type="text" placeholder="C:\Users\...\RoviraBatch" autocomplete="off"></label>
+      <div class="row">
+        <button id="watermarkLogoBrowseBtn" type="button" data-i18n="watermarkLogo">Pilih logo watermark…</button>
+        <button id="watermarkLogoClearBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
+      </div>
+      <p id="watermarkLogoName" class="hint"></p>
+      <label class="path-field"><span data-i18n="watermarkLogoPath">Lokasi logo watermark</span><input id="watermarkLogoPath" type="text" autocomplete="off"></label>
+      <div class="grid2">
+        <label><span data-i18n="watermarkPosition">Posisi watermark</span>
+          <select id="watermarkPosition">
+            <option value="bottom-right" data-i18n="posBottomRight">Bawah kanan</option>
+            <option value="bottom-left" data-i18n="posBottomLeft">Bawah kiri</option>
+            <option value="bottom-center" data-i18n="posBottomCenter">Bawah tengah</option>
+            <option value="top-right" data-i18n="posTopRight">Atas kanan</option>
+            <option value="top-left" data-i18n="posTopLeft">Atas kiri</option>
+            <option value="top-center" data-i18n="posTopCenter">Atas tengah</option>
+            <option value="center" data-i18n="posCenter">Tengah</option>
+            <option value="center-left" data-i18n="posCenterLeft">Tengah kiri</option>
+            <option value="center-right" data-i18n="posCenterRight">Tengah kanan</option>
+          </select></label>
+        <label><span data-i18n="watermarkScale">Lebar logo % gambar</span><input id="watermarkScale" type="number" min="1" max="100" value="22"></label>
+        <label><span data-i18n="fontFamily">Font sistem</span>
+          <select id="watermarkFont"><option value="" data-i18n="fontDefault">Bawaan sistem</option></select></label>
+        <label class="check"><input id="watermarkBold" type="checkbox"><span data-i18n="bold">Tebal</span></label>
+        <label><span data-i18n="batchFilter">Filter semua berkas</span>
+          <select id="batchFilter"><option value="" data-i18n="noFilter">Tanpa filter</option></select></label>
+        <label><span data-i18n="batchFrame">Frame semua berkas</span>
+          <select id="batchFrame">
+            <option value="" data-i18n="noFrame">Tanpa frame</option>
+            <option value="simple" data-i18n="frameSimple">Sederhana</option>
+            <option value="double" data-i18n="frameDouble">Ganda</option>
+            <option value="dashed" data-i18n="frameDashed">Putus-putus</option>
+            <option value="scallop" data-i18n="frameScallop">Gelombang</option>
+            <option value="film" data-i18n="frameFilm">Pita film</option>
+            <option value="polaroid" data-i18n="framePolaroid">Polaroid</option>
+            <option value="rounded" data-i18n="frameRounded">Sudut membulat</option>
+          </select></label>
+        <label><span data-i18n="workers">Worker paralel</span>
+          <select id="batchWorkers">
+            <option value="0" data-i18n="workersAuto">Otomatis (CPU, maks 8)</option>
+            <option value="1">1</option><option value="2">2</option>
+            <option value="4">4</option><option value="8">8</option>
+          </select></label>
+      </div>
+      <label class="path-field"><span data-i18n="batchOut">Folder tujuan batch</span><input id="batchOut" type="text" placeholder="C:\Users\...\RoviraBatch" autocomplete="off"></label>
       <button id="batchOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
       <div class="grid2">
         <label><span data-i18n="format">Format</span>
@@ -385,7 +510,7 @@
       <p id="combineInfo" class="mono"></p>
     </div>
     <aside class="panel">
-      <label><span data-i18n="combinePath">Lokasi gambar</span><input id="combinePath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
+      <label class="path-field"><span data-i18n="combinePath">Lokasi gambar</span><input id="combinePath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
       <div class="row">
         <button id="addCombineBtn" type="button" data-i18n="add">Tambah</button>
         <button id="combineBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
@@ -406,7 +531,7 @@
       </div>
       <button id="combinePreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
       <h2 data-i18n="exportTitle">Ekspor salinan</h2>
-      <label><span data-i18n="outDir">Folder tujuan</span><input id="combineOut" type="text" autocomplete="off"></label>
+      <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="combineOut" type="text" autocomplete="off"></label>
       <div class="row"><button id="combineOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
       <button id="combineSaveBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button></div>
       <label><span data-i18n="fileName">Nama berkas</span><input id="combineName" type="text" value="gabungan" autocomplete="off"></label>
@@ -434,7 +559,7 @@
       <pre id="splitResult" class="report"></pre>
     </div>
     <aside class="panel">
-      <label><span data-i18n="pathLabel">Lokasi gambar</span><input id="splitPath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
+      <label class="path-field"><span data-i18n="pathLabel">Lokasi gambar</span><input id="splitPath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
       <div class="row"><button id="splitBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
       <button id="splitUseCurrentBtn" type="button" data-i18n="useCurrent">Pakai gambar terbuka</button></div>
       <div class="grid2">
@@ -445,7 +570,7 @@
       </div>
       <button id="splitPreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
       <h2 data-i18n="exportTitle">Ekspor salinan</h2>
-      <label><span data-i18n="outDir">Folder tujuan</span><input id="splitOut" type="text" autocomplete="off"></label>
+      <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="splitOut" type="text" autocomplete="off"></label>
       <button id="splitOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
       <label><span data-i18n="baseName">Nama dasar</span><input id="splitBase" type="text" value="belah" autocomplete="off"></label>
       <div class="grid2">
@@ -462,7 +587,7 @@
   <!-- KOLASE -->
   <section class="module-view" id="view-collage" hidden>
     <div class="stage-wrap">
-      <label><span data-i18n="collagePaths">Daftar berkas kolase, satu per baris</span>
+      <label class="path-field"><span data-i18n="collagePaths">Daftar berkas kolase, satu per baris</span>
         <textarea id="collagePaths" rows="6" placeholder="C:\...\a.jpg&#10;C:\...\b.png"></textarea></label>
       <div class="toolbar">
         <button id="collageBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
@@ -470,11 +595,23 @@
         <button id="clearCollageBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
         <span id="collageCount" class="hint"></span>
       </div>
+      <ul id="collageList" class="path-list thumb-list"></ul>
       <div class="preview-box tall"><img id="collagePreview" alt=""><p id="collagePreviewInfo" class="hint" data-i18n="collageHint">Pratinjau kolase tampil di sini.</p></div>
       <p id="collageInfo" class="mono"></p>
     </div>
     <aside class="panel">
       <h2 data-i18n="collage">Kolase</h2>
+      <label><span data-i18n="collageTemplate">Templat kolase</span>
+        <select id="collageTemplate">
+          <option value="grid" data-i18n="templateGrid">Grid seragam</option>
+          <option value="hero-left" data-i18n="templateHeroLeft">Besar di kiri</option>
+          <option value="hero-top" data-i18n="templateHeroTop">Besar di atas</option>
+          <option value="trio-strip" data-i18n="templateStrip">Strip tegak</option>
+          <option value="mosaic" data-i18n="templateMosaic">Mosaik bebas</option>
+          <option value="polaroid-scatter" data-i18n="templatePolaroid">Polaroid berserak</option>
+        </select></label>
+      <label><span data-i18n="collageTexts">Teks per foto, satu per baris</span>
+        <textarea id="collageTexts" rows="3" placeholder="Promo&#10;Baru"></textarea></label>
       <div class="grid2">
         <label><span data-i18n="cols">Kolom grid</span><input id="collageCols" type="number" min="1" max="12" value="3"></label>
         <label><span data-i18n="gap">Jarak px</span><input id="collageGap" type="number" min="0" value="12"></label>
@@ -482,7 +619,7 @@
       </div>
       <button id="collagePreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
       <h2 data-i18n="exportTitle">Ekspor salinan</h2>
-      <label><span data-i18n="outDir">Folder tujuan</span><input id="collageOut" type="text" autocomplete="off"></label>
+      <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="collageOut" type="text" autocomplete="off"></label>
       <button id="collageOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
       <div class="grid2">
         <label><span data-i18n="format">Format</span>
@@ -498,7 +635,7 @@
   <!-- GIF -->
   <section class="module-view" id="view-gif" hidden>
     <div class="stage-wrap">
-      <label><span data-i18n="gifPaths">Daftar berkas GIF, satu per baris, sesuai urutan frame</span>
+      <label class="path-field"><span data-i18n="gifPaths">Daftar berkas GIF, satu per baris, sesuai urutan frame</span>
         <textarea id="gifPaths" rows="6" placeholder="C:\...\1.jpg&#10;C:\...\2.jpg"></textarea></label>
       <div class="toolbar">
         <button id="gifBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
@@ -506,6 +643,7 @@
         <button id="clearGifBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
         <span id="gifCount" class="hint"></span>
       </div>
+      <ol id="gifFrameList" class="path-list thumb-list"></ol>
       <div class="preview-box tall"><img id="gifPreview" alt=""><p id="gifPreviewInfo" class="hint" data-i18n="gifHint">Tambah minimal dua gambar, atur jeda, lalu buat GIF.</p></div>
       <p id="gifInfo" class="mono"></p>
     </div>
@@ -513,8 +651,10 @@
       <h2 data-i18n="gif">GIF</h2>
       <label><span data-i18n="gifDelay">Jeda tiap frame (ms)</span><input id="gifDelay" type="number" min="20" max="10000" value="500"></label>
       <label><span data-i18n="gifMaxWidth">Lebar maks px (0 = ukuran asli)</span><input id="gifMaxWidth" type="number" min="0" value="800"></label>
-      <label><span data-i18n="gifOut">Berkas GIF tujuan</span><input id="gifOut" type="text" placeholder="C:\Users\...\animasi.gif" autocomplete="off"></label>
+      <label class="path-field"><span data-i18n="gifOut">Berkas GIF tujuan</span><input id="gifOut" type="text" placeholder="C:\Users\...\animasi.gif" autocomplete="off"></label>
       <button id="gifOutBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button>
+      <label class="check"><input id="gifRepeat" type="checkbox" checked><span data-i18n="gifRepeat">Berulang tanpa henti</span></label>
+      <p class="hint" data-i18n="gifFrameHint">Atur urutan dan durasi tiap frame di daftar frame. Durasi kosong memakai jeda bawaan.</p>
       <button id="gifCreateBtn" type="button" class="primary" data-i18n="gifCreate">Buat GIF</button>
     </aside>
   </section>
@@ -569,12 +709,43 @@
     <select id="langSelect"><option value="id">Indonesia</option><option value="en">English</option></select></label>
   <label><span data-i18n="theme">Tema</span>
     <select id="themeSelect"><option value="dark" data-i18n="themeDark">Gelap</option><option value="light" data-i18n="themeLight">Terang</option></select></label>
-  <label><span data-i18n="defaultOut">Folder tujuan bawaan</span>
+  <label class="path-field"><span data-i18n="defaultOut">Folder tujuan bawaan</span>
     <input id="defaultOutDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
   <button id="defaultOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
   <label class="check"><input id="gpsFixed" type="checkbox" checked disabled>
     <span data-i18n="gpsFixed">GPS dihapus dari ekspor (tetap)</span></label>
-  <p class="hint" data-i18n="gpsFixedHint">Pilihan ini tidak bisa dimatikan pada Dev 0.4.0.</p>
+  <p class="hint" data-i18n="gpsFixedHint">Pilihan ini tidak bisa dimatikan pada Dev 0.10.0.</p>
+  <label class="check"><input id="showPaths" type="checkbox">
+    <span data-i18n="showPaths">Tampilkan lokasi berkas (akses lanjutan)</span></label>
+  <p class="hint" data-i18n="showPathsHint">Bawaan mati: pilih berkas dan folder lewat dialog. Nyalakan hanya bila perlu mengetik lokasi manual.</p>
+  <h3 data-i18n="cacheTitle">Cache thumbnail</h3>
+  <p id="cacheStats" class="hint"></p>
+  <div class="row">
+    <button id="cacheStatsBtn" type="button" data-i18n="cacheRefresh">Muat ukuran cache</button>
+    <button id="cacheClearBtn" type="button" data-i18n="cacheClear">Bersihkan cache</button>
+  </div>
+  <h3 data-i18n="explorerTitle">Integrasi Explorer (Windows)</h3>
+  <label class="check"><input id="explorerContext" type="checkbox">
+    <span data-i18n="explorerContext">Menu klik kanan "Buka dengan Rovira"</span></label>
+  <label class="check"><input id="explorerAssoc" type="checkbox">
+    <span data-i18n="explorerAssoc">Rovira di daftar "Open with" gambar</span></label>
+  <p id="explorerNote" class="hint"></p>
+  <h3 data-i18n="captureTitle">Tangkap layar (Windows)</h3>
+  <label><span data-i18n="captureMode">Mode tangkapan</span>
+    <select id="captureMode">
+      <option value="screen" data-i18n="captureScreen">Seluruh layar</option>
+      <option value="window" data-i18n="captureWindow">Jendela aktif</option>
+      <option value="region" data-i18n="captureRegion">Wilayah</option>
+    </select></label>
+  <div class="grid2">
+    <label><span data-i18n="captureX">X wilayah</span><input id="captureX" type="number" value="0"></label>
+    <label><span data-i18n="captureY">Y wilayah</span><input id="captureY" type="number" value="0"></label>
+    <label><span data-i18n="captureW">Lebar wilayah</span><input id="captureW" type="number" min="1" value="800"></label>
+    <label><span data-i18n="captureH">Tinggi wilayah</span><input id="captureH" type="number" min="1" value="600"></label>
+    <label><span data-i18n="captureDelay">Jeda sebelum tangkap (detik)</span><input id="captureDelay" type="number" min="0" max="10" value="1"></label>
+  </div>
+  <button id="captureBtn" type="button" data-i18n="capture">Tangkap layar</button>
+  <p class="hint" data-i18n="captureHint">Tangkapan hanya sesudah kamu menekan tombol dan menyetujui. Hasil lokal, tidak diunggah.</p>
   <h3 data-i18n="recentPaths">Riwayat lokasi</h3>
   <ul id="recentPathsList" class="path-list small"></ul>
   <button id="clearRecentBtn" type="button" data-i18n="clearRecent">Hapus riwayat lokasi</button>
@@ -588,6 +759,8 @@
   <span id="statusRight" class="hint"></span>
 </footer>
 
+<div id="contextMenu" class="context-menu" hidden role="menu"></div>
+<div id="printArea" hidden></div>
 <script src="main.js"></script>
 </body>
 </html>
