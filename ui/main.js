@@ -10,7 +10,7 @@
   var STR = {
     id: {
       theme: "Tema", viewer: "Penampil", editor: "Editor", batch: "Batch",
-      combine: "Gabung", split: "Belah", picker: "Pemilih Warna",
+      combine: "Gabung · spike", split: "Belah · spike", picker: "Pemilih Warna",
       railNote: "Spike fondasi. Modul penuh menyusul sesudah gerbang spike.",
       pathLabel: "Path gambar", open: "Buka", paste: "Tempel clipboard",
       dropHint: "atau seret berkas dari Explorer ke jendela ini",
@@ -44,11 +44,27 @@
       gpsClean: "ekspor tanpa GPS", gpsDirty: "EKSPOR MEMBAWA GPS",
       batchDone: "Batch selesai", report: "Laporan",
       camera: "Kamera", datetime: "Tanggal", orientation: "Orientasi",
-      hasGps: "Ada GPS di sumber", yes: "ya", no: "tidak", hash: "Hash asli"
+      hasGps: "Ada GPS di sumber", yes: "ya", no: "tidak", hash: "Hash asli",
+      needPath: "Isi path gambar dulu", needOutDir: "Isi folder tujuan ekspor dulu",
+      needBatchPaths: "Isi path berkas batch dulu", needBatchOut: "Isi folder tujuan batch dulu",
+      nothingUndo: "Tidak ada yang bisa di-undo", nothingRedo: "Tidak ada yang bisa di-redo",
+      noColor: "Pilih warna dengan pipet dulu", noGps: "Tidak ada GPS pada gambar ini",
+      batchIdle: "Batch tidak sedang berjalan", batchStarted: "Batch berjalan",
+      resetDone: "Resep direset", nothingReset: "Resep sudah kosong",
+      cropInvalid: "Crop harus 10 sampai 100 persen",
+      resizeInvalid: "Isi lebar dan tinggi resize",
+      clipboardUnavailable: "Clipboard gambar tidak tersedia, pakai Ctrl+V",
+      clipboardEmpty: "Tidak ada gambar di clipboard",
+      brushOn: "Mode kuas aktif, seret di gambar", brushOff: "Mode kuas mati",
+      pickerOn: "Mode pipet aktif, klik gambar", pickerOff: "Mode pipet mati",
+      viewerFocus: "Penampil: kanvas dan metadata", editorFocus: "Editor: panel resep edit",
+      batchFocus: "Batch: panel antre", pickerFocus: "Pemilih Warna: mode pipet aktif",
+      langNow: "Bahasa Indonesia", themeDark: "Tema gelap", themeLight: "Tema terang",
+      reportEmpty: "Laporan masih kosong, buka atau ekspor gambar dulu"
     },
     en: {
       theme: "Theme", viewer: "Viewer", editor: "Editor", batch: "Batch",
-      combine: "Combine", split: "Split", picker: "Color Picker",
+      combine: "Combine · spike", split: "Split · spike", picker: "Color Picker",
       railNote: "Foundation spike. Full modules follow after the spike gate.",
       pathLabel: "Image path", open: "Open", paste: "Paste clipboard",
       dropHint: "or drag a file from Explorer into this window",
@@ -82,7 +98,23 @@
       gpsClean: "export has no GPS", gpsDirty: "EXPORT CARRIES GPS",
       batchDone: "Batch finished", report: "Report",
       camera: "Camera", datetime: "Date", orientation: "Orientation",
-      hasGps: "Source has GPS", yes: "yes", no: "no", hash: "Original hash"
+      hasGps: "Source has GPS", yes: "yes", no: "no", hash: "Original hash",
+      needPath: "Enter an image path first", needOutDir: "Enter the export output folder first",
+      needBatchPaths: "Enter batch file paths first", needBatchOut: "Enter the batch output folder first",
+      nothingUndo: "Nothing to undo", nothingRedo: "Nothing to redo",
+      noColor: "Pick a color with the picker first", noGps: "This image has no GPS",
+      batchIdle: "No batch is running", batchStarted: "Batch running",
+      resetDone: "Recipe reset", nothingReset: "Recipe is already empty",
+      cropInvalid: "Crop must be 10 to 100 percent",
+      resizeInvalid: "Enter resize width and height",
+      clipboardUnavailable: "Image clipboard is unavailable, use Ctrl+V",
+      clipboardEmpty: "No image in the clipboard",
+      brushOn: "Brush mode on, drag on the image", brushOff: "Brush mode off",
+      pickerOn: "Picker mode on, click the image", pickerOff: "Picker mode off",
+      viewerFocus: "Viewer: canvas and metadata", editorFocus: "Editor: edit recipe panel",
+      batchFocus: "Batch: queue panel", pickerFocus: "Color Picker: picker mode on",
+      langNow: "English", themeDark: "Dark theme", themeLight: "Light theme",
+      reportEmpty: "Report is empty, open or export an image first"
     }
   };
 
@@ -106,6 +138,7 @@
   var zoom = 1, panX = 0, panY = 0;
   var mode = "pan";          // pan | brush | pick
   var pickedHex = "";
+  var batchRunning = false, gpsTextValue = "";
 
   function setStatus(msg, right) {
     statusText.textContent = msg;
@@ -119,7 +152,7 @@
     $("zoomLabel").textContent = Math.round(zoom * 100) + "%";
   }
   function fitZoom() {
-    if (!doc) return;
+    if (!doc) { setStatus(t("noImage")); return; }
     var r = stage.getBoundingClientRect();
     zoom = Math.min(r.width / doc.proxyW, r.height / doc.proxyH, 1);
     if (!(zoom > 0)) zoom = 1;
@@ -209,15 +242,23 @@
       var dd = document.createElement("dd"); dd.textContent = row[1];
       dl.appendChild(dt); dl.appendChild(dd);
     });
-    $("gpsText").textContent = r.exif.gps_text || "";
-    $("gpsText").hidden = !$("showGps").checked;
+    gpsTextValue = r.exif.gps_text || "";
+    $("gpsText").textContent = gpsTextValue;
+    $("gpsText").hidden = !$("showGps").checked || !gpsTextValue;
   }
   $("showGps").addEventListener("change", function () {
+    if (this.checked && !gpsTextValue) {
+      $("gpsText").textContent = t("noGps");
+      $("gpsText").hidden = false;
+      setStatus(t("noGps"));
+      return;
+    }
+    $("gpsText").textContent = gpsTextValue;
     $("gpsText").hidden = !this.checked;
   });
 
   function openPath(path) {
-    if (!path) return;
+    if (!path) { setStatus(t("needPath")); $("pathInput").focus(); return; }
     setStatus(t("opening"));
     invoke("open_image", { path: path }).then(openResult).catch(fail);
   }
@@ -243,7 +284,7 @@
   }
   $("pasteBtn").addEventListener("click", function () {
     if (!navigator.clipboard || !navigator.clipboard.read) {
-      fail("clipboard.read tidak tersedia, pakai Ctrl+V");
+      fail(t("clipboardUnavailable"));
       return;
     }
     navigator.clipboard.read().then(function (items) {
@@ -253,7 +294,7 @@
         })[0];
         if (type) return items[i].getType(type).then(pasteBlob);
       }
-      fail("tidak ada gambar di clipboard");
+      fail(t("clipboardEmpty"));
     }).catch(fail);
   });
   document.addEventListener("paste", function (e) {
@@ -280,8 +321,12 @@
   }, 600);
 
   // Zoom dan pan.
-  $("zoomIn").addEventListener("click", function () { setZoom(zoom * 1.25); });
-  $("zoomOut").addEventListener("click", function () { setZoom(zoom / 1.25); });
+  function zoomStep(f) {
+    if (!doc) { setStatus(t("noImage")); return; }
+    setZoom(zoom * f);
+  }
+  $("zoomIn").addEventListener("click", function () { zoomStep(1.25); });
+  $("zoomOut").addEventListener("click", function () { zoomStep(1 / 1.25); });
   $("zoomFit").addEventListener("click", fitZoom);
   stage.addEventListener("wheel", function (e) {
     if (!doc) return;
@@ -379,7 +424,7 @@
     $("pickedSwatch").style.background = pickedHex;
   }
   $("copyHexBtn").addEventListener("click", function () {
-    if (!pickedHex) return;
+    if (!pickedHex) { setStatus(t("noColor")); return; }
     var done = function () { setStatus(t("copied") + " " + pickedHex); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(pickedHex).then(done).catch(fail);
@@ -390,11 +435,15 @@
     }
   });
 
-  function setMode(m) {
-    mode = mode === m ? "pan" : m;
+  function setMode(m, force) {
+    mode = force ? m : (mode === m ? "pan" : m);
     $("brushToggle").setAttribute("aria-pressed", mode === "brush");
     $("pickerToggle").setAttribute("aria-pressed", mode === "pick");
     stage.classList.toggle("brush", mode !== "pan");
+    if (mode === "brush") setStatus(t("brushOn"));
+    else if (mode === "pick") setStatus(t("pickerOn"));
+    else setStatus(t(m === "brush" ? "brushOff" : "pickerOff"));
+    if (!doc && mode !== "pan") setStatus(t("noImage"));
   }
   $("brushToggle").addEventListener("click", function () { setMode("brush"); });
   $("pickerToggle").addEventListener("click", function () { setMode("pick"); });
@@ -431,7 +480,7 @@
   sliders.forEach(function (id) {
     $(id).addEventListener("input", cssPreview);
     $(id).addEventListener("change", function () {
-      if (!doc) return;
+      if (!doc) { setStatus(t("noImage")); resetSliders(); return; }
       var v = sliderValues();
       commit(function (r) {
         r.ops = r.ops.filter(function (op) { return op.type !== "color"; });
@@ -450,31 +499,39 @@
   });
   $("cropBtn").addEventListener("click", function () {
     if (!doc) return fail(t("noImage"));
-    var w = Math.max(1, Math.round(doc.width * Number($("cropW").value) / 100));
-    var h = Math.max(1, Math.round(doc.height * Number($("cropH").value) / 100));
+    var cw = Number($("cropW").value), ch = Number($("cropH").value);
+    if (!(cw >= 10 && cw <= 100) || !(ch >= 10 && ch <= 100)) {
+      return fail(t("cropInvalid"));
+    }
+    var w = Math.max(1, Math.round(doc.width * cw / 100));
+    var h = Math.max(1, Math.round(doc.height * ch / 100));
     var x = Math.round((doc.width - w) / 2), y = Math.round((doc.height - h) / 2);
     commit(function (r) { r.ops.push({ type: "crop", x: x, y: y, w: w, h: h }); });
   });
   $("resizeBtn").addEventListener("click", function () {
     if (!doc) return fail(t("noImage"));
     var w = Number($("resizeW").value), h = Number($("resizeH").value);
-    if (!w || !h) return fail("isi lebar dan tinggi resize");
+    if (!w || !h) return fail(t("resizeInvalid"));
     commit(function (r) { r.ops.push({ type: "resize", w: w, h: h }); });
   });
   $("undoBtn").addEventListener("click", function () {
-    if (!undoStack.length) return;
+    if (!undoStack.length) { setStatus(t("nothingUndo")); return; }
     redoStack.push(recipeSnapshot());
     recipe = undoStack.pop();
     renderFinal();
   });
   $("redoBtn").addEventListener("click", function () {
-    if (!redoStack.length) return;
+    if (!redoStack.length) { setStatus(t("nothingRedo")); return; }
     undoStack.push(recipeSnapshot());
     recipe = redoStack.pop();
     renderFinal();
   });
   $("resetBtn").addEventListener("click", function () {
-    commit(function (r) { r.ops = []; });
+    if (!doc) { setStatus(t("noImage")); return; }
+    if (!recipe.ops.length) { resetSliders(); setStatus(t("nothingReset")); return; }
+    commit(function (r) { r.ops = []; }).then(function () {
+      setStatus(t("resetDone"));
+    });
     resetSliders();
   });
 
@@ -493,6 +550,9 @@
 
   $("exportBtn").addEventListener("click", function () {
     if (!doc) return fail(t("noImage"));
+    if (!$("outDir").value.trim()) {
+      setStatus(t("needOutDir")); $("outDir").focus(); return;
+    }
     invoke("export_image", {
       recipe: recipe,
       outDir: $("outDir").value.trim(),
@@ -523,6 +583,7 @@
           (item.ms != null ? " · " + item.ms + " ms" : "");
         list.appendChild(li);
       });
+      batchRunning = !!s.running;
       if (!s.running && batchTimer) {
         clearInterval(batchTimer); batchTimer = null;
         $("batchInfo").textContent = t("batchDone") + " · " + s.total_ms +
@@ -534,6 +595,12 @@
   $("batchStart").addEventListener("click", function () {
     var paths = $("batchPaths").value.split("\n")
       .map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!paths.length) {
+      setStatus(t("needBatchPaths")); $("batchPaths").focus(); return;
+    }
+    if (!$("batchOut").value.trim()) {
+      setStatus(t("needBatchOut")); $("batchOut").focus(); return;
+    }
     invoke("batch_start", {
       paths: paths,
       outDir: $("batchOut").value.trim(),
@@ -541,12 +608,15 @@
       format: $("exportFormat").value,
       quality: Number($("exportQuality").value) || 90
     }).then(function () {
+      batchRunning = true;
+      setStatus(t("batchStarted"));
       if (batchTimer) clearInterval(batchTimer);
       batchTimer = setInterval(pollBatch, 400);
       pollBatch();
     }).catch(fail);
   });
   $("batchCancel").addEventListener("click", function () {
+    if (!batchRunning) { setStatus(t("batchIdle")); return; }
     invoke("batch_cancel").then(pollBatch).catch(fail);
   });
 
@@ -558,18 +628,21 @@
           Math.round(performance.memory.usedJSHeapSize / 1048576) +
           " MB (bukan RAM proses)";
       }
-      $("reportBox").textContent = lines.join("\n") + extra;
+      $("reportBox").textContent =
+        (lines.length ? lines.join("\n") : t("reportEmpty")) + extra;
     }).catch(fail);
   });
 
   $("langToggle").addEventListener("click", function () {
     lang = lang === "id" ? "en" : "id";
     applyLang();
+    setStatus(t("langNow"));
   });
   $("themeToggle").addEventListener("click", function () {
     var html = document.documentElement;
-    html.setAttribute("data-theme",
-      html.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    var next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    setStatus(t(next === "dark" ? "themeDark" : "themeLight"));
   });
 
   document.addEventListener("keydown", function (e) {
@@ -583,8 +656,8 @@
     } else if (e.ctrlKey && e.key.toLowerCase() === "e") {
       e.preventDefault(); $("exportBtn").click();
     } else if (tag !== "input" && tag !== "textarea" && tag !== "select") {
-      if (e.key === "+" || e.key === "=") setZoom(zoom * 1.25);
-      else if (e.key === "-") setZoom(zoom / 1.25);
+      if (e.key === "+" || e.key === "=") zoomStep(1.25);
+      else if (e.key === "-") zoomStep(1 / 1.25);
       else if (e.key === "0") fitZoom();
       else if (e.key === "1" && doc) setZoom(doc.width / doc.proxyW);
       else if (e.key === "Escape") {
@@ -594,6 +667,38 @@
         stage.classList.remove("brush");
       }
     }
+  });
+
+  function focusSection(id) {
+    var el = $(id);
+    el.scrollIntoView({ block: "start" });
+    el.focus({ preventScroll: true });
+  }
+  document.querySelectorAll("[data-module]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll("[data-module]").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+        if (b === btn) b.setAttribute("aria-current", "true");
+        else b.removeAttribute("aria-current");
+      });
+      var m = btn.getAttribute("data-module");
+      if (m === "viewer") {
+        focusSection("metaSection");
+        stage.focus();
+        setStatus(t("viewerFocus"));
+      } else if (m === "editor") {
+        focusSection("editSection");
+        setStatus(t("editorFocus"));
+      } else if (m === "batch") {
+        focusSection("batchSection");
+        $("batchPaths").focus({ preventScroll: true });
+        setStatus(t("batchFocus"));
+      } else if (m === "picker") {
+        setMode("pick", true);
+        focusSection("pickerSection");
+        setStatus(doc ? t("pickerFocus") : t("noImage"));
+      }
+    });
   });
 
   applyLang();

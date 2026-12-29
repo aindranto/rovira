@@ -9,7 +9,7 @@
 <body>
 <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span>
-    <strong>Rovira</strong> <span class="dev-tag">Dev 0.1.0 spike</span>
+    <strong>Rovira</strong> <span class="dev-tag">Dev 0.1.1 spike</span>
   </div>
   <div class="top-actions">
     <button id="langToggle" type="button" aria-label="Bahasa / Language">ID / EN</button>
@@ -19,12 +19,12 @@
 
 <div class="layout">
   <nav class="rail" aria-label="Modul">
-    <button type="button" class="rail-item active" data-i18n="viewer">Penampil</button>
-    <button type="button" class="rail-item active" data-i18n="editor">Editor</button>
-    <button type="button" class="rail-item" data-i18n="batch">Batch</button>
-    <button type="button" class="rail-item" disabled data-i18n="combine">Gabung</button>
-    <button type="button" class="rail-item" disabled data-i18n="split">Belah</button>
-    <button type="button" class="rail-item" data-i18n="picker">Pemilih Warna</button>
+    <button type="button" class="rail-item active" data-module="viewer" aria-current="true" data-i18n="viewer">Penampil</button>
+    <button type="button" class="rail-item" data-module="editor" data-i18n="editor">Editor</button>
+    <button type="button" class="rail-item" data-module="batch" data-i18n="batch">Batch</button>
+    <button type="button" class="rail-item" disabled aria-disabled="true" title="Modul menyusul sesudah gerbang spike / Module follows after the spike gate" data-i18n="combine">Gabung · spike</button>
+    <button type="button" class="rail-item" disabled aria-disabled="true" title="Modul menyusul sesudah gerbang spike / Module follows after the spike gate" data-i18n="split">Belah · spike</button>
+    <button type="button" class="rail-item" data-module="picker" data-i18n="picker">Pemilih Warna</button>
     <p class="rail-note" data-i18n="railNote">Spike fondasi. Modul penuh menyusul sesudah gerbang spike.</p>
   </nav>
 
@@ -64,7 +64,7 @@
   </main>
 
   <aside class="panel">
-    <section>
+    <section id="editSection" tabindex="-1">
       <h2 data-i18n="editTitle">Resep edit</h2>
       <div class="row">
         <button id="rotateBtn" type="button" data-i18n="rotate">Putar 90</button>
@@ -98,7 +98,7 @@
       <ol id="recipeList" class="recipe-list" aria-label="Daftar operasi resep"></ol>
     </section>
 
-    <section>
+    <section id="brushSection" tabindex="-1">
       <h2 data-i18n="brushTitle">Kuas</h2>
       <div class="row">
         <button id="brushToggle" type="button" aria-pressed="false" data-i18n="brushMode">Mode kuas</button>
@@ -110,7 +110,7 @@
         <input id="brushOpacity" type="range" min="5" max="100" step="1" value="80"></label>
     </section>
 
-    <section>
+    <section id="pickerSection" tabindex="-1">
       <h2 data-i18n="pickerTitle">Pemilih warna</h2>
       <div class="row">
         <button id="pickerToggle" type="button" aria-pressed="false" data-i18n="pickerMode">Mode pipet</button>
@@ -120,7 +120,7 @@
       </div>
     </section>
 
-    <section>
+    <section id="exportSection" tabindex="-1">
       <h2 data-i18n="exportTitle">Ekspor salinan</h2>
       <label><span data-i18n="outDir">Folder tujuan</span>
         <input id="outDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
@@ -144,7 +144,7 @@
       <p id="exportInfo" class="mono"></p>
     </section>
 
-    <section>
+    <section id="batchSection" tabindex="-1">
       <h2 data-i18n="batchTitle">Batch antre</h2>
       <label><span data-i18n="batchPaths">Path berkas, satu per baris</span>
         <textarea id="batchPaths" rows="5" placeholder="C:\...\a.jpg&#10;C:\...\b.png"></textarea></label>
@@ -159,7 +159,7 @@
       <p id="batchInfo" class="mono"></p>
     </section>
 
-    <section>
+    <section id="metaSection" tabindex="-1">
       <h2 data-i18n="metaTitle">Metadata</h2>
       <dl id="metaList" class="meta"></dl>
       <label class="check"><input id="showGps" type="checkbox">
@@ -167,7 +167,7 @@
       <p id="gpsText" class="mono" hidden></p>
     </section>
 
-    <section>
+    <section id="reportSection" tabindex="-1">
       <h2 data-i18n="reportTitle">Laporan spike</h2>
       <button id="reportBtn" type="button" data-i18n="reportRefresh">Muat laporan</button>
       <pre id="reportBox" class="report"></pre>

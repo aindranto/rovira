@@ -1,4 +1,4 @@
-# Rovira Dev 0.1.0 spike
+# Rovira Dev 0.1.1 spike
 
 Rovira adalah alat foto lokal untuk Windows yang sedang dibangun
 bertahap. Tree ini adalah **spike fondasi**, bukan MVP dan bukan
