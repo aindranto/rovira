@@ -15,8 +15,10 @@ fn default_true() -> bool {
     true
 }
 
+/// Bawaan slider efek UI (0-100). 70 terasa jelas untuk semua
+/// efek tanpa langsung maksimum; blur 70 = radius 18 dari 25.
 fn default_amount() -> f32 {
-    1.0
+    70.0
 }
 
 fn default_text_size() -> u32 {
@@ -131,9 +133,9 @@ pub enum Op {
     Effect {
         /// grayscale | sepia | negative | sharpen | blur | vignette
         kind: String,
-        /// grayscale/sepia/negative/vignette: 0..1, atau persen
-        /// 0..100 bila di atas 1,5. sharpen: kekuatan 0..2.
-        /// blur: radius piksel 0..25. Hilang berarti 1.
+        /// Kekuatan slider 0..100 untuk SEMUA efek, monoton:
+        /// 0 tanpa efek, 100 maksimum. Di luar rentang dijepit.
+        /// Hilang berarti 70 (bawaan slider UI).
         #[serde(default = "default_amount")]
         amount: f32,
         #[serde(default = "default_true")]
@@ -429,38 +431,44 @@ fn shift_hue(rgb: [f32; 3], degrees: f32) -> [f32; 3] {
     [(r1 + m) * 255.0, (g1 + m) * 255.0, (b1 + m) * 255.0]
 }
 
-/// amount 0..1, atau persen bila di atas 1,5.
-fn normalized(amount: f32) -> f32 {
-    if amount > 1.5 {
-        (amount / 100.0).clamp(0.0, 1.0)
+/// Skala slider efek tunggal 0..100, monoton untuk semua efek.
+/// amount di luar rentang (atau NaN) dijepit ke 0..100.
+pub fn effect_amount_clamped(amount: f32) -> f32 {
+    if amount.is_nan() {
+        0.0
     } else {
-        amount.clamp(0.0, 1.0)
+        amount.clamp(0.0, 100.0)
+    }
+}
+
+/// Fraksi campuran 0..1 untuk grayscale/sepia/negative/vignette.
+fn effect_fraction(amount: f32) -> f32 {
+    effect_amount_clamped(amount) / 100.0
+}
+
+/// Kekuatan sharpen 0..2 dari slider 0..100.
+fn sharpen_strength(amount: f32) -> f32 {
+    effect_amount_clamped(amount) / 50.0
+}
+
+/// Radius blur 0..25 dari slider 0..100. Nilai bukan nol selalu
+/// minimal radius 1 supaya slider 1 tetap terlihat beda dari 0;
+/// bawaan 70 memberi radius 18, bukan maksimum.
+fn blur_radius(amount: f32) -> u32 {
+    let amount = effect_amount_clamped(amount);
+    if amount <= 0.0 {
+        0
+    } else {
+        (1.0 + (amount - 1.0) * 24.0 / 99.0).round() as u32
     }
 }
 
 fn apply_effect(img: DynamicImage, kind: &str, amount: f32) -> Result<DynamicImage, String> {
     match kind {
-        "sharpen" => {
-            let strength = if amount > 2.5 {
-                (amount / 50.0).clamp(0.0, 2.0)
-            } else {
-                amount.clamp(0.0, 2.0)
-            };
-            Ok(apply_sharpen(img, strength))
-        }
-        "blur" => {
-            let radius = if amount <= 0.0 {
-                0
-            } else if amount < 1.0 {
-                (amount * 10.0).ceil() as u32
-            } else {
-                amount.round() as u32
-            }
-            .min(25);
-            Ok(apply_blur(img, radius))
-        }
+        "sharpen" => Ok(apply_sharpen(img, sharpen_strength(amount))),
+        "blur" => Ok(apply_blur(img, blur_radius(amount))),
         "grayscale" | "sepia" | "negative" | "vignette" => {
-            let t = normalized(amount);
+            let t = effect_fraction(amount);
             let rgba = img.to_rgba8();
             let (w, h) = rgba.dimensions();
             let mut out = ImageBuffer::new(w, h);
@@ -889,12 +897,12 @@ mod tests {
     #[test]
     fn efek_deterministik() {
         for (kind, amount) in [
-            ("grayscale", 1.0),
-            ("sepia", 0.8),
-            ("negative", 1.0),
-            ("sharpen", 1.0),
-            ("blur", 3.0),
-            ("vignette", 0.9),
+            ("grayscale", 100.0),
+            ("sepia", 80.0),
+            ("negative", 100.0),
+            ("sharpen", 50.0),
+            ("blur", 30.0),
+            ("vignette", 90.0),
         ] {
             let r = recipe(vec![Op::Effect {
                 kind: kind.to_string(),
@@ -924,12 +932,12 @@ mod tests {
         let p = gray.get_pixel(10, 10);
         assert_eq!(p[0], p[1]);
         assert_eq!(p[1], p[2]);
-        // Negative membalik nilai.
+        // Negative 100 membalik nilai penuh.
         let neg = apply_recipe(
             &sample(),
             &recipe(vec![Op::Effect {
                 kind: "negative".to_string(),
-                amount: 1.0,
+                amount: 100.0,
                 enabled: true,
             }]),
         )
@@ -946,6 +954,103 @@ mod tests {
             }])
         )
         .is_err());
+    }
+
+    #[test]
+    fn skala_efek_0_100_monoton() {
+        // Pemetaan slider ke parameter internal.
+        assert_eq!(effect_fraction(0.0), 0.0);
+        assert_eq!(effect_fraction(1.0), 0.01);
+        assert_eq!(effect_fraction(50.0), 0.5);
+        assert_eq!(effect_fraction(100.0), 1.0);
+        assert_eq!(sharpen_strength(0.0), 0.0);
+        assert_eq!(sharpen_strength(50.0), 1.0);
+        assert_eq!(sharpen_strength(100.0), 2.0);
+        assert_eq!(blur_radius(0.0), 0);
+        assert_eq!(blur_radius(1.0), 1);
+        assert_eq!(blur_radius(50.0), 13);
+        assert_eq!(blur_radius(70.0), 18); // bawaan slider, bukan maks
+        assert_eq!(blur_radius(100.0), 25);
+        // Di luar rentang dijepit, NaN menjadi 0.
+        assert_eq!(effect_fraction(-5.0), 0.0);
+        assert_eq!(effect_fraction(500.0), 1.0);
+        assert_eq!(blur_radius(f32::NAN), 0);
+        // Seluruh rentang monoton tidak turun.
+        let mut prev = (0.0f32, 0.0f32, 0u32);
+        for amount in 0..=100 {
+            let cur = (
+                effect_fraction(amount as f32),
+                sharpen_strength(amount as f32),
+                blur_radius(amount as f32),
+            );
+            assert!(cur.0 >= prev.0 && cur.1 >= prev.1 && cur.2 >= prev.2);
+            prev = cur;
+        }
+
+        let effect = |img: &DynamicImage, kind: &str, amount: f32| {
+            apply_recipe(
+                img,
+                &recipe(vec![Op::Effect {
+                    kind: kind.to_string(),
+                    amount,
+                    enabled: true,
+                }]),
+            )
+            .unwrap()
+            .to_rgba8()
+        };
+        // Efek campuran: jarak total dari asli naik monoton,
+        // 0 identik, 1 kecil tapi bukan nol, 100 paling jauh.
+        let base = sample().to_rgba8();
+        for kind in ["grayscale", "sepia", "negative", "vignette"] {
+            let mut distances = Vec::new();
+            for amount in [0.0, 1.0, 50.0, 100.0] {
+                let out = effect(&sample(), kind, amount);
+                let dist: u64 = out
+                    .pixels()
+                    .zip(base.pixels())
+                    .map(|(a, b)| {
+                        (0..3)
+                            .map(|i| (a[i] as i32 - b[i] as i32).unsigned_abs() as u64)
+                            .sum::<u64>()
+                    })
+                    .sum();
+                distances.push(dist);
+            }
+            assert_eq!(distances[0], 0, "{kind} amount 0 harus identik");
+            assert!(distances[1] > 0, "{kind} amount 1 harus terasa");
+            assert!(
+                distances[1] < distances[2] && distances[2] < distances[3],
+                "{kind} tidak monoton: {distances:?}"
+            );
+        }
+        // Sharpen menaikkan kontras tepi, blur menurunkannya,
+        // keduanya monoton pada batas 0/1/50/100.
+        let mut edge = ImageBuffer::new(64, 16);
+        for (x, _, p) in edge.enumerate_pixels_mut() {
+            let v = if x < 32 { 100 } else { 160 };
+            *p = Rgba([v, v, v, 255]);
+        }
+        let edge = DynamicImage::ImageRgba8(edge);
+        let contrast = |kind: &str, amount: f32| {
+            let out = effect(&edge, kind, amount);
+            out.get_pixel(32, 8)[0] as i32 - out.get_pixel(31, 8)[0] as i32
+        };
+        let sharp: Vec<i32> = [0.0, 1.0, 50.0, 100.0]
+            .iter()
+            .map(|a| contrast("sharpen", *a))
+            .collect();
+        assert_eq!(sharp[0], 60);
+        assert!(sharp[0] < sharp[1] && sharp[1] < sharp[2] && sharp[2] < sharp[3], "sharpen {sharp:?}");
+        let blurred: Vec<i32> = [0.0, 1.0, 50.0, 100.0]
+            .iter()
+            .map(|a| contrast("blur", *a))
+            .collect();
+        assert_eq!(blurred[0], 60);
+        assert!(
+            blurred[0] > blurred[1] && blurred[1] > blurred[2] && blurred[2] >= blurred[3],
+            "blur {blurred:?}"
+        );
     }
 
     #[test]

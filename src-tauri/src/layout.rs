@@ -3,8 +3,8 @@
 //! hasil raksasa dapat dirender kecil tanpa alokasi penuh.
 
 use crate::pipeline::{
-    check_limits, decode_path, dimensions_path, encode_image, extension_for, parse_format,
-    scaled_data_url, PROXY_LONG_SIDE,
+    check_limits, decode_path, dimensions_path, encode_image, encode_with_icc, extension_for,
+    flatten_to_color, format_note, parse_format, scaled_data_url, PROXY_LONG_SIDE,
 };
 use crate::security::{safe_join, unique_path, validate_file_name, write_atomic};
 use image::{DynamicImage, GenericImageView, ImageBuffer, Rgba};
@@ -448,7 +448,13 @@ pub fn split_export(
     for piece in &pieces {
         let result = (|| -> Result<PathBuf, String> {
             let crop = decoded.image.crop_imm(piece.x, piece.y, piece.w, piece.h);
-            let bytes = encode_image(&crop, format_name, quality)?;
+            // ICC hanya ke format yang sama dengan sumber.
+            let icc = if format_name.eq_ignore_ascii_case(&decoded.format) {
+                decoded.icc_profile.as_deref()
+            } else {
+                None
+            };
+            let (bytes, _) = encode_with_icc(&crop, format_name, quality, icc)?;
             let file_name = format!("{}.{}", piece.name, extension_for(format));
             validate_file_name(&file_name)?;
             let target = unique_path(&safe_join(out_dir, &file_name)?);
@@ -471,6 +477,10 @@ pub fn split_export(
         report.push('\n');
         report.push_str(failure);
     }
+    if let Some(note) = format_note(format_name) {
+        report.push(' ');
+        report.push_str(note);
+    }
     if files.is_empty() {
         return Err(report);
     }
@@ -478,6 +488,300 @@ pub fn split_export(
         count: files.len(),
         files,
         report,
+    })
+}
+
+
+/// Pratinjau tata letak (kolase). `proxy` dan `data_url` berisi
+/// data URL yang sama; dua nama dipertahankan supaya UI lama
+/// (proxy) dan kontrak baru (data_url) sama-sama terbaca.
+#[derive(Serialize)]
+pub struct LayoutPreview {
+    pub data_url: String,
+    pub proxy: String,
+    pub width: u32,
+    pub height: u32,
+    pub warning: Option<String>,
+}
+
+/// Laporan hasil ekspor tata letak (kolase/GIF).
+#[derive(Serialize)]
+pub struct LayoutReport {
+    pub path: Option<String>,
+    pub files: Vec<String>,
+    pub count: usize,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+    pub note: String,
+    pub report: String,
+}
+
+fn median(values: &mut [u32]) -> u32 {
+    values.sort_unstable();
+    values[values.len() / 2]
+}
+
+/// Potong tengah gambar ke rasio sel lalu resize persis ke sel.
+fn crop_center_to_cell(img: &DynamicImage, cell_w: u32, cell_h: u32) -> DynamicImage {
+    let (w, h) = img.dimensions();
+    let aspect = cell_w as f64 / cell_h as f64;
+    let (crop_w, crop_h) = if (w as f64 / h as f64) > aspect {
+        (((h as f64 * aspect).round() as u32).clamp(1, w), h)
+    } else {
+        (w, ((w as f64 / aspect).round() as u32).clamp(1, h))
+    };
+    let x = (w - crop_w) / 2;
+    let y = (h - crop_h) / 2;
+    img.crop_imm(x, y, crop_w, crop_h)
+        .resize_exact(cell_w, cell_h, image::imageops::FilterType::Triangle)
+}
+
+/// Render kolase grid: sel seragam (median lebar/tinggi sumber),
+/// tiap foto dipotong tengah ke rasio sel. cols 0 berarti otomatis
+/// mendekati bujur sangkar. max_side Some untuk pratinjau kecil.
+pub fn collage_render(
+    paths: &[PathBuf],
+    cols: u32,
+    gap: u32,
+    bg: [u8; 4],
+    max_side: Option<u32>,
+) -> Result<(DynamicImage, u32, u32, Option<String>), String> {
+    if paths.is_empty() {
+        return Err("daftar kolase kosong".to_string());
+    }
+    if paths.len() > 500 {
+        return Err("kolase dibatasi 500 gambar".to_string());
+    }
+    if gap > 10_000 {
+        return Err("jarak kolase dibatasi 10000 piksel".to_string());
+    }
+    let n = paths.len() as u32;
+    let cols = if cols == 0 {
+        (n as f64).sqrt().ceil() as u32
+    } else {
+        cols
+    }
+    .clamp(1, n);
+    let rows = n.div_ceil(cols);
+    let mut widths = Vec::with_capacity(paths.len());
+    let mut heights = Vec::with_capacity(paths.len());
+    for path in paths {
+        let (w, h, _) = dimensions_path(path)?;
+        widths.push(w);
+        heights.push(h);
+    }
+    let cell_w = median(&mut widths);
+    let cell_h = median(&mut heights);
+    let total_w = cols as u64 * cell_w as u64 + (cols as u64 - 1) * gap as u64;
+    let total_h = rows as u64 * cell_h as u64 + (rows as u64 - 1) * gap as u64;
+    let warning = combine_warning(total_w, total_h);
+    if max_side.is_none() {
+        if total_w > u32::MAX as u64 || total_h > u32::MAX as u64 {
+            return Err("hasil kolase terlalu besar".to_string());
+        }
+        check_limits(total_w as u32, total_h as u32)?;
+    }
+    let scale = match max_side {
+        Some(limit) => {
+            let long = total_w.max(total_h) as f64;
+            if long > limit as f64 {
+                limit as f64 / long
+            } else {
+                1.0
+            }
+        }
+        None => 1.0,
+    };
+    let render_cell_w = ((cell_w as f64 * scale).round() as u32).max(1);
+    let render_cell_h = ((cell_h as f64 * scale).round() as u32).max(1);
+    let render_gap = (gap as f64 * scale).round() as u32;
+    let canvas_w = cols * render_cell_w + (cols - 1) * render_gap;
+    let canvas_h = rows * render_cell_h + (rows - 1) * render_gap;
+    check_limits(canvas_w, canvas_h)?;
+    let mut canvas = ImageBuffer::from_pixel(canvas_w, canvas_h, Rgba(bg));
+    for (i, path) in paths.iter().enumerate() {
+        let decoded = decode_path(path)?;
+        let cell = crop_center_to_cell(&decoded.image, render_cell_w, render_cell_h);
+        let col = i as u32 % cols;
+        let row = i as u32 / cols;
+        let ox = col * (render_cell_w + render_gap);
+        let oy = row * (render_cell_h + render_gap);
+        let rgba = cell.to_rgba8();
+        for (px, py, p) in rgba.enumerate_pixels() {
+            crate::draw::blend_pixel(
+                &mut canvas,
+                (ox + px) as i32,
+                (oy + py) as i32,
+                p.0,
+                1.0,
+            );
+        }
+    }
+    Ok((
+        DynamicImage::ImageRgba8(canvas),
+        total_w.min(u32::MAX as u64) as u32,
+        total_h.min(u32::MAX as u64) as u32,
+        warning,
+    ))
+}
+
+pub fn collage_preview(
+    paths: &[PathBuf],
+    cols: u32,
+    gap: u32,
+    bg: [u8; 4],
+) -> Result<LayoutPreview, String> {
+    let (img, width, height, warning) =
+        collage_render(paths, cols, gap, bg, Some(PROXY_LONG_SIDE))?;
+    let (data_url, _, _) = scaled_data_url(&img, PROXY_LONG_SIDE)?;
+    Ok(LayoutPreview {
+        proxy: data_url.clone(),
+        data_url,
+        width,
+        height,
+        warning,
+    })
+}
+
+/// Ekspor kolase ke folder tujuan sebagai kolase.<ext>; tabrakan
+/// nama diberi nomor, berkas lama tidak ditimpa.
+#[allow(clippy::too_many_arguments)]
+pub fn collage_export(
+    paths: &[PathBuf],
+    cols: u32,
+    gap: u32,
+    bg: [u8; 4],
+    out_dir: &Path,
+    format_name: &str,
+    quality: u8,
+) -> Result<LayoutReport, String> {
+    let format = parse_format(format_name)?;
+    let (img, width, height, _warning) = collage_render(paths, cols, gap, bg, None)?;
+    let bytes = if format == image::ImageFormat::Jpeg {
+        encode_image(&flatten_to_color(&img, bg), format_name, quality)?
+    } else {
+        encode_image(&img, format_name, quality)?
+    };
+    std::fs::create_dir_all(out_dir)
+        .map_err(|e| format!("folder tujuan tidak bisa dibuat: {e}"))?;
+    let file_name = format!("kolase.{}", extension_for(format));
+    validate_file_name(&file_name)?;
+    let target = unique_path(&safe_join(out_dir, &file_name)?);
+    write_atomic(&target, &bytes)?;
+    let mut note = String::new();
+    if let Some(webp_note) = format_note(format_name) {
+        note.push_str(webp_note);
+    }
+    let path_text = target.to_string_lossy().to_string();
+    Ok(LayoutReport {
+        report: format!(
+            "Kolase {} gambar menjadi {width}x{height} piksel: {path_text}",
+            paths.len()
+        ),
+        path: Some(path_text.clone()),
+        files: vec![path_text],
+        count: 1,
+        width,
+        height,
+        bytes: bytes.len() as u64,
+        note,
+    })
+}
+
+/// Buat GIF animasi dari beberapa gambar. Frame ter-orientasi,
+/// ukuran seragam (potong tengah ke rasio frame pertama), lebar
+/// dibatasi max_width (0 berarti maks 1920), delay dijepit
+/// 20..10000 ms dan dibulatkan ke kelipatan 10 ms (satuan GIF),
+/// berulang tanpa henti. Tulis atomik; tujuan yang sudah ada
+/// diberi nomor, tidak ditimpa.
+pub fn gif_create(
+    paths: &[PathBuf],
+    out_path: &Path,
+    delay_ms: u32,
+    max_width: u32,
+) -> Result<LayoutReport, String> {
+    if paths.is_empty() {
+        return Err("daftar GIF kosong".to_string());
+    }
+    if paths.len() > 500 {
+        return Err("GIF dibatasi 500 frame".to_string());
+    }
+    let delay_ms = ((delay_ms.clamp(20, 10_000) + 5) / 10 * 10).max(20);
+    let mut dims = Vec::with_capacity(paths.len());
+    for path in paths {
+        let (w, h, _) = dimensions_path(path)?;
+        dims.push((w, h));
+    }
+    let widest = dims.iter().map(|d| d.0).max().unwrap_or(1);
+    let frame_w = if max_width > 0 {
+        max_width.min(widest)
+    } else {
+        widest.min(1920)
+    }
+    .clamp(1, 4096);
+    let (first_w, first_h) = dims[0];
+    let frame_h = ((frame_w as f64 * first_h as f64 / first_w as f64).round() as u32)
+        .clamp(1, 4096);
+    check_limits(frame_w, frame_h)?;
+
+    let mut buf: Vec<u8> = Vec::new();
+    {
+        let mut encoder = image::codecs::gif::GifEncoder::new(&mut buf);
+        encoder
+            .set_repeat(image::codecs::gif::Repeat::Infinite)
+            .map_err(|e| format!("gagal menyiapkan encoder GIF: {e}"))?;
+        for path in paths {
+            let decoded = decode_path(path)?;
+            let frame = crop_center_to_cell(&decoded.image, frame_w, frame_h).to_rgba8();
+            encoder
+                .encode_frame(image::Frame::from_parts(
+                    frame,
+                    0,
+                    0,
+                    image::Delay::from_numer_denom_ms(delay_ms, 1),
+                ))
+                .map_err(|e| format!("gagal encode frame GIF: {e}"))?;
+        }
+    }
+    let file_name = out_path
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .ok_or_else(|| "path tujuan GIF tanpa nama berkas".to_string())?;
+    validate_file_name(&file_name)?;
+    if !file_name.to_ascii_lowercase().ends_with(".gif") {
+        return Err("berkas tujuan GIF harus berekstensi .gif".to_string());
+    }
+    let parent = out_path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."));
+    std::fs::create_dir_all(&parent)
+        .map_err(|e| format!("folder tujuan tidak bisa dibuat: {e}"))?;
+    let target = unique_path(&safe_join(&parent, &file_name)?);
+    let renamed = target != out_path;
+    write_atomic(&target, &buf)?;
+    let path_text = target.to_string_lossy().to_string();
+    let mut note = format!(
+        "GIF {} frame, delay {delay_ms} ms per frame, berulang tanpa henti.",
+        paths.len()
+    );
+    if renamed {
+        note.push_str(" Nama tujuan sudah ada, hasil diberi nomor.");
+    }
+    Ok(LayoutReport {
+        report: format!(
+            "GIF animasi {} frame {frame_w}x{frame_h} piksel: {path_text}",
+            paths.len()
+        ),
+        path: Some(path_text.clone()),
+        files: vec![path_text],
+        count: paths.len(),
+        width: frame_w,
+        height: frame_h,
+        bytes: buf.len() as u64,
+        note,
     })
 }
 
@@ -569,6 +873,72 @@ mod tests {
         assert_eq!(result.count, 6);
         assert!(out.join("potong_001.png").exists());
         assert!(out.join("potong_006.png").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn kolase_grid_sel_seragam_dan_ekspor() {
+        let dir = temp_dir("kolase");
+        // Ukuran campur: median lebar 40, median tinggi 30.
+        let a = write_png(&dir, "a.png", 40, 30, [255, 0, 0, 255]);
+        let b = write_png(&dir, "b.png", 80, 20, [0, 255, 0, 255]);
+        let c = write_png(&dir, "c.png", 20, 60, [0, 0, 255, 255]);
+        let d = write_png(&dir, "d.png", 40, 30, [255, 255, 0, 255]);
+        let paths = vec![a, b, c, d];
+        // 2 kolom, jarak 4: lebar 2*40+4, tinggi 2*30+4.
+        let (img, w, h, _) =
+            collage_render(&paths, 2, 4, [255, 255, 255, 255], None).unwrap();
+        assert_eq!((w, h), (84, 64));
+        assert_eq!(img.dimensions(), (84, 64));
+        let rgba = img.to_rgba8();
+        // Sel kiri atas merah, celah jarak putih, sel kanan hijau.
+        assert_eq!(rgba.get_pixel(0, 0).0, [255, 0, 0, 255]);
+        assert_eq!(rgba.get_pixel(41, 0).0, [255, 255, 255, 255]);
+        assert_eq!(rgba.get_pixel(83, 0).0, [0, 255, 0, 255]);
+        assert_eq!(rgba.get_pixel(83, 63).0, [255, 255, 0, 255]);
+
+        let preview = collage_preview(&paths, 2, 4, [0, 0, 0, 255]).unwrap();
+        assert_eq!((preview.width, preview.height), (84, 64));
+        assert!(preview.data_url.starts_with("data:image/"));
+        assert_eq!(preview.proxy, preview.data_url);
+
+        let out = dir.join("keluar");
+        let report = collage_export(&paths, 2, 4, [255, 255, 255, 255], &out, "png", 90).unwrap();
+        assert_eq!(report.count, 1);
+        assert!(out.join("kolase.png").exists());
+        // Ekspor kedua tidak menimpa, diberi nomor.
+        let report2 =
+            collage_export(&paths, 2, 4, [255, 255, 255, 255], &out, "webp", 90).unwrap();
+        assert!(out.join("kolase.webp").exists());
+        assert!(report2.note.contains("lossless"));
+        assert!(collage_render(&[], 2, 0, [0, 0, 0, 255], None).is_err());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn gif_animasi_frame_delay_dan_atomik() {
+        let dir = temp_dir("gif");
+        let a = write_png(&dir, "a.png", 60, 40, [255, 0, 0, 255]);
+        let b = write_png(&dir, "b.png", 30, 30, [0, 255, 0, 255]);
+        let c = write_png(&dir, "c.png", 90, 30, [0, 0, 255, 255]);
+        let out = dir.join("animasi.gif");
+        // Lebar maks 30, rasio frame pertama 60x40 -> 30x20.
+        let report = gif_create(&[a.clone(), b, c], &out, 120, 30).unwrap();
+        assert_eq!(report.count, 3);
+        assert_eq!((report.width, report.height), (30, 20));
+        assert!(report.note.contains("delay 120 ms"));
+        let bytes = std::fs::read(&out).unwrap();
+        assert_eq!(&bytes[0..6], b"GIF89a");
+        assert_eq!(crate::pipeline::gif_frame_count(&bytes), Some(3));
+        let decoded = decode_path(&out).unwrap();
+        assert_eq!(decoded.frame_count, Some(3));
+        assert_eq!(decoded.image.dimensions(), (30, 20));
+        // Tujuan sama lagi: diberi nomor, berkas lama utuh.
+        let report2 = gif_create(&[a], &out, 50, 0).unwrap();
+        assert!(report2.path.unwrap().contains("animasi (1).gif"));
+        assert_eq!(std::fs::read(&out).unwrap(), bytes);
+        // Ekstensi salah ditolak.
+        assert!(gif_create(&[dir.join("a.png")], &dir.join("x.png"), 100, 0).is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

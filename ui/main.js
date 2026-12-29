@@ -1,5 +1,5 @@
-// Rovira Dev 0.2.0 UI. Piksel penuh di Rust; UI memegang proxy,
-// resep dengan flag enabled, dan pratinjau CSS selama slider digeser.
+// Rovira Dev 0.2.0 UI. Piksel penuh diproses di backend; UI memegang
+// pratinjau, daftar edit dengan flag enabled, dan pilihan area mouse.
 (function () {
   "use strict";
 
@@ -15,98 +15,98 @@
       theme: "Tema", settings: "Pengaturan", viewer: "Penampil", editor: "Editor",
       batch: "Batch", combine: "Gabung", split: "Belah", picker: "Pemilih Warna",
       railNote: "Foto lokal. Hasil disimpan sebagai salinan. GPS ekspor dihapus.",
-      viewerPath: "Path berkas atau folder", openFile: "Buka berkas", openFolder: "Buka folder",
+      viewerPath: "Berkas atau folder", openFile: "Buka berkas", openFolder: "Buka folder",
       paste: "Tempel clipboard", sort: "Urut", sortName: "Nama", sortDate: "Tanggal",
       sortSize: "Ukuran", sortDim: "Dimensi", toEditor: "Buka di Editor",
       toBatch: "Kirim ke Batch", toCombine: "Kirim ke Gabung", toSplit: "Kirim ke Belah",
       toPicker: "Kirim ke Pemilih",
       viewerHint: "Klik memilih dan melihat metadata. Klik dua kali membuka Editor. Seret berkas dari Explorer juga bisa.",
       preview: "Pratinjau", noSelection: "Belum ada pilihan. Buka folder lalu klik thumbnail.",
-      metaTitle: "Metadata", pathLabel: "Path gambar", open: "Buka",
+      metaTitle: "Metadata", pathLabel: "Lokasi gambar", open: "Buka",
       dropHint: "atau seret berkas dari Explorer ke jendela ini", canvasLabel: "Kanvas gambar",
       emptyTitle: "Belum ada gambar",
       emptyHint: "Buka berkas, seret dari Explorer, atau tempel dari clipboard.",
-      fit: "Pas layar", beforeAfter: "Tahan: sebelum", tile: "Tile 512 tengah",
-      reset: "Reset resep", groupCrop: "Potong", groupColor: "Warna", groupEffect: "Efek",
+      fit: "Pas layar", beforeAfter: "Tahan: sebelum", detail: "Detail tengah 512",
+      reset: "Reset edit", groupCrop: "Potong", groupColor: "Warna", groupEffect: "Efek",
       groupObject: "Objek", groupBrush: "Kuas", rotateL: "Putar -90", rotateR: "Putar 90",
-      flipH: "Balik mendatar", flipV: "Balik tegak", cropW: "Crop lebar %",
-      cropH: "Crop tinggi %", cropApply: "Terapkan crop tengah", resizeW: "Resize lebar",
-      resizeH: "Resize tinggi", resizeApply: "Terapkan resize", borderSize: "Bingkai px",
+      flipH: "Balik mendatar", flipV: "Balik tegak", cropW: "Lebar potong %",
+      cropH: "Tinggi potong %", cropApply: "Terapkan potong tengah", resizeW: "Lebar baru",
+      resizeH: "Tinggi baru", resizeApply: "Terapkan ukuran baru", borderSize: "Bingkai px",
       borderColor: "Warna bingkai", borderApply: "Tambah bingkai", exposure: "Exposure",
       brightness: "Kecerahan", contrast: "Kontras", saturation: "Saturasi",
       temperature: "Temperatur", tint: "Tint", hue: "Hue", colorReset: "Nolkan warna",
-      sliderHint: "Geser: pratinjau CSS. Lepas: Rust render final.",
+      sliderHint: "Geser: pratinjau hasil akhir, diperbarui saat digeser.",
       histogram: "Histogram", histRefresh: "Muat histogram",
       effectAmount: "Kekuatan efek", fxGrayscale: "Grayscale", fxSepia: "Sepia",
       fxNegative: "Negatif", fxSharpen: "Tajamkan", fxBlur: "Blur", fxVignette: "Vignette",
-      effectHint: "Efek masuk daftar resep dan bisa dimatikan per operasi.",
+      effectHint: "Efek masuk daftar edit dan bisa dimatikan per operasi.",
       textContent: "Teks", textSize: "Ukuran teks px", objColor: "Warna objek",
       posX: "Posisi X %", posY: "Posisi Y %", addText: "Tambah teks",
       shapeKind: "Bentuk", shapeRect: "Kotak", shapeEllipse: "Elips",
       shapeFilled: "Isi penuh", shapeW: "Lebar bentuk %", shapeH: "Tinggi bentuk %",
-      addShape: "Tambah bentuk", mosaicArea: "Area mosaic tengah %",
-      mosaicBlock: "Blok mosaic px", mosaicApply: "Terapkan mosaic tengah",
+      addShape: "Tambah bentuk", mosaicArea: "Area mosaic %",
+      mosaicBlock: "Blok mosaic px", mosaicApply: "Terapkan mosaic",
       brushMode: "Mode kuas", brushColor: "Warna kuas", brushSize: "Ukuran kuas",
       brushOpacity: "Opacity", brushHint: "Seret di gambar untuk menggores. Tahan Spasi untuk pan.",
-      recipeTitle: "Daftar resep",
+      recipeTitle: "Daftar edit",
       recipeEmpty: "Belum ada operasi. Centang untuk mengaktifkan atau mematikan operasi.",
       showGps: "Tampilkan GPS", exportTitle: "Ekspor salinan", outDir: "Folder tujuan",
       fileName: "Nama berkas", format: "Format", quality: "Kualitas", export: "Ekspor",
       exportHint: "Berkas asli tidak ditimpa. GPS dan metadata tidak ikut.",
-      projectTitle: "Proyek .rovira", projectPath: "Path proyek",
+      projectTitle: "Proyek .rovira", projectPath: "Lokasi proyek",
       projectSave: "Simpan proyek", projectOpen: "Buka proyek",
-      projectHint: "Resep tersimpan otomatis di aplikasi ini dan dipulihkan saat mulai.",
-      batchPaths: "Path berkas, satu per baris", addSelected: "Tambah pilihan Penampil",
+      projectHint: "Edit tersimpan otomatis per berkas dan dipulihkan saat berkas dibuka lagi.",
+      batchPaths: "Daftar berkas, satu per baris", addSelected: "Tambah pilihan Penampil",
       addFolderAll: "Tambah semua folder", clearList: "Kosongkan daftar",
       previewOne: "Pratinjau satu", batchPreviewHint: "Pratinjau berkas pertama tampil di sini.",
       queueTitle: "Antre", presetTitle: "Preset", preset: "Preset",
       presetWeb: "Web, sisi maks 1920 JPEG", presetMarket: "Marketplace, sisi maks 1200 JPEG",
-      presetConvert: "Konversi WebP", presetRename: "Rename urut",
+      presetConvert: "Konversi WebP (lossless)", presetRename: "Rename urut",
       presetWatermark: "Watermark teks", presetApply: "Pakai preset",
-      stepsTitle: "Langkah", stepResize: "Resize", stepFormat: "Format dan kualitas",
+      stepsTitle: "Langkah", stepResize: "Ubah ukuran", stepFormat: "Format dan kualitas",
       stepRename: "Rename", stepWatermark: "Watermark",
       resizeMaxSide: "Sisi terpanjang maks px", renamePattern: "Pola rename",
       watermarkText: "Teks watermark", watermarkOpacity: "Opacity watermark %",
       batchOut: "Folder tujuan batch",
-      batchRecipeHint: "Resep Editor yang aktif ikut diterapkan ke semua berkas.",
+      batchRecipeHint: "Edit Editor tidak ikut kecuali saklar ini dinyalakan.",
       batchRun: "Jalankan batch", batchCancel: "Batalkan", batchRetry: "Coba lagi gagal",
       copyReport: "Salin laporan", combineListTitle: "Urutan gambar",
       combineEmpty: "Belum ada gambar. Tambah path atau kirim dari Penampil.",
-      combinePreviewHint: "Pratinjau gabungan tampil di sini.", combinePath: "Path gambar",
+      combinePreviewHint: "Pratinjau gabungan tampil di sini.", combinePath: "Lokasi gambar",
       add: "Tambah", combineMode: "Mode", modeVertical: "Vertikal",
       modeHorizontal: "Horizontal", modeGrid: "Grid", cols: "Kolom grid", gap: "Jarak px",
       bg: "Latar", labelName: "Label nama berkas",
-      splitPreviewHint: "Pratinjau petak tampil di sini.", useCurrent: "Pakai gambar terbuka",
+      splitPreviewHint: "Pratinjau potongan tampil di sini.", useCurrent: "Pakai gambar terbuka",
       rows: "Baris", overlap: "Tumpang tindih px", baseName: "Nama dasar",
       useSelected: "Pakai pilihan Penampil",
-      pickerHint: "Klik gambar untuk mengambil warna. Gerakkan kursor untuk loupe.",
+      pickerHint: "Klik gambar untuk mengambil warna piksel asli. Gerakkan kursor untuk loupe.",
       pickerEmpty: "Belum ada gambar. Buka gambar dulu di Penampil atau Editor.",
       pickerTitle: "Pemilih warna", alpha: "Alpha", copyHex: "Salin HEX",
       copyRgb: "Salin RGB", copyHsl: "Salin HSL", colorHistory: "Riwayat warna",
-      clearHistory: "Hapus riwayat warna", filmstrip: "Filmstrip",
-      filmstripEmpty: "Buka folder di Penampil untuk mengisi filmstrip.",
+      clearHistory: "Hapus riwayat warna", filmstrip: "Deret foto",
+      filmstripEmpty: "Buka folder di Penampil untuk mengisi deret foto.",
       close: "Tutup", language: "Bahasa", themeDark: "Gelap", themeLight: "Terang",
       defaultOut: "Folder tujuan bawaan", gpsFixed: "GPS dihapus dari ekspor (tetap)",
       gpsFixedHint: "Pilihan ini tidak bisa dimatikan pada Dev 0.2.0.",
-      recentPaths: "Riwayat path", clearRecent: "Hapus riwayat path",
-      reportTitle: "Laporan spike", reportRefresh: "Muat laporan",
-      ready: "Siap", opening: "Membuka...", rendering: "Rust render...",
+      recentPaths: "Riwayat lokasi", clearRecent: "Hapus riwayat lokasi",
+      reportTitle: "Laporan teknis", reportRefresh: "Muat laporan",
+      ready: "Siap", opening: "Membuka...", rendering: "Memproses...",
       scanning: "Memindai folder...", error: "Galat", copied: "Tersalin",
       noImage: "Belum ada gambar terbuka", waiting: "Menunggu", processing: "Proses",
       done: "Selesai", failed: "Gagal", cancelled: "Dibatalkan", skipped: "Dilewati",
-      origSame: "hash asli sama", origDiff: "HASH ASLI BERUBAH",
+      origSame: "berkas asli tidak berubah", origDiff: "BERKAS ASLI BERUBAH",
       gpsClean: "ekspor tanpa GPS", gpsDirty: "EKSPOR MEMBAWA GPS",
       batchDone: "Batch selesai", report: "Laporan", camera: "Kamera",
       datetime: "Tanggal", orientation: "Orientasi", hasGps: "Ada GPS di sumber",
-      yes: "ya", no: "tidak", hash: "Hash asli",
-      needPath: "Isi path gambar dulu", needFolder: "Isi path folder dulu",
-      needOutDir: "Isi folder tujuan dulu", needBatchPaths: "Isi path berkas batch dulu",
+      yes: "ya", no: "tidak",
+      needPath: "Isi lokasi gambar dulu", needFolder: "Isi lokasi folder dulu",
+      needOutDir: "Isi folder tujuan dulu", needBatchPaths: "Isi daftar berkas batch dulu",
       needBatchOut: "Isi folder tujuan batch dulu",
       nothingUndo: "Tidak ada yang bisa di-undo", nothingRedo: "Tidak ada yang bisa di-redo",
       noColor: "Pilih warna dengan pipet dulu", noGps: "Tidak ada GPS pada gambar ini",
       batchIdle: "Batch tidak sedang berjalan", batchStarted: "Batch berjalan",
-      resetDone: "Resep direset", nothingReset: "Resep sudah kosong",
-      cropInvalid: "Crop harus 10 sampai 100 persen", resizeInvalid: "Isi lebar dan tinggi resize",
+      resetDone: "Edit direset", nothingReset: "Belum ada edit",
+      cropInvalid: "Potong harus 10 sampai 100 persen", resizeInvalid: "Isi lebar dan tinggi baru",
       clipboardUnavailable: "Clipboard gambar tidak tersedia, pakai Ctrl+V",
       clipboardEmpty: "Tidak ada gambar di clipboard",
       brushOn: "Mode kuas aktif, seret di gambar", brushOff: "Mode kuas mati",
@@ -117,23 +117,67 @@
       folderEmpty: "Folder tidak berisi gambar yang didukung",
       itemsCount: "gambar", truncated: "daftar dipotong, persempit folder",
       needCombine: "Tambah minimal satu gambar Gabung dulu",
-      needSplitPath: "Isi path gambar Belah dulu",
-      needProjectPath: "Isi path proyek .rovira dulu",
+      needSplitPath: "Isi lokasi gambar Belah dulu",
+      needProjectPath: "Isi lokasi proyek .rovira dulu",
       projectSaved: "Proyek tersimpan", projectOpened: "Proyek terbuka",
-      autosaveRestored: "Resep autosave dipulihkan",
-      historyCleared: "Riwayat warna dihapus", recentCleared: "Riwayat path dihapus",
+      autosaveRestored: "Edit tersimpan dipulihkan",
+      historyCleared: "Riwayat warna dihapus", recentCleared: "Riwayat lokasi dihapus",
       reportCopied: "Laporan tersalin", noFailed: "Tidak ada berkas gagal untuk dicoba lagi",
       presetApplied: "Preset dipakai", previewReady: "Pratinjau siap",
       exportDone: "Ekspor selesai", resultSize: "Ukuran hasil", piecesCount: "potongan",
       filesWritten: "berkas ditulis", needText: "Isi teks objek dulu",
       invalidNumber: "Angka tidak valid", deleteOp: "Hapus", moveUp: "Naik",
       moveDown: "Turun", nameWord: "Nama", sizeWord: "Ukuran berkas",
-      dateWord: "Diubah", dimWord: "Dimensi", formatWord: "Format", pathWord: "Path",
+      dateWord: "Diubah", dimWord: "Dimensi", formatWord: "Format", pathWord: "Lokasi",
       errorWord: "Galat berkas", enableOp: "Aktifkan operasi",
-      histogramLocal: "histogram dari proxy lokal", settingsSaved: "Pengaturan tersimpan",
+      histogramLocal: "histogram dari pratinjau lokal", settingsSaved: "Pengaturan tersimpan",
       dropAdded: "Berkas seretan masuk Batch dan gambar pertama dibuka",
       noCurrent: "Belum ada gambar terbuka untuk dipakai",
-      op_rotate: "Putar", op_crop: "Crop", op_resize: "Resize", op_color: "Warna",
+      browseFile: "Pilih berkas…",
+      browseFolder: "Pilih folder…",
+      browseSave: "Pilih berkas tujuan…",
+      dialogCancelled: "Pemilihan dibatalkan",
+      dialogUnavailable: "Dialog berkas tidak tersedia, ketik lokasinya manual",
+      confirmReplace: "Edit pada gambar ini belum diekspor. Ganti gambar? Edit tetap tersimpan otomatis untuk berkas ini.",
+      keepEdits: "Tetap di gambar ini, edit belum diganti",
+      collage: "Kolase",
+      gif: "GIF",
+      toCollage: "Kirim ke Kolase",
+      toGif: "Kirim ke GIF",
+      selectCrop: "Pilih area potong dengan mouse",
+      selectMosaic: "Pilih area mosaic dengan mouse",
+      selectShape: "Pilih area bentuk dengan mouse",
+      moveText: "Geser teks terakhir dengan mouse",
+      selectHint: "Aktifkan pilihan area, lalu seret kotak di gambar.",
+      selectActive: "Seret kotak di gambar untuk memilih area",
+      selectTooSmall: "Area terlalu kecil, seret kotak yang lebih besar",
+      needTextOp: "Tambah teks dulu, lalu geser",
+      textMoved: "Posisi teks dipindah",
+      batchUseRecipe: "Terapkan edit Editor ke semua berkas",
+      batchRecipeOff: "Edit Editor tidak ikut. Hanya langkah Batch yang berjalan.",
+      batchRecipeOnEmpty: "Saklar menyala, tetapi Editor belum punya edit aktif.",
+      batchRecipeOn: "Edit Editor yang ikut: ",
+      copyOnlyNote: "Rename saja: berkas disalin apa adanya tanpa kompres ulang.",
+      exportStickyHint: "Tombol ekspor selalu terlihat. Folder tujuan diatur di bagian Ekspor salinan.",
+      webpLossless: "WebP di Rovira selalu lossless, jadi kualitas tidak berpengaruh dan berkas bisa lebih besar.",
+      gifFirstFrame: "GIF hasil ekspor hanya satu frame (frame pertama). Untuk animasi pakai modul GIF.",
+      pickerExact: "warna piksel asli",
+      pickerFallback: "warna dari pratinjau (piksel asli tidak terbaca)",
+      needCollage: "Tambah minimal satu gambar Kolase dulu",
+      needGif: "Tambah minimal dua gambar GIF dulu",
+      needGifOut: "Isi berkas GIF tujuan dulu",
+      collagePaths: "Daftar berkas kolase, satu per baris",
+      gifPaths: "Daftar berkas GIF, satu per baris, sesuai urutan frame",
+      collageHint: "Pratinjau kolase tampil di sini.",
+      gifHint: "Tambah minimal dua gambar, atur jeda, lalu buat GIF.",
+      gifDelay: "Jeda tiap frame (ms)",
+      gifMaxWidth: "Lebar maks px (0 = ukuran asli)",
+      gifOut: "Berkas GIF tujuan",
+      gifCreate: "Buat GIF",
+      addedToCollage: "Ditambah ke Kolase",
+      addedToGif: "Ditambah ke GIF",
+      batchPreviewNote: "Pratinjau hasil langkah Batch untuk berkas pertama. Dokumen Editor tidak berubah.",
+      op_rotate: "Putar", op_crop: "Potong", op_resize: "Ubah ukuran", op_color: "Warna",
       op_brush: "Kuas", op_flip: "Balik", op_border: "Bingkai", op_effect: "Efek",
       op_text: "Teks", op_shape: "Bentuk", op_mosaic: "Mosaic"
     },
@@ -141,19 +185,19 @@
       theme: "Theme", settings: "Settings", viewer: "Viewer", editor: "Editor",
       batch: "Batch", combine: "Combine", split: "Split", picker: "Color Picker",
       railNote: "Local photos. Results save as copies. Export GPS is removed.",
-      viewerPath: "File or folder path", openFile: "Open file", openFolder: "Open folder",
+      viewerPath: "File or folder", openFile: "Open file", openFolder: "Open folder",
       paste: "Paste clipboard", sort: "Sort", sortName: "Name", sortDate: "Date",
       sortSize: "Size", sortDim: "Dimensions", toEditor: "Open in Editor",
       toBatch: "Send to Batch", toCombine: "Send to Combine", toSplit: "Send to Split",
       toPicker: "Send to Picker",
       viewerHint: "Click to select and see metadata. Double-click opens the Editor. Dragging from Explorer also works.",
       preview: "Preview", noSelection: "Nothing selected. Open a folder, then click a thumbnail.",
-      metaTitle: "Metadata", pathLabel: "Image path", open: "Open",
+      metaTitle: "Metadata", pathLabel: "Image location", open: "Open",
       dropHint: "or drag a file from Explorer into this window", canvasLabel: "Image canvas",
       emptyTitle: "No image yet",
       emptyHint: "Open a file, drag from Explorer, or paste from clipboard.",
-      fit: "Fit", beforeAfter: "Hold: before", tile: "Center tile 512",
-      reset: "Reset recipe", groupCrop: "Crop", groupColor: "Color", groupEffect: "Effects",
+      fit: "Fit", beforeAfter: "Hold: before", detail: "Center detail 512",
+      reset: "Reset edits", groupCrop: "Crop", groupColor: "Color", groupEffect: "Effects",
       groupObject: "Objects", groupBrush: "Brush", rotateL: "Rotate -90", rotateR: "Rotate 90",
       flipH: "Flip horizontal", flipV: "Flip vertical", cropW: "Crop width %",
       cropH: "Crop height %", cropApply: "Apply center crop", resizeW: "Resize width",
@@ -161,77 +205,77 @@
       borderColor: "Border color", borderApply: "Add border", exposure: "Exposure",
       brightness: "Brightness", contrast: "Contrast", saturation: "Saturation",
       temperature: "Temperature", tint: "Tint", hue: "Hue", colorReset: "Zero color",
-      sliderHint: "Drag: CSS preview. Release: Rust final render.",
+      sliderHint: "Drag: final-result preview updates as you drag.",
       histogram: "Histogram", histRefresh: "Load histogram",
       effectAmount: "Effect strength", fxGrayscale: "Grayscale", fxSepia: "Sepia",
       fxNegative: "Negative", fxSharpen: "Sharpen", fxBlur: "Blur", fxVignette: "Vignette",
-      effectHint: "Effects enter the recipe list and can be disabled per operation.",
+      effectHint: "Effects enter the edit list and can be disabled per operation.",
       textContent: "Text", textSize: "Text size px", objColor: "Object color",
       posX: "Position X %", posY: "Position Y %", addText: "Add text",
       shapeKind: "Shape", shapeRect: "Rectangle", shapeEllipse: "Ellipse",
       shapeFilled: "Filled", shapeW: "Shape width %", shapeH: "Shape height %",
       addShape: "Add shape", mosaicArea: "Center mosaic area %",
-      mosaicBlock: "Mosaic block px", mosaicApply: "Apply center mosaic",
+      mosaicBlock: "Mosaic block px", mosaicApply: "Apply mosaic",
       brushMode: "Brush mode", brushColor: "Brush color", brushSize: "Brush size",
       brushOpacity: "Opacity", brushHint: "Drag on the image to paint. Hold Space to pan.",
-      recipeTitle: "Recipe list",
+      recipeTitle: "Edit list",
       recipeEmpty: "No operations yet. Use the checkbox to enable or disable an operation.",
       showGps: "Show GPS", exportTitle: "Export copy", outDir: "Output folder",
       fileName: "File name", format: "Format", quality: "Quality", export: "Export",
       exportHint: "The original is never overwritten. GPS and metadata are excluded.",
-      projectTitle: "Project .rovira", projectPath: "Project path",
+      projectTitle: "Project .rovira", projectPath: "Project location",
       projectSave: "Save project", projectOpen: "Open project",
-      projectHint: "The recipe autosaves in this app and is restored on start.",
-      batchPaths: "File paths, one per line", addSelected: "Add Viewer selection",
+      projectHint: "Edits autosave per file and are restored when the file is opened again.",
+      batchPaths: "File list, one per line", addSelected: "Add Viewer selection",
       addFolderAll: "Add whole folder", clearList: "Clear list",
       previewOne: "Preview one", batchPreviewHint: "The first file preview appears here.",
       queueTitle: "Queue", presetTitle: "Preset", preset: "Preset",
       presetWeb: "Web, max side 1920 JPEG", presetMarket: "Marketplace, max side 1200 JPEG",
-      presetConvert: "Convert to WebP", presetRename: "Sequential rename",
+      presetConvert: "Convert to WebP (lossless)", presetRename: "Sequential rename",
       presetWatermark: "Text watermark", presetApply: "Use preset",
       stepsTitle: "Steps", stepResize: "Resize", stepFormat: "Format and quality",
       stepRename: "Rename", stepWatermark: "Watermark",
       resizeMaxSide: "Max longest side px", renamePattern: "Rename pattern",
       watermarkText: "Watermark text", watermarkOpacity: "Watermark opacity %",
       batchOut: "Batch output folder",
-      batchRecipeHint: "Active Editor recipe operations apply to every file.",
+      batchRecipeHint: "Editor edits stay out unless this switch is on.",
       batchRun: "Run batch", batchCancel: "Cancel", batchRetry: "Retry failed",
       copyReport: "Copy report", combineListTitle: "Image order",
       combineEmpty: "No images yet. Add a path or send from the Viewer.",
-      combinePreviewHint: "The combined preview appears here.", combinePath: "Image path",
+      combinePreviewHint: "The combined preview appears here.", combinePath: "Image location",
       add: "Add", combineMode: "Mode", modeVertical: "Vertical",
       modeHorizontal: "Horizontal", modeGrid: "Grid", cols: "Grid columns", gap: "Gap px",
       bg: "Background", labelName: "File name labels",
-      splitPreviewHint: "The tile preview appears here.", useCurrent: "Use open image",
+      splitPreviewHint: "The piece preview appears here.", useCurrent: "Use open image",
       rows: "Rows", overlap: "Overlap px", baseName: "Base name",
       useSelected: "Use Viewer selection",
-      pickerHint: "Click the image to pick a color. Move the cursor for the loupe.",
+      pickerHint: "Click the image to pick the original pixel color. Move the cursor for the loupe.",
       pickerEmpty: "No image yet. Open an image in the Viewer or Editor first.",
       pickerTitle: "Color picker", alpha: "Alpha", copyHex: "Copy HEX",
       copyRgb: "Copy RGB", copyHsl: "Copy HSL", colorHistory: "Color history",
-      clearHistory: "Clear color history", filmstrip: "Filmstrip",
-      filmstripEmpty: "Open a folder in the Viewer to fill the filmstrip.",
+      clearHistory: "Clear color history", filmstrip: "Photo strip",
+      filmstripEmpty: "Open a folder in the Viewer to fill the photo strip.",
       close: "Close", language: "Language", themeDark: "Dark", themeLight: "Light",
       defaultOut: "Default output folder", gpsFixed: "GPS removed from exports (fixed)",
       gpsFixedHint: "This cannot be turned off in Dev 0.2.0.",
-      recentPaths: "Path history", clearRecent: "Clear path history",
-      reportTitle: "Spike report", reportRefresh: "Load report",
-      ready: "Ready", opening: "Opening...", rendering: "Rust rendering...",
+      recentPaths: "Location history", clearRecent: "Clear location history",
+      reportTitle: "Technical report", reportRefresh: "Load report",
+      ready: "Ready", opening: "Opening...", rendering: "Processing...",
       scanning: "Scanning folder...", error: "Error", copied: "Copied",
       noImage: "No image open", waiting: "Waiting", processing: "Processing",
       done: "Done", failed: "Failed", cancelled: "Cancelled", skipped: "Skipped",
-      origSame: "original hash unchanged", origDiff: "ORIGINAL HASH CHANGED",
+      origSame: "original file unchanged", origDiff: "ORIGINAL FILE CHANGED",
       gpsClean: "export has no GPS", gpsDirty: "EXPORT CARRIES GPS",
       batchDone: "Batch finished", report: "Report", camera: "Camera",
       datetime: "Date", orientation: "Orientation", hasGps: "Source has GPS",
-      yes: "yes", no: "no", hash: "Original hash",
-      needPath: "Enter an image path first", needFolder: "Enter a folder path first",
-      needOutDir: "Enter the output folder first", needBatchPaths: "Enter batch file paths first",
+      yes: "yes", no: "no",
+      needPath: "Enter an image location first", needFolder: "Enter a folder location first",
+      needOutDir: "Enter the output folder first", needBatchPaths: "Enter the batch file list first",
       needBatchOut: "Enter the batch output folder first",
       nothingUndo: "Nothing to undo", nothingRedo: "Nothing to redo",
       noColor: "Pick a color first", noGps: "This image has no GPS",
       batchIdle: "No batch is running", batchStarted: "Batch running",
-      resetDone: "Recipe reset", nothingReset: "Recipe is already empty",
+      resetDone: "Edits reset", nothingReset: "No edits yet",
       cropInvalid: "Crop must be 10 to 100 percent", resizeInvalid: "Enter resize width and height",
       clipboardUnavailable: "Image clipboard is unavailable, use Ctrl+V",
       clipboardEmpty: "No image in the clipboard",
@@ -243,22 +287,66 @@
       folderEmpty: "The folder has no supported images",
       itemsCount: "images", truncated: "list truncated, narrow the folder",
       needCombine: "Add at least one Combine image first",
-      needSplitPath: "Enter a Split image path first",
-      needProjectPath: "Enter a .rovira project path first",
+      needSplitPath: "Enter a Split image location first",
+      needProjectPath: "Enter a .rovira project location first",
       projectSaved: "Project saved", projectOpened: "Project opened",
-      autosaveRestored: "Autosaved recipe restored",
-      historyCleared: "Color history cleared", recentCleared: "Path history cleared",
+      autosaveRestored: "Saved edits restored",
+      historyCleared: "Color history cleared", recentCleared: "Location history cleared",
       reportCopied: "Report copied", noFailed: "No failed files to retry",
       presetApplied: "Preset applied", previewReady: "Preview ready",
       exportDone: "Export done", resultSize: "Result size", piecesCount: "pieces",
       filesWritten: "files written", needText: "Enter object text first",
       invalidNumber: "Invalid number", deleteOp: "Delete", moveUp: "Up",
       moveDown: "Down", nameWord: "Name", sizeWord: "File size",
-      dateWord: "Modified", dimWord: "Dimensions", formatWord: "Format", pathWord: "Path",
+      dateWord: "Modified", dimWord: "Dimensions", formatWord: "Format", pathWord: "Location",
       errorWord: "File error", enableOp: "Enable operation",
-      histogramLocal: "histogram from local proxy", settingsSaved: "Settings saved",
+      histogramLocal: "histogram from the local preview", settingsSaved: "Settings saved",
       dropAdded: "Dropped files added to Batch and the first image opened",
       noCurrent: "No open image to use",
+      browseFile: "Choose file…",
+      browseFolder: "Choose folder…",
+      browseSave: "Choose destination file…",
+      dialogCancelled: "Selection cancelled",
+      dialogUnavailable: "File dialog unavailable, type the location manually",
+      confirmReplace: "Edits on this image are not exported yet. Switch image? Edits stay autosaved for this file.",
+      keepEdits: "Staying on this image, edits kept",
+      collage: "Collage",
+      gif: "GIF",
+      toCollage: "Send to Collage",
+      toGif: "Send to GIF",
+      selectCrop: "Select crop area with mouse",
+      selectMosaic: "Select mosaic area with mouse",
+      selectShape: "Select shape area with mouse",
+      moveText: "Move last text with mouse",
+      selectHint: "Turn on area selection, then drag a box on the image.",
+      selectActive: "Drag a box on the image to select an area",
+      selectTooSmall: "Area too small, drag a bigger box",
+      needTextOp: "Add text first, then move it",
+      textMoved: "Text position moved",
+      batchUseRecipe: "Apply Editor edits to every file",
+      batchRecipeOff: "Editor edits stay out. Only Batch steps run.",
+      batchRecipeOnEmpty: "Switch is on, but the Editor has no active edits.",
+      batchRecipeOn: "Editor edits included: ",
+      copyOnlyNote: "Rename only: files are copied as-is without recompression.",
+      exportStickyHint: "The export button stays visible. Set the output folder in the Export copy section.",
+      webpLossless: "WebP in Rovira is always lossless, so quality has no effect and files can be larger.",
+      gifFirstFrame: "Exported GIF holds a single frame (the first). Use the GIF module for animation.",
+      pickerExact: "original pixel color",
+      pickerFallback: "preview color (original pixel unreadable)",
+      needCollage: "Add at least one Collage image first",
+      needGif: "Add at least two GIF images first",
+      needGifOut: "Enter the destination GIF file first",
+      collagePaths: "Collage file list, one per line",
+      gifPaths: "GIF file list, one per line, in frame order",
+      collageHint: "The collage preview appears here.",
+      gifHint: "Add at least two images, set the delay, then create the GIF.",
+      gifDelay: "Delay per frame (ms)",
+      gifMaxWidth: "Max width px (0 = original size)",
+      gifOut: "Destination GIF file",
+      gifCreate: "Create GIF",
+      addedToCollage: "Added to Collage",
+      addedToGif: "Added to GIF",
+      batchPreviewNote: "Preview of the Batch steps on the first file. The Editor document is unchanged.",
       op_rotate: "Rotate", op_crop: "Crop", op_resize: "Resize", op_color: "Color",
       op_brush: "Brush", op_flip: "Flip", op_border: "Border", op_effect: "Effect",
       op_text: "Text", op_shape: "Shape", op_mosaic: "Mosaic"
@@ -266,7 +354,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
-  var stage = $("stage"), viewport = $("viewport"), img = $("proxyImg"),
+  var stage = $("stage"), viewport = $("viewport"), img = $("previewImg"),
       overlay = $("overlay"), statusText = $("statusText"),
       statusRight = $("statusRight");
 
@@ -292,7 +380,7 @@
   function fillDefaultOut(force) {
     var dir = $("defaultOutDir").value.trim();
     if (!dir) return;
-    ["outDir", "batchOut", "combineOut", "splitOut"].forEach(function (id) {
+    ["outDir", "batchOut", "combineOut", "splitOut", "collageOut"].forEach(function (id) {
       if (force || !$(id).value.trim()) $(id).value = dir;
     });
   }
@@ -305,6 +393,8 @@
       el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
     });
     $("langSelect").value = lang;
+    if (typeof updateBatchRecipeSummary === "function") updateBatchRecipeSummary();
+    if (typeof refreshFormatHints === "function") refreshFormatHints();
   }
 
   // Riwayat path lokal (bisa dihapus dari Pengaturan).
@@ -364,8 +454,8 @@
   }
 
   // ---- Keadaan bersama ----
-  var doc = null; // {name, format, width, height, proxyW, proxyH, path, originalProxy, currentProxy}
-  var recipe = { version: 1, ops: [] }; // op lokal boleh membawa enabled; ke Rust hanya op aktif tanpa flag
+  var doc = null; // {name, format, width, height, viewW, viewH, path, originalPreview, currentPreview, origW, origH, origViewW, origViewH}
+  var recipe = { version: 1, ops: [] }; // op lokal boleh membawa enabled; ke backend hanya op aktif tanpa flag
   var undoStack = [], redoStack = [];
   var zoom = 1, panX = 0, panY = 0;
   var mode = "pan"; // pan | brush
@@ -377,6 +467,11 @@
   var batchRunning = false, batchTimer = null, lastBatchItems = [];
   var gpsTextValue = "";
   var autosaveDirty = false;
+  var exportedSignature = "";
+  var selectMode = null; // crop | mosaic | shape | text
+  var selectDrag = null, textDrag = null, beforeView = null;
+  var pickerSource = null; // {path, width, height} piksel asli untuk pipet
+  var splitSrcW = 0, splitSrcH = 0;
 
   function activeRecipe() {
     return {
@@ -390,6 +485,39 @@
     };
   }
   function recipeSnapshot() { return JSON.parse(JSON.stringify(recipe)); }
+  function recipeSignature() { return JSON.stringify(activeRecipe()); }
+  function hasUnexportedEdits() {
+    return recipe.ops.some(function (op) { return op.enabled !== false; }) &&
+      recipeSignature() !== exportedSignature;
+  }
+  function autosaveKey(path) {
+    return "rovira.autosave." + encodeURIComponent(path || "clipboard");
+  }
+  function flushAutosave() {
+    if (!doc) return;
+    try {
+      var p = doc.path || "";
+      localStorage.setItem(autosaveKey(p), JSON.stringify({
+        savedAt: new Date().toISOString(), sourcePath: p, recipe: recipe
+      }));
+      if (p) localStorage.setItem("rovira.autosave.last", p);
+      autosaveDirty = false;
+    } catch (e) {}
+  }
+  function loadAutosaveFor(path) {
+    try {
+      var s = JSON.parse(localStorage.getItem(autosaveKey(path)) || "null");
+      return s && s.recipe && Array.isArray(s.recipe.ops) ? s.recipe.ops : null;
+    } catch (e) { return null; }
+  }
+  // Konfirmasi sebelum dokumen diganti bila edit belum diekspor.
+  function confirmReplaceDoc() {
+    flushAutosave();
+    if (!doc || !hasUnexportedEdits()) return true;
+    if (window.confirm(t("confirmReplace"))) return true;
+    setStatus(t("keepEdits"));
+    return false;
+  }
 
   function applyTransform() {
     viewport.style.transform =
@@ -400,10 +528,10 @@
     if (!needDoc()) return;
     var r = stage.getBoundingClientRect();
     if (r.width < 10 || r.height < 10) return;
-    zoom = Math.min(r.width / doc.proxyW, r.height / doc.proxyH, 1);
+    zoom = Math.min(r.width / doc.viewW, r.height / doc.viewH, 1);
     if (!(zoom > 0)) zoom = 1;
-    panX = (r.width - doc.proxyW * zoom) / 2;
-    panY = (r.height - doc.proxyH * zoom) / 2;
+    panX = (r.width - doc.viewW * zoom) / 2;
+    panY = (r.height - doc.viewH * zoom) / 2;
     applyTransform();
   }
   function setZoom(z, cx, cy) {
@@ -421,9 +549,9 @@
     setZoom(zoom * f);
   }
 
-  function showProxy(dataUrl, pw, ph, w, h) {
-    doc.proxyW = pw; doc.proxyH = ph; doc.width = w; doc.height = h;
-    doc.currentProxy = dataUrl;
+  function showPreview(dataUrl, pw, ph, w, h) {
+    doc.viewW = pw; doc.viewH = ph; doc.width = w; doc.height = h;
+    doc.currentPreview = dataUrl;
     img.src = dataUrl;
     img.width = pw; img.height = ph;
     overlay.width = pw; overlay.height = ph;
@@ -431,7 +559,7 @@
     viewport.hidden = false;
     $("emptyState").hidden = true;
     $("docInfo").textContent =
-      doc.name + " · " + w + "x" + h + " · " + doc.format + " · proxy " + pw + "x" + ph;
+      doc.name + " · " + w + "x" + h + " · " + doc.format;
     $("pickerImg").src = dataUrl;
     $("pickerEmpty").hidden = true;
     pickerCanvasCache = null;
@@ -491,6 +619,7 @@
       li.appendChild(check); li.appendChild(span); li.appendChild(del);
       list.appendChild(li);
     });
+    if (typeof updateBatchRecipeSummary === "function") updateBatchRecipeSummary();
   }
 
   var histTimer = null;
@@ -500,7 +629,7 @@
     setStatus(t("rendering"));
     return invoke("render_recipe", { recipe: activeRecipe() }).then(function (r) {
       img.style.filter = "";
-      showProxy(r.proxy, r.proxy_width, r.proxy_height, r.width, r.height);
+      showPreview(r.proxy, r.proxy_width, r.proxy_height, r.width, r.height);
       setStatus(t("ready"), "render " + (r.ms != null ? r.ms + " ms" : ""));
       if (histTimer) clearTimeout(histTimer);
       histTimer = setTimeout(function () { loadHistogram(true); }, 350);
@@ -521,8 +650,7 @@
     var rows = [
       [t("camera"), exif.camera], [t("datetime"), exif.datetime],
       [t("orientation"), exif.orientation],
-      [t("hasGps"), exif.has_gps ? t("yes") : t("no")],
-      [t("hash"), r.orig_hash]
+      [t("hasGps"), exif.has_gps ? t("yes") : t("no")]
     ];
     rows.forEach(function (row) {
       if (row[1] == null || row[1] === "") return;
@@ -539,16 +667,22 @@
     opts = opts || {};
     doc = {
       name: r.name, format: r.format, width: r.width, height: r.height,
-      proxyW: r.proxy_width, proxyH: r.proxy_height,
+      viewW: r.proxy_width, viewH: r.proxy_height,
+      origW: r.width, origH: r.height,
+      origViewW: r.proxy_width, origViewH: r.proxy_height,
       path: opts.path || docPathGuess(r.name),
-      originalProxy: r.proxy, currentProxy: r.proxy
+      originalPreview: r.proxy, currentPreview: r.proxy
     };
     if (!opts.preserveRecipe) {
-      recipe = { version: 1, ops: [] };
+      var savedOps = doc.path ? loadAutosaveFor(doc.path) : null;
+      recipe = { version: 1, ops: savedOps || [] };
       undoStack = []; redoStack = [];
+      exportedSignature = savedOps && savedOps.length ? "" : recipeSignature();
       syncColorSliders();
     }
-    showProxy(r.proxy, r.proxy_width, r.proxy_height, r.width, r.height);
+    pickerSource = doc.path
+      ? { path: doc.path, width: r.width, height: r.height } : null;
+    showPreview(r.proxy, r.proxy_width, r.proxy_height, r.width, r.height);
     if (doc.path) {
       $("editorPath").value = doc.path;
       if (!$("splitPath").value.trim()) $("splitPath").value = doc.path;
@@ -558,10 +692,9 @@
     showMeta(r);
     renderRecipeList();
     if (currentModule === "editor") fitZoom();
-    setStatus(t("ready"), r.name + " · " + r.width + "x" + r.height +
-      (r.ms != null ? " · " + r.ms + " ms" : ""));
+    setStatus(t("ready"), r.name + " · " + r.width + "x" + r.height);
     autosaveDirty = true;
-    if (opts.preserveRecipe && recipe.ops.length) return renderFinal();
+    if (recipe.ops.length) return renderFinal();
     return Promise.resolve();
   }
   function docPathGuess(name) {
@@ -569,7 +702,11 @@
     return v && baseName(v) === name ? v : "";
   }
   function openPath(path, opts) {
-    if (!path) { setStatus(t("needPath")); return Promise.resolve(); }
+    opts = opts || {};
+    if (!path) { setStatus(t("needPath")); return Promise.resolve(false); }
+    if (!opts.skipConfirm && !opts.preserveRecipe && !confirmReplaceDoc()) {
+      return Promise.resolve(false);
+    }
     setStatus(t("opening"));
     return invoke("open_image", { path: path })
       .then(function (r) { return openResult(r, Object.assign({}, opts, { path: path })); })
@@ -679,6 +816,7 @@
     var strip = $("filmstrip");
     strip.innerHTML = "";
     $("filmstripEmpty").hidden = viewerItems.length > 0;
+    $("filmstripBar").hidden = viewerItems.length === 0;
     viewerItems.forEach(function (item, i) {
       var btn = document.createElement("button");
       btn.type = "button";
@@ -731,8 +869,10 @@
   }
   function openInEditor(path) {
     if (!path) { setStatus(t("needSelection")); return; }
+    if (doc && doc.path === path) { switchModule("editor"); fitZoom(); return; }
+    if (!confirmReplaceDoc()) return;
     switchModule("editor");
-    openPath(path).then(function () { fitZoom(); });
+    openPath(path, { skipConfirm: true }).then(function () { fitZoom(); });
   }
   function requireSelected() {
     var path = selectedPath();
@@ -742,11 +882,19 @@
 
   $("openFileBtn").addEventListener("click", function () {
     var path = $("viewerPath").value.trim();
-    if (!path) { setStatus(t("needPath")); $("viewerPath").focus(); return; }
+    if (!path) {
+      pickFileInto("viewerPath", function (p) { openPath(p); });
+      return;
+    }
     openPath(path);
   });
   $("scanFolderBtn").addEventListener("click", function () {
-    scanFolder($("viewerPath").value.trim());
+    var path = $("viewerPath").value.trim();
+    if (!path) {
+      pickFolderInto("viewerPath", function (p) { scanFolder(p); });
+      return;
+    }
+    scanFolder(path);
   });
   $("viewerPath").addEventListener("keydown", function (e) {
     if (e.key === "Enter") scanFolder(this.value.trim());
@@ -801,16 +949,32 @@
     setStatus(t("sentTo") + " " + t("split"), path);
     previewSplit();
   });
+  $("sendCollageBtn").addEventListener("click", function () {
+    var path = requireSelected();
+    if (!path) return;
+    addPathsToTextarea("collagePaths", [path], "collageCount");
+    switchModule("collage");
+    setStatus(t("addedToCollage"), path);
+  });
+  $("sendGifBtn").addEventListener("click", function () {
+    var path = requireSelected();
+    if (!path) return;
+    addPathsToTextarea("gifPaths", [path], "gifCount");
+    switchModule("gif");
+    setStatus(t("addedToGif"), path);
+  });
   $("sendPickerBtn").addEventListener("click", function () {
     var path = requireSelected();
     if (!path) return;
+    if (doc && doc.path !== path && !confirmReplaceDoc()) return;
     switchModule("picker");
-    if (!doc || doc.path !== path) openPath(path);
+    if (!doc || doc.path !== path) openPath(path, { skipConfirm: true });
     setStatus(t("sentTo") + " " + t("picker"), path);
   });
 
   // Tempel clipboard hanya sesudah perintah pengguna.
   function pasteBlob(blob) {
+    if (!confirmReplaceDoc()) return;
     blob.arrayBuffer().then(function (buf) {
       var bytes = new Uint8Array(buf), bin = "";
       for (var i = 0; i < bytes.length; i += 0x8000) {
@@ -850,10 +1014,11 @@
   setInterval(function () {
     invoke("take_dropped").then(function (paths) {
       if (!paths || !paths.length) return;
+      if (!confirmReplaceDoc()) return;
       $("viewerPath").value = paths[0];
       $("editorPath").value = paths[0];
       if (paths.length > 1) addBatchPaths(paths);
-      openPath(paths[0]);
+      openPath(paths[0], { skipConfirm: true });
       setStatus(t("dropAdded"), paths.length + " " + t("itemsCount"));
     }).catch(function () {});
   }, 600);
@@ -867,12 +1032,13 @@
       if (active) b.setAttribute("aria-current", "true");
       else b.removeAttribute("aria-current");
     });
-    ["viewer", "editor", "batch", "combine", "split", "picker"].forEach(function (m) {
+    ["viewer", "editor", "batch", "combine", "collage", "split", "gif", "picker"].forEach(function (m) {
       $("view-" + m).hidden = m !== name;
     });
     setStatus(t(name === "picker" ? "picker" : name),
       doc ? doc.name + " · " + doc.width + "x" + doc.height : "");
     if (name === "editor" && doc) fitZoom();
+    if (name === "batch") updateBatchRecipeSummary();
   }
   document.querySelectorAll("[data-module]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -922,21 +1088,129 @@
   });
   $("reportBtn").addEventListener("click", function () {
     invoke("spike_report").then(function (lines) {
-      var extra = "";
-      if (performance && performance.memory) {
-        extra = "\nJS heap " +
-          Math.round(performance.memory.usedJSHeapSize / 1048576) +
-          " MB (bukan RAM proses / not process RAM)";
-      }
       $("reportBox").textContent =
-        (lines && lines.length ? lines.join("\n") : t("reportEmpty")) + extra;
+        lines && lines.length ? lines.join("\n") : t("reportEmpty");
     }).catch(fail);
+  });
+
+
+  // ---- Dialog berkas native (path teks tetap jadi cadangan) ----
+  function dialogPick(cmd, args, inputId, after) {
+    return invoke(cmd, args).then(function (pickedPath) {
+      if (!pickedPath) { setStatus(t("dialogCancelled")); return null; }
+      if (inputId) $(inputId).value = pickedPath;
+      pushRecent(pickedPath);
+      if (after) after(pickedPath);
+      return pickedPath;
+    }).catch(function () {
+      setStatus(t("dialogUnavailable"));
+      if (inputId) $(inputId).focus();
+      return null;
+    });
+  }
+  function pickFileInto(inputId, after) {
+    return dialogPick("dialog_open_file", { title: null }, inputId, after);
+  }
+  function pickFolderInto(inputId, after) {
+    return dialogPick("dialog_open_folder", {}, inputId, after);
+  }
+  function pickSaveInto(inputId, defaultName, after) {
+    return dialogPick("dialog_save_file", { defaultName: defaultName || null },
+                      inputId, after);
+  }
+  function splitDirName(p) {
+    var m = String(p).match(/^(.*[\\/])([^\\/]+)$/);
+    return m ? { dir: m[1].replace(/[\\/]$/, ""), name: m[2] }
+             : { dir: "", name: String(p) };
+  }
+  $("viewerBrowseFileBtn").addEventListener("click", function () {
+    pickFileInto("viewerPath", function (p) { openPath(p); });
+  });
+  $("viewerBrowseFolderBtn").addEventListener("click", function () {
+    pickFolderInto("viewerPath", function (p) { scanFolder(p); });
+  });
+  $("editorBrowseBtn").addEventListener("click", function () {
+    pickFileInto("editorPath", function (p) {
+      $("viewerPath").value = p;
+      openPath(p).then(fitZoom);
+    });
+  });
+  $("outDirBrowseBtn").addEventListener("click", function () { pickFolderInto("outDir"); });
+  $("exportSaveBrowseBtn").addEventListener("click", function () {
+    var ext = $("exportFormat").value === "jpeg" ? "jpg" : $("exportFormat").value;
+    pickSaveInto(null, ($("fileName").value.trim() || "hasil") + "." + ext, function (p) {
+      var parts = splitDirName(p);
+      if (parts.dir) $("outDir").value = parts.dir;
+      $("fileName").value = parts.name.replace(/\.[^.]+$/, "");
+      var m = parts.name.match(/\.([^.]+)$/);
+      if (m) {
+        var f = m[1].toLowerCase();
+        if (f === "jpg") f = "jpeg";
+        if (["jpeg", "png", "webp", "bmp", "tiff", "gif"].indexOf(f) >= 0) {
+          $("exportFormat").value = f;
+          refreshFormatHints();
+        }
+      }
+      setStatus(t("ready"), p);
+    });
+  });
+  $("projectBrowseBtn").addEventListener("click", function () {
+    pickSaveInto("projectPath", "edit.rovira");
+  });
+  $("batchBrowseBtn").addEventListener("click", function () {
+    pickFileInto(null, function (p) {
+      addBatchPaths([p]);
+      setStatus(t("addedToBatch"), p);
+    });
+  });
+  $("batchOutBrowseBtn").addEventListener("click", function () { pickFolderInto("batchOut"); });
+  $("combineBrowseBtn").addEventListener("click", function () {
+    pickFileInto(null, function (p) {
+      addCombinePaths([p]);
+      setStatus(t("addedToCombine"), p);
+    });
+  });
+  $("combineOutBrowseBtn").addEventListener("click", function () { pickFolderInto("combineOut"); });
+  $("combineSaveBrowseBtn").addEventListener("click", function () {
+    var ext = $("combineFormat").value === "jpeg" ? "jpg" : $("combineFormat").value;
+    pickSaveInto(null, ($("combineName").value.trim() || "gabungan") + "." + ext, function (p) {
+      var parts = splitDirName(p);
+      if (parts.dir) $("combineOut").value = parts.dir;
+      $("combineName").value = parts.name.replace(/\.[^.]+$/, "");
+      setStatus(t("ready"), p);
+    });
+  });
+  $("splitBrowseBtn").addEventListener("click", function () {
+    pickFileInto("splitPath", function () { previewSplit(); });
+  });
+  $("splitOutBrowseBtn").addEventListener("click", function () { pickFolderInto("splitOut"); });
+  $("collageBrowseBtn").addEventListener("click", function () {
+    pickFileInto(null, function (p) {
+      addPathsToTextarea("collagePaths", [p], "collageCount");
+      setStatus(t("addedToCollage"), p);
+    });
+  });
+  $("collageOutBrowseBtn").addEventListener("click", function () { pickFolderInto("collageOut"); });
+  $("gifBrowseBtn").addEventListener("click", function () {
+    pickFileInto(null, function (p) {
+      addPathsToTextarea("gifPaths", [p], "gifCount");
+      setStatus(t("addedToGif"), p);
+    });
+  });
+  $("gifOutBrowseBtn").addEventListener("click", function () {
+    pickSaveInto("gifOut", "animasi.gif");
+  });
+  $("defaultOutBrowseBtn").addEventListener("click", function () {
+    pickFolderInto("defaultOutDir", function () {
+      fillDefaultOut(true);
+      saveSettings();
+    });
   });
 
   // ---- Editor ----
   $("openEditorPathBtn").addEventListener("click", function () {
     var path = $("editorPath").value.trim();
-    if (!path) { setStatus(t("needPath")); $("editorPath").focus(); return; }
+    if (!path) { $("editorBrowseBtn").click(); return; }
     $("viewerPath").value = path;
     openPath(path).then(fitZoom);
   });
@@ -948,7 +1222,7 @@
   $("zoomFit").addEventListener("click", fitZoom);
   $("zoom100Btn").addEventListener("click", function () {
     if (!needDoc()) return;
-    setZoom(doc.width / doc.proxyW);
+    setZoom(doc.width / doc.viewW);
   });
   stage.addEventListener("wheel", function (e) {
     if (!doc) return;
@@ -964,15 +1238,94 @@
     var py = (e.clientY - r.top - panY) / zoom;
     return {
       proxyX: px, proxyY: py,
-      x: px * (doc.width / doc.proxyW),
-      y: py * (doc.height / doc.proxyH)
+      x: px * (doc.width / doc.viewW),
+      y: py * (doc.height / doc.viewH)
     };
   }
   var drag = null, stroke = null;
+  function setSelectMode(next) {
+    selectMode = selectMode === next ? null : next;
+    selectDrag = null; textDrag = null;
+    [["cropSelectBtn", "crop"], ["mosaicSelectBtn", "mosaic"],
+     ["shapeSelectBtn", "shape"], ["textMoveBtn", "text"]].forEach(function (pair) {
+      $(pair[0]).setAttribute("aria-pressed", selectMode === pair[1] ? "true" : "false");
+    });
+    stage.classList.toggle("selecting", !!selectMode);
+    if (selectMode) {
+      if (mode === "brush") setBrushMode(false);
+      if (!doc) setStatus(t("noImage"));
+      else setStatus(t("selectActive"));
+    } else {
+      clearOverlay();
+      setStatus(t("ready"));
+    }
+  }
+  ["cropSelectBtn", "mosaicSelectBtn", "shapeSelectBtn", "textMoveBtn"]
+    .forEach(function (id, i) {
+      $(id).addEventListener("click", function () {
+        setSelectMode(["crop", "mosaic", "shape", "text"][i]);
+      });
+    });
+  function drawSelectOverlay(a, b) {
+    var ctx = overlay.getContext("2d");
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    var x = Math.min(a.proxyX, b.proxyX), y = Math.min(a.proxyY, b.proxyY);
+    var w = Math.abs(b.proxyX - a.proxyX), h = Math.abs(b.proxyY - a.proxyY);
+    ctx.fillStyle = "rgba(245,197,24,0.18)";
+    ctx.strokeStyle = "#f5c518";
+    ctx.lineWidth = Math.max(2, Math.round(overlay.width / 400));
+    ctx.beginPath();
+    if (selectMode === "shape" && $("shapeKind").value === "ellipse") {
+      ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+    } else {
+      ctx.rect(x, y, w, h);
+    }
+    ctx.fill(); ctx.stroke();
+  }
+  function finishSelection() {
+    var a = selectDrag.start, b = selectDrag.cur;
+    selectDrag = null;
+    var sx = doc.width / doc.viewW, sy = doc.height / doc.viewH;
+    var x = Math.max(0, Math.round(Math.min(a.proxyX, b.proxyX) * sx));
+    var y = Math.max(0, Math.round(Math.min(a.proxyY, b.proxyY) * sy));
+    var w = Math.round(Math.abs(b.proxyX - a.proxyX) * sx);
+    var h = Math.round(Math.abs(b.proxyY - a.proxyY) * sy);
+    w = Math.min(w, doc.width - x); h = Math.min(h, doc.height - y);
+    var kind = selectMode;
+    setSelectMode(kind); // matikan mode
+    if (w < 4 || h < 4) { setStatus(t("selectTooSmall")); return; }
+    if (kind === "crop") {
+      pushOp({ type: "crop", x: x, y: y, w: w, h: h });
+    } else if (kind === "mosaic") {
+      var block = Number($("mosaicBlock").value);
+      if (!block || block < 2) { setStatus(t("invalidNumber")); return; }
+      pushOp({ type: "mosaic", x: x, y: y, w: w, h: h, block: Math.round(block) });
+    } else if (kind === "shape") {
+      pushOp({ type: "shape", kind: $("shapeKind").value, x: x, y: y, w: w, h: h,
+               color: hexToRgb($("objColor").value),
+               filled: $("shapeFilled").checked });
+    }
+  }
+  function lastTextOpIndex() {
+    for (var i = recipe.ops.length - 1; i >= 0; i--) {
+      if (recipe.ops[i].type === "text") return i;
+    }
+    return -1;
+  }
   stage.addEventListener("pointerdown", function (e) {
     if (!doc) { setStatus(t("noImage")); return; }
     stage.setPointerCapture(e.pointerId);
-    if (mode === "brush" && !spacePan) {
+    if (selectMode && !spacePan) {
+      if (selectMode === "text") {
+        var idx = lastTextOpIndex();
+        if (idx < 0) { setStatus(t("needTextOp")); setSelectMode("text"); return; }
+        textDrag = { index: idx, cur: toImageCoords(e) };
+      } else {
+        var p = toImageCoords(e);
+        selectDrag = { start: p, cur: p };
+        drawSelectOverlay(p, p);
+      }
+    } else if (mode === "brush" && !spacePan) {
       stroke = [toImageCoords(e)];
       drawStrokePreview();
     } else {
@@ -980,7 +1333,19 @@
     }
   });
   stage.addEventListener("pointermove", function (e) {
-    if (stroke) {
+    if (selectDrag) {
+      selectDrag.cur = toImageCoords(e);
+      drawSelectOverlay(selectDrag.start, selectDrag.cur);
+    } else if (textDrag) {
+      textDrag.cur = toImageCoords(e);
+      var ctx = overlay.getContext("2d");
+      ctx.clearRect(0, 0, overlay.width, overlay.height);
+      ctx.fillStyle = "#f5c518";
+      ctx.beginPath();
+      ctx.arc(textDrag.cur.proxyX, textDrag.cur.proxyY,
+              Math.max(5, overlay.width / 160), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (stroke) {
       stroke.push(toImageCoords(e));
       drawStrokePreview();
     } else if (drag) {
@@ -990,10 +1355,24 @@
     }
   });
   function endStroke() {
+    if (selectDrag && doc) { finishSelection(); drag = null; return; }
+    if (textDrag && doc) {
+      var td = textDrag;
+      textDrag = null;
+      clearOverlay();
+      setSelectMode("text");
+      var nx = Math.max(0, Math.round(td.cur.x));
+      var ny = Math.max(0, Math.round(td.cur.y));
+      commit(function (r) {
+        if (r.ops[td.index]) { r.ops[td.index].x = nx; r.ops[td.index].y = ny; }
+      }).then(function () { setStatus(t("textMoved"), nx + "," + ny); });
+      drag = null;
+      return;
+    }
     if (stroke && stroke.length && doc) {
       var pts = stroke.map(function (p) { return [p.x, p.y]; });
       var color = hexToRgb($("brushColor").value);
-      var radius = Number($("brushSize").value) / 2 * (doc.width / doc.proxyW);
+      var radius = Number($("brushSize").value) / 2 * (doc.width / doc.viewW);
       var opacity = Number($("brushOpacity").value) / 100;
       stroke = null;
       commit(function (r) {
@@ -1006,7 +1385,10 @@
     drag = null;
   }
   stage.addEventListener("pointerup", endStroke);
-  stage.addEventListener("pointercancel", endStroke);
+  stage.addEventListener("pointercancel", function () {
+    selectDrag = null; textDrag = null; stroke = null; drag = null;
+    clearOverlay();
+  });
   function drawStrokePreview() {
     var ctx = overlay.getContext("2d");
     ctx.clearRect(0, 0, overlay.width, overlay.height);
@@ -1057,7 +1439,7 @@
     });
   });
 
-  // Slider warna: input pratinjau CSS, change komit satu op color.
+  // Slider warna: input pratinjau render ter-debounce, change komit satu op color.
   var sliders = ["exposure", "brightness", "contrast", "saturation",
                  "temperature", "tint", "hue"];
   function sliderValues() {
@@ -1065,16 +1447,36 @@
     sliders.forEach(function (id) { v[id] = Number($(id).value); });
     return v;
   }
-  function cssPreview() {
+  var colorPreviewTimer = null, colorPreviewSeq = 0;
+  function previewRecipe() {
     var v = sliderValues();
+    var ops = activeRecipe().ops;
+    var any = sliders.some(function (id) { return v[id] !== 0; });
+    var idx = -1;
+    ops.forEach(function (op, i) { if (op.type === "color") idx = i; });
+    if (!any) {
+      if (idx >= 0) ops.splice(idx, 1);
+    } else {
+      var op = { type: "color" };
+      sliders.forEach(function (id) { op[id] = v[id]; });
+      if (idx >= 0) ops[idx] = op; else ops.push(op);
+    }
+    return { version: 1, ops: ops };
+  }
+  // Pratinjau warna = render backend ter-debounce, setara hasil ekspor
+  // (tint dan temperatur dingin ikut terlihat, tanpa filter CSS).
+  function scheduleColorPreview() {
     sliders.forEach(function (id) { $(id + "Val").textContent = $(id).value; });
     if (!doc) return;
-    img.style.filter =
-      "brightness(" + (Math.pow(2, v.exposure) * (1 + v.brightness / 255)) + ")" +
-      " contrast(" + (1 + v.contrast / 100) + ")" +
-      " saturate(" + (1 + v.saturation / 100) + ")" +
-      " hue-rotate(" + v.hue + "deg)" +
-      " sepia(" + Math.max(0, v.temperature) / 250 + ")";
+    if (colorPreviewTimer) clearTimeout(colorPreviewTimer);
+    var seq = ++colorPreviewSeq;
+    colorPreviewTimer = setTimeout(function () {
+      invoke("render_recipe", { recipe: previewRecipe() }).then(function (r) {
+        if (seq !== colorPreviewSeq || !doc) return;
+        img.style.filter = "";
+        showPreview(r.proxy, r.proxy_width, r.proxy_height, r.width, r.height);
+      }).catch(function () { /* pratinjau gagal: gambar terakhir tetap */ });
+    }, 180);
   }
   function syncColorSliders() {
     var op = recipe.ops.filter(function (o) { return o.type === "color"; }).pop();
@@ -1085,6 +1487,8 @@
     img.style.filter = "";
   }
   function commitColor() {
+    colorPreviewSeq++;
+    if (colorPreviewTimer) clearTimeout(colorPreviewTimer);
     if (!needDoc()) { syncColorSliders(); return; }
     var v = sliderValues();
     commit(function (r) {
@@ -1102,7 +1506,7 @@
     });
   }
   sliders.forEach(function (id) {
-    $(id).addEventListener("input", cssPreview);
+    $(id).addEventListener("input", scheduleColorPreview);
     $(id).addEventListener("change", commitColor);
   });
   $("colorResetBtn").addEventListener("click", function () {
@@ -1211,11 +1615,37 @@
     });
   });
 
-  // Before/after: tahan tombol menampilkan proxy asli.
+  // Sebelum/sesudah: tahan tombol menampilkan gambar asli dengan rasio
+  // aslinya (ukuran elemen ikut gambar yang tampil, object-fit contain).
   function showBefore(on) {
     if (!needDoc()) return;
-    img.src = on ? doc.originalProxy : doc.currentProxy;
     img.style.filter = "";
+    if (on) {
+      if (!beforeView) {
+        beforeView = { zoom: zoom, panX: panX, panY: panY };
+        img.src = doc.originalPreview;
+        img.width = doc.origViewW; img.height = doc.origViewH;
+        overlay.width = doc.origViewW; overlay.height = doc.origViewH;
+        overlay.style.width = doc.origViewW + "px";
+        overlay.style.height = doc.origViewH + "px";
+        var r = stage.getBoundingClientRect();
+        if (r.width > 10 && r.height > 10) {
+          zoom = Math.min(r.width / doc.origViewW, r.height / doc.origViewH, 1);
+          panX = (r.width - doc.origViewW * zoom) / 2;
+          panY = (r.height - doc.origViewH * zoom) / 2;
+          applyTransform();
+        }
+      }
+    } else if (beforeView) {
+      img.src = doc.currentPreview;
+      img.width = doc.viewW; img.height = doc.viewH;
+      overlay.width = doc.viewW; overlay.height = doc.viewH;
+      overlay.style.width = doc.viewW + "px";
+      overlay.style.height = doc.viewH + "px";
+      zoom = beforeView.zoom; panX = beforeView.panX; panY = beforeView.panY;
+      beforeView = null;
+      applyTransform();
+    }
   }
   $("beforeAfterBtn").addEventListener("pointerdown", function () { showBefore(true); });
   ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
@@ -1226,16 +1656,15 @@
   });
   $("beforeAfterBtn").addEventListener("keyup", function () { if (doc) showBefore(false); });
 
-  $("tileBtn").addEventListener("click", function () {
+  $("detailBtn").addEventListener("click", function () {
     if (!needDoc()) return;
     var x = Math.max(0, Math.floor(doc.width / 2 - 256));
     var y = Math.max(0, Math.floor(doc.height / 2 - 256));
     invoke("get_tile", { recipe: activeRecipe(), x: x, y: y }).then(function (r) {
-      $("tileBox").hidden = false;
-      $("tileImg").src = r.tile;
-      $("tileInfo").textContent =
-        "tile " + r.width + "x" + r.height + " @ " + r.x + "," + r.y +
-        (r.ms != null ? " · " + r.ms + " ms" : "");
+      $("detailBox").hidden = false;
+      $("detailImg").src = r.tile;
+      $("detailInfo").textContent =
+        t("detail") + " " + r.width + "x" + r.height + " @ " + r.x + "," + r.y;
     }).catch(fail);
   });
 
@@ -1261,7 +1690,7 @@
   }
   function localHistogram() {
     var c = document.createElement("canvas");
-    c.width = doc.proxyW; c.height = doc.proxyH;
+    c.width = doc.viewW; c.height = doc.viewH;
     var ctx = c.getContext("2d");
     ctx.drawImage(img, 0, 0);
     var data = ctx.getImageData(0, 0, c.width, c.height).data;
@@ -1299,7 +1728,35 @@
     $("gpsText").hidden = !this.checked;
   });
 
-  $("exportBtn").addEventListener("click", function () {
+
+  // Label jujur WebP lossless / GIF satu frame; kualitas dimatikan bila tak berpengaruh.
+  var FORMAT_PAIRS = [
+    ["exportFormat", "exportQuality", "exportFormatHint"],
+    ["batchFormat", "batchQuality", "batchFormatHint"],
+    ["combineFormat", "combineQuality", "combineFormatHint"],
+    ["splitFormat", "splitQuality", "splitFormatHint"],
+    ["collageFormat", "collageQuality", "collageFormatHint"]
+  ];
+  function refreshFormatHints() {
+    FORMAT_PAIRS.forEach(function (pair) {
+      var f = $(pair[0]).value;
+      if (f === "webp") {
+        $(pair[1]).disabled = true;
+        $(pair[2]).textContent = t("webpLossless");
+      } else if (f === "gif") {
+        $(pair[1]).disabled = true;
+        $(pair[2]).textContent = t("gifFirstFrame");
+      } else {
+        $(pair[1]).disabled = false;
+        $(pair[2]).textContent = "";
+      }
+    });
+  }
+  FORMAT_PAIRS.forEach(function (pair) {
+    $(pair[0]).addEventListener("change", refreshFormatHints);
+  });
+
+  function doExport() {
     if (!needDoc()) return;
     if (!$("outDir").value.trim()) {
       setStatus(t("needOutDir")); $("outDir").focus(); return;
@@ -1312,16 +1769,18 @@
       quality: Number($("exportQuality").value) || 90
     }).then(function (r) {
       $("exportInfo").textContent =
-        r.path + "\n" + r.bytes + " byte" + (r.ms != null ? " · " + r.ms + " ms" : "") +
-        (r.hash ? "\nsha256 " + r.hash : "") +
+        r.path + "\n" + fmtSize(r.bytes) +
         (r.orig_hash_before != null
           ? "\n" + (r.orig_hash_before === r.orig_hash_after ? t("origSame") : t("origDiff")) +
             " · " + (r.has_gps ? t("gpsDirty") : t("gpsClean"))
           : "");
       pushRecent($("outDir").value.trim());
+      exportedSignature = recipeSignature();
       setStatus(t("exportDone"), r.path);
     }).catch(fail);
-  });
+  }
+  $("exportBtn").addEventListener("click", doExport);
+  $("exportBtnTop").addEventListener("click", doExport);
 
   // ---- Proyek dan autosave ----
   function projectObject() {
@@ -1338,7 +1797,13 @@
                  bg: $("combineBg").value, label: $("combineLabel").checked },
       split: { path: $("splitPath").value.trim(), rows: Number($("splitRows").value),
                cols: Number($("splitCols").value), gap: Number($("splitGap").value),
-               overlap: Number($("splitOverlap").value) }
+               overlap: Number($("splitOverlap").value) },
+      collage: { paths: pathsFromTextarea("collagePaths"),
+                 cols: Number($("collageCols").value), gap: Number($("collageGap").value),
+                 bg: $("collageBg").value, outDir: $("collageOut").value.trim() },
+      gif: { paths: pathsFromTextarea("gifPaths"),
+             delayMs: Number($("gifDelay").value),
+             maxWidth: Number($("gifMaxWidth").value), outPath: $("gifOut").value.trim() }
     };
   }
   function applyProject(p) {
@@ -1370,6 +1835,21 @@
       if (p.split.gap != null) $("splitGap").value = p.split.gap;
       if (p.split.overlap != null) $("splitOverlap").value = p.split.overlap;
     }
+    if (p.collage && Array.isArray(p.collage.paths)) {
+      $("collagePaths").value = p.collage.paths.join("\n");
+      if (p.collage.cols) $("collageCols").value = p.collage.cols;
+      if (p.collage.gap != null) $("collageGap").value = p.collage.gap;
+      if (p.collage.bg) $("collageBg").value = p.collage.bg;
+      if (p.collage.outDir) $("collageOut").value = p.collage.outDir;
+      updateTextareaCount("collagePaths", "collageCount");
+    }
+    if (p.gif && Array.isArray(p.gif.paths)) {
+      $("gifPaths").value = p.gif.paths.join("\n");
+      if (p.gif.delayMs) $("gifDelay").value = p.gif.delayMs;
+      if (p.gif.maxWidth != null) $("gifMaxWidth").value = p.gif.maxWidth;
+      if (p.gif.outPath) $("gifOut").value = p.gif.outPath;
+      updateTextareaCount("gifPaths", "gifCount");
+    }
     autosaveDirty = true;
     if (p.sourcePath) {
       $("editorPath").value = p.sourcePath;
@@ -1380,16 +1860,18 @@
   }
   $("saveProjectBtn").addEventListener("click", function () {
     var path = $("projectPath").value.trim();
-    if (!path) { setStatus(t("needProjectPath")); $("projectPath").focus(); return; }
+    if (!path) { $("projectBrowseBtn").click(); return; }
     invoke("save_project", { path: path, projectJson: JSON.stringify(projectObject(), null, 2) })
       .then(function () {
         pushRecent(path);
+        exportedSignature = recipeSignature();
         setStatus(t("projectSaved"), path);
       }).catch(fail);
   });
   $("openProjectBtn").addEventListener("click", function () {
     var path = $("projectPath").value.trim();
     if (!path) { setStatus(t("needProjectPath")); $("projectPath").focus(); return; }
+    if (!confirmReplaceDoc()) return;
     invoke("open_project", { path: path }).then(function (text) {
       var p = typeof text === "string" ? JSON.parse(text) : text;
       return applyProject(p);
@@ -1400,16 +1882,9 @@
     }).catch(fail);
   });
   setInterval(function () {
-    if (!autosaveDirty) return;
-    try {
-      localStorage.setItem("rovira.autosave", JSON.stringify({
-        savedAt: new Date().toISOString(),
-        sourcePath: doc && doc.path ? doc.path : $("editorPath").value.trim(),
-        recipe: recipe
-      }));
-      autosaveDirty = false;
-    } catch (e) {}
+    if (autosaveDirty) flushAutosave();
   }, 5000);
+  window.addEventListener("beforeunload", flushAutosave);
 
   // ---- Batch ----
   function batchPathsList() {
@@ -1448,13 +1923,20 @@
   $("batchPreviewBtn").addEventListener("click", function () {
     var paths = batchPathsList();
     if (!paths.length) { setStatus(t("needBatchPaths")); $("batchPaths").focus(); return; }
-    setStatus(t("opening"), paths[0]);
-    invoke("open_image", { path: paths[0] }).then(function (r) {
-      $("batchPreview").src = r.proxy;
+    setStatus(t("rendering"), paths[0]);
+    // Pratinjau langkah Batch sungguhan; dokumen Editor tidak diganti.
+    invoke("batch_preview", {
+      path: paths[0],
+      options: batchOptions(),
+      recipe: $("batchUseRecipe").checked ? activeRecipe() : null
+    }).then(function (r) {
+      var src = r.data_url || r.dataUrl || r.proxy;
+      if (src) $("batchPreview").src = src;
       $("batchPreviewInfo").textContent =
-        r.name + " · " + r.width + "x" + r.height + " · " + r.format;
-      openResult(r, { path: paths[0], preserveRecipe: true });
-      setStatus(t("previewReady"), r.name);
+        baseName(paths[0]) + " · " + r.width + "x" + r.height +
+        (r.format ? " · " + r.format : "") +
+        (r.note ? " · " + r.note : "") + " — " + t("batchPreviewNote");
+      setStatus(t("previewReady"), baseName(paths[0]));
     }).catch(fail);
   });
   var PRESETS = {
@@ -1480,14 +1962,27 @@
     $("batchFormat").value = p.formatValue;
     $("batchQuality").value = p.quality;
     if (p.watermark && !$("watermarkText").value.trim()) $("watermarkText").value = "Rovira";
+    refreshFormatHints();
+    updateBatchRecipeSummary();
     setStatus(t("presetApplied"), $("batchPreset").selectedOptions[0].textContent);
   });
+  function isCopyOnlyBatch() {
+    // Rename saja tanpa langkah lain dan tanpa edit Editor = salin apa adanya.
+    return $("stepRename").checked && !$("stepResize").checked &&
+      !$("stepFormat").checked && !$("stepWatermark").checked &&
+      !$("batchUseRecipe").checked;
+  }
   function batchOptions() {
+    var copyOnly = isCopyOnlyBatch();
     return {
       renamePattern: $("renamePattern").value.trim(),
       watermarkText: $("watermarkText").value.trim(),
       watermarkOpacity: (Number($("watermarkOpacity").value) || 35) / 100,
       resizeMaxSide: Number($("resizeMaxSide").value) || 0,
+      format: $("batchFormat").value,
+      quality: Number($("batchQuality").value) || 85,
+      copyOnly: copyOnly,
+      copy_only: copyOnly,
       steps: {
         resize: $("stepResize").checked,
         format: $("stepFormat").checked,
@@ -1496,6 +1991,25 @@
       }
     };
   }
+  function updateBatchRecipeSummary() {
+    var el = $("batchRecipeSummary");
+    if (!el) return;
+    var text;
+    if (!$("batchUseRecipe").checked) {
+      text = t("batchRecipeOff");
+    } else {
+      var active = recipe.ops.filter(function (op) { return op.enabled !== false; });
+      text = active.length
+        ? t("batchRecipeOn") + active.map(opLabel).join("; ")
+        : t("batchRecipeOnEmpty");
+    }
+    if (isCopyOnlyBatch()) text += " " + t("copyOnlyNote");
+    el.textContent = text;
+  }
+  $("batchUseRecipe").addEventListener("change", updateBatchRecipeSummary);
+  ["stepResize", "stepFormat", "stepRename", "stepWatermark"].forEach(function (id) {
+    $(id).addEventListener("change", updateBatchRecipeSummary);
+  });
   function startBatch(paths) {
     if (!paths.length) {
       setStatus(t("needBatchPaths")); $("batchPaths").focus(); return;
@@ -1506,7 +2020,8 @@
     invoke("batch_start", {
       paths: paths,
       outDir: $("batchOut").value.trim(),
-      recipe: activeRecipe(),
+      recipe: $("batchUseRecipe").checked
+        ? activeRecipe() : { version: 1, ops: [] },
       format: $("batchFormat").value,
       quality: Number($("batchQuality").value) || 85,
       options: batchOptions()
@@ -1574,6 +2089,41 @@
     copyText(text, t("reportCopied"));
   });
 
+
+  // Laporan hasil bahasa manusia (bukan JSON mentah).
+  function layoutReportText(r, fallbackName) {
+    if (r == null) return t("exportDone") + (fallbackName ? ": " + fallbackName : "");
+    if (typeof r === "string") return r;
+    var lines = [t("exportDone")];
+    var out = r.path || r.output || r.out_path || r.file || fallbackName;
+    if (out) lines.push(out);
+    if (r.width && r.height) lines.push(t("resultSize") + ": " + r.width + "x" + r.height);
+    if (r.bytes != null) lines.push(t("sizeWord") + ": " + fmtSize(r.bytes));
+    var files = r.files || r.outputs || [];
+    var count = r.count != null ? r.count : files.length;
+    if (count) lines.push(count + " " + t("filesWritten"));
+    files.forEach(function (f) { lines.push(typeof f === "string" ? f : (f.path || f.output || "")); });
+    if (r.warning) lines.push(r.warning);
+    if (r.note) lines.push(r.note);
+    if (r.message) lines.push(r.message);
+    if (r.report) lines.push(r.report);
+    return lines.filter(Boolean).join("\n");
+  }
+  function pathsFromTextarea(id) {
+    return $(id).value.split("\n").map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+  function updateTextareaCount(textareaId, countId) {
+    $(countId).textContent = pathsFromTextarea(textareaId).length + " " + t("itemsCount");
+  }
+  function addPathsToTextarea(textareaId, paths, countId) {
+    var existing = pathsFromTextarea(textareaId);
+    paths.forEach(function (p) {
+      if (p && existing.indexOf(p) < 0) existing.push(p);
+    });
+    $(textareaId).value = existing.join("\n");
+    updateTextareaCount(textareaId, countId);
+  }
+
   // ---- Gabung ----
   function renderCombine() {
     var list = $("combineList");
@@ -1581,9 +2131,22 @@
     $("combineEmpty").hidden = combinePaths.length > 0;
     combinePaths.forEach(function (path, i) {
       var li = document.createElement("li");
+      var known = viewerItems.filter(function (it) { return it.path === path; })[0];
+      if (known && known.thumb) {
+        var im = document.createElement("img");
+        im.className = "list-thumb";
+        im.src = known.thumb; im.alt = "";
+        li.appendChild(im);
+      } else {
+        var ph = document.createElement("span");
+        ph.className = "list-thumb placeholder";
+        ph.textContent = String(i + 1);
+        li.appendChild(ph);
+      }
       var span = document.createElement("span");
       span.className = "path-text";
-      span.textContent = (i + 1) + ". " + path;
+      span.textContent = (i + 1) + ". " + baseName(path);
+      span.title = path;
       li.appendChild(span);
       [["moveUp", -1], ["moveDown", 1], ["deleteOp", 0]].forEach(function (pair) {
         var btn = document.createElement("button");
@@ -1649,8 +2212,8 @@
     if (!combinePaths.length) { setStatus(t("needCombine")); return; }
     setStatus(t("rendering"));
     invoke("combine_preview", combineArgs()).then(function (r) {
-      if (r.proxy) {
-        $("combinePreview").src = r.proxy;
+      if (r.proxy || r.data_url) {
+        $("combinePreview").src = r.proxy || r.data_url;
         $("combinePreviewEmpty").hidden = true;
       }
       $("combineInfo").textContent =
@@ -1671,8 +2234,7 @@
     args.format = $("combineFormat").value;
     args.quality = Number($("combineQuality").value) || 90;
     invoke("combine_export", args).then(function (r) {
-      $("combineExportInfo").textContent =
-        typeof r === "string" ? r : JSON.stringify(r);
+      $("combineExportInfo").textContent = layoutReportText(r, args.fileName);
       pushRecent(args.outDir);
       setStatus(t("exportDone"), args.fileName);
     }).catch(fail);
@@ -1688,7 +2250,7 @@
       overlap: Math.max(0, Number($("splitOverlap").value) || 0)
     };
   }
-  function drawSplitGrid(rows, cols) {
+  function drawSplitGrid(rows, cols, gap, overlap) {
     var canvas = $("splitOverlay"), im = $("splitPreview");
     var w = im.naturalWidth || 600, h = im.naturalHeight || 400;
     canvas.width = w; canvas.height = h;
@@ -1698,15 +2260,32 @@
     ctx.lineWidth = Math.max(2, Math.round(w / 300));
     ctx.fillStyle = "#f5c518";
     ctx.font = "bold " + Math.max(14, Math.round(w / 28)) + "px sans-serif";
+    // Jarak/tumpang dalam px gambar asli diskalakan ke pratinjau.
+    var sx = splitSrcW ? w / splitSrcW : 1;
+    var sy = splitSrcH ? h / splitSrcH : 1;
+    var gapX = (gap || 0) * sx, gapY = (gap || 0) * sy;
+    var ovX = (overlap || 0) * sx, ovY = (overlap || 0) * sy;
+    var pitchX = w / cols, pitchY = h / rows;
     var n = 1;
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
-        var x = c * w / cols, y = r * h / rows;
-        ctx.strokeRect(x, y, w / cols, h / rows);
-        ctx.fillText(String(n), x + 8, y + Math.max(20, Math.round(w / 24)));
+        var x = c * pitchX + gapX / 2 - ovX / 2;
+        var y = r * pitchY + gapY / 2 - ovY / 2;
+        var tw = pitchX - gapX + ovX;
+        var th = pitchY - gapY + ovY;
+        ctx.strokeRect(x, y, tw, th);
+        ctx.fillText(String(n), Math.max(0, x) + 8,
+                     Math.max(0, y) + Math.max(20, Math.round(w / 24)));
         n++;
       }
     }
+  }
+  function redrawSplitGrid() {
+    if ($("splitWrap").hidden) return;
+    drawSplitGrid(Math.max(1, Number($("splitRows").value) || 1),
+                  Math.max(1, Number($("splitCols").value) || 1),
+                  Math.max(0, Number($("splitGap").value) || 0),
+                  Math.max(0, Number($("splitOverlap").value) || 0));
   }
   function previewSplit() {
     var args = splitArgs();
@@ -1717,8 +2296,9 @@
         $("splitPreview").src = r.proxy;
         $("splitWrap").hidden = false;
         $("splitPreviewEmpty").hidden = true;
-        $("splitPreview").onload = function () { drawSplitGrid(args.rows, args.cols); };
-        if ($("splitPreview").complete) drawSplitGrid(args.rows, args.cols);
+        splitSrcW = r.width || 0; splitSrcH = r.height || 0;
+        $("splitPreview").onload = redrawSplitGrid;
+        if ($("splitPreview").complete) redrawSplitGrid();
       }
       var pieces = r.pieces != null ? r.pieces : args.rows * args.cols;
       $("splitInfo").textContent =
@@ -1728,13 +2308,9 @@
     }).catch(fail);
   }
   $("splitPreviewBtn").addEventListener("click", previewSplit);
-  ["splitRows", "splitCols"].forEach(function (id) {
-    $(id).addEventListener("change", function () {
-      if (!$("splitWrap").hidden) {
-        drawSplitGrid(Math.max(1, Number($("splitRows").value) || 1),
-                      Math.max(1, Number($("splitCols").value) || 1));
-      }
-    });
+  ["splitRows", "splitCols", "splitGap", "splitOverlap"].forEach(function (id) {
+    $(id).addEventListener("input", redrawSplitGrid);
+    $(id).addEventListener("change", redrawSplitGrid);
   });
   $("splitUseCurrentBtn").addEventListener("click", function () {
     if (!doc || !doc.path) { setStatus(t("noCurrent")); return; }
@@ -1754,12 +2330,114 @@
     invoke("split_export", args).then(function (r) {
       var files = (r && r.files) || [];
       var count = r && r.count != null ? r.count : files.length;
-      $("splitResult").textContent =
-        count + " " + t("filesWritten") +
-        (files.length ? "\n" + files.join("\n") : "") +
-        (r && r.report ? "\n" + r.report : "");
+      $("splitResult").textContent = layoutReportText(r, args.baseName);
       pushRecent(args.outDir);
       setStatus(t("exportDone"), count + " " + t("filesWritten"));
+    }).catch(fail);
+  });
+
+
+  // ---- Kolase ----
+  $("collagePaths").addEventListener("input", function () {
+    updateTextareaCount("collagePaths", "collageCount");
+  });
+  $("addViewerCollageBtn").addEventListener("click", function () {
+    var path = requireSelected();
+    if (!path) return;
+    addPathsToTextarea("collagePaths", [path], "collageCount");
+    setStatus(t("addedToCollage"), path);
+  });
+  $("clearCollageBtn").addEventListener("click", function () {
+    $("collagePaths").value = "";
+    updateTextareaCount("collagePaths", "collageCount");
+    setStatus(t("ready"));
+  });
+  function collageArgs() {
+    return {
+      paths: pathsFromTextarea("collagePaths"),
+      cols: Math.max(1, Number($("collageCols").value) || 1),
+      gap: Math.max(0, Number($("collageGap").value) || 0),
+      background: $("collageBg").value
+    };
+  }
+  $("collagePreviewBtn").addEventListener("click", function () {
+    var args = collageArgs();
+    if (!args.paths.length) {
+      setStatus(t("needCollage")); $("collagePaths").focus(); return;
+    }
+    setStatus(t("rendering"));
+    invoke("collage_preview", args).then(function (r) {
+      var src = r.proxy || r.data_url || r.dataUrl;
+      if (src) $("collagePreview").src = src;
+      $("collagePreviewInfo").textContent =
+        t("resultSize") + ": " + r.width + "x" + r.height +
+        (r.warning ? " · " + r.warning : "") + (r.note ? " · " + r.note : "");
+      $("collageInfo").textContent = args.paths.length + " " + t("itemsCount");
+      setStatus(t("previewReady"), r.width + "x" + r.height);
+    }).catch(fail);
+  });
+  $("collageExportBtn").addEventListener("click", function () {
+    var args = collageArgs();
+    if (!args.paths.length) {
+      setStatus(t("needCollage")); $("collagePaths").focus(); return;
+    }
+    if (!$("collageOut").value.trim()) {
+      setStatus(t("needOutDir")); $("collageOut").focus(); return;
+    }
+    args.outDir = $("collageOut").value.trim();
+    args.format = $("collageFormat").value;
+    args.quality = Number($("collageQuality").value) || 90;
+    setStatus(t("rendering"));
+    invoke("collage_export", args).then(function (r) {
+      $("collageExportInfo").textContent = layoutReportText(r, "kolase");
+      pushRecent(args.outDir);
+      setStatus(t("exportDone"), args.outDir);
+    }).catch(fail);
+  });
+
+  // ---- GIF ----
+  $("gifPaths").addEventListener("input", function () {
+    updateTextareaCount("gifPaths", "gifCount");
+  });
+  $("addViewerGifBtn").addEventListener("click", function () {
+    var path = requireSelected();
+    if (!path) return;
+    addPathsToTextarea("gifPaths", [path], "gifCount");
+    setStatus(t("addedToGif"), path);
+  });
+  $("clearGifBtn").addEventListener("click", function () {
+    $("gifPaths").value = "";
+    updateTextareaCount("gifPaths", "gifCount");
+    setStatus(t("ready"));
+  });
+  $("gifCreateBtn").addEventListener("click", function () {
+    var paths = pathsFromTextarea("gifPaths");
+    if (paths.length < 2) {
+      setStatus(t("needGif")); $("gifPaths").focus(); return;
+    }
+    var delay = Number($("gifDelay").value);
+    var maxWidth = Number($("gifMaxWidth").value);
+    if (!delay || delay < 20 || isNaN(maxWidth) || maxWidth < 0) {
+      setStatus(t("invalidNumber")); return;
+    }
+    if (!$("gifOut").value.trim()) {
+      setStatus(t("needGifOut")); $("gifOut").focus(); return;
+    }
+    setStatus(t("rendering"));
+    invoke("gif_create", {
+      paths: paths,
+      outPath: $("gifOut").value.trim(),
+      delayMs: Math.round(delay),
+      maxWidth: Math.round(maxWidth)
+    }).then(function (r) {
+      $("gifInfo").textContent = layoutReportText(r, $("gifOut").value.trim());
+      var src = r && (r.proxy || r.data_url || r.dataUrl);
+      if (src) {
+        $("gifPreview").src = src;
+        $("gifPreviewInfo").textContent = t("exportDone");
+      }
+      pushRecent($("gifOut").value.trim());
+      setStatus(t("exportDone"), $("gifOut").value.trim());
     }).catch(fail);
   });
 
@@ -1810,29 +2488,36 @@
     var im = $("pickerImg");
     var rect = im.getBoundingClientRect();
     if (!rect.width || !im.naturalWidth) return null;
-    var x = Math.floor((e.clientX - rect.left) / rect.width * im.naturalWidth);
-    var y = Math.floor((e.clientY - rect.top) / rect.height * im.naturalHeight);
-    if (x < 0 || y < 0 || x >= im.naturalWidth || y >= im.naturalHeight) return null;
-    return { x: x, y: y };
+    // object-fit contain: hitung kotak gambar yang benar-benar tampil.
+    var scale = Math.min(rect.width / im.naturalWidth,
+                         rect.height / im.naturalHeight);
+    var dw = im.naturalWidth * scale, dh = im.naturalHeight * scale;
+    var ox = rect.left + (rect.width - dw) / 2;
+    var oy = rect.top + (rect.height - dh) / 2;
+    var fx = (e.clientX - ox) / dw, fy = (e.clientY - oy) / dh;
+    if (fx < 0 || fy < 0 || fx >= 1 || fy >= 1) return null;
+    return {
+      x: Math.floor(fx * im.naturalWidth),
+      y: Math.floor(fy * im.naturalHeight),
+      fx: fx, fy: fy
+    };
   }
-  $("pickerImg").addEventListener("click", function (e) {
-    var cache = pickerCanvas(), point = pickerPoint(e);
-    if (!cache || !point) { setStatus(t("noImage")); return; }
-    var d = cache.canvas.getContext("2d").getImageData(point.x, point.y, 1, 1).data;
-    var hex = "#" + [d[0], d[1], d[2]].map(function (v) {
+  function displayPicked(r, g, b, a, hex, exact) {
+    hex = (hex || ("#" + [r, g, b].map(function (v) {
       return v.toString(16).padStart(2, "0");
-    }).join("").toUpperCase();
-    var hsl = rgbToHsl(d[0], d[1], d[2]);
+    }).join(""))).toUpperCase();
+    if (hex.charAt(0) !== "#") hex = "#" + hex;
+    var hsl = rgbToHsl(r, g, b);
     picked = {
       hex: hex,
-      rgb: "rgb(" + d[0] + ", " + d[1] + ", " + d[2] + ")",
+      rgb: "rgb(" + r + ", " + g + ", " + b + ")",
       hsl: "hsl(" + hsl[0] + ", " + hsl[1] + "%, " + hsl[2] + "%)",
-      alpha: d[3]
+      alpha: a
     };
     $("pickedHex").textContent = hex;
     $("pickedRgb").textContent = picked.rgb;
     $("pickedHsl").textContent = picked.hsl;
-    $("pickedAlpha").textContent = d[3] + " / 255";
+    $("pickedAlpha").textContent = a + " / 255";
     $("pickedSwatch").style.background = hex;
     var history = colorHistory().filter(function (h) { return h !== hex; });
     history.unshift(hex);
@@ -1840,7 +2525,33 @@
       localStorage.setItem("rovira.colorHistory", JSON.stringify(history.slice(0, 24)));
     } catch (err) {}
     renderColorHistory();
-    setStatus(hex, picked.rgb + " · " + picked.hsl);
+    setStatus(hex, picked.rgb + " · " + picked.hsl + " · " +
+      t(exact ? "pickerExact" : "pickerFallback"));
+  }
+  function pickFromPreview(point) {
+    var cache = pickerCanvas();
+    if (!cache || !point) { setStatus(t("noImage")); return; }
+    var d = cache.canvas.getContext("2d").getImageData(point.x, point.y, 1, 1).data;
+    displayPicked(d[0], d[1], d[2], d[3], null, false);
+  }
+  $("pickerImg").addEventListener("click", function (e) {
+    var point = pickerPoint(e);
+    if (!point) { setStatus(t("noImage")); return; }
+    var hasEdits = recipe.ops.some(function (op) { return op.enabled !== false; });
+    if (pickerSource && pickerSource.path && !hasEdits) {
+      // Piksel asli sesudah orientasi, bukan pratinjau terkompresi.
+      var ox = Math.min(pickerSource.width - 1,
+                        Math.floor(point.fx * pickerSource.width));
+      var oy = Math.min(pickerSource.height - 1,
+                        Math.floor(point.fy * pickerSource.height));
+      invoke("pick_pixel", { path: pickerSource.path, x: ox, y: oy })
+        .then(function (px) {
+          displayPicked(px.r, px.g, px.b, px.a == null ? 255 : px.a, px.hex, true);
+        })
+        .catch(function () { pickFromPreview(point); });
+    } else {
+      pickFromPreview(point);
+    }
   });
   $("pickerImg").addEventListener("pointermove", function (e) {
     var cache = pickerCanvas(), point = pickerPoint(e);
@@ -1860,7 +2571,9 @@
   });
   $("pickerUseCurrentBtn").addEventListener("click", function () {
     if (!doc) { setStatus(t("noCurrent")); return; }
-    $("pickerImg").src = doc.currentProxy;
+    pickerSource = doc.path
+      ? { path: doc.path, width: doc.origW, height: doc.origH } : null;
+    $("pickerImg").src = doc.currentPreview;
     $("pickerEmpty").hidden = true;
     pickerCanvasCache = null;
     setStatus(t("pickerHint"), doc.name);
@@ -1868,7 +2581,8 @@
   $("pickerUseSelectedBtn").addEventListener("click", function () {
     var path = requireSelected();
     if (!path) return;
-    if (!doc || doc.path !== path) openPath(path);
+    if (doc && doc.path !== path && !confirmReplaceDoc()) return;
+    if (!doc || doc.path !== path) openPath(path, { skipConfirm: true });
     setStatus(t("sentTo") + " " + t("picker"), path);
   });
   $("copyHexBtn").addEventListener("click", function () {
@@ -1892,11 +2606,21 @@
   // ---- Keyboard ----
   document.addEventListener("keydown", function (e) {
     var tag = (e.target.tagName || "").toLowerCase();
-    var typing = tag === "input" || tag === "textarea" || tag === "select";
+    var typing = tag === "input" || tag === "textarea" || tag === "select" ||
+      e.target.isContentEditable;
+    // Kolom teks tidak dibajak: Ctrl+Z/Y dan pintasan lain tetap milik kolom.
+    if (typing) {
+      if (e.key === "Escape") {
+        if (!$("settingsPanel").hidden) $("settingsPanel").hidden = true;
+        else e.target.blur();
+      }
+      return;
+    }
     var key = e.key.toLowerCase();
-    if (e.altKey && ["1", "2", "3", "4", "5", "6"].indexOf(e.key) >= 0) {
+    if (e.altKey && ["1", "2", "3", "4", "5", "6", "7", "8"].indexOf(e.key) >= 0) {
       e.preventDefault();
-      switchModule(["viewer", "editor", "batch", "combine", "split", "picker"][Number(e.key) - 1]);
+      switchModule(["viewer", "editor", "batch", "combine", "collage",
+                    "split", "gif", "picker"][Number(e.key) - 1]);
     } else if (e.ctrlKey && e.shiftKey && key === "o") {
       e.preventDefault();
       switchModule("viewer");
@@ -1933,12 +2657,14 @@
       e.preventDefault(); fitZoom();
     } else if (e.ctrlKey && e.key === "1") {
       e.preventDefault(); $("zoom100Btn").click();
-    } else if (!typing && e.key === " ") {
+    } else if (e.key === " ") {
       spacePan = true;
       stage.classList.remove("brush");
     } else if (e.key === "Escape") {
       if (!$("settingsPanel").hidden) {
         $("settingsPanel").hidden = true;
+      } else if (selectMode) {
+        setSelectMode(selectMode);
       } else if (mode === "brush") {
         setBrushMode(false);
       }
@@ -1962,26 +2688,37 @@
   renderRecipeList();
   renderCombine();
   renderColorHistory();
+  renderFilmstrip();
   updateBatchCount();
+  updateTextareaCount("collagePaths", "collageCount");
+  updateTextareaCount("gifPaths", "gifCount");
+  updateBatchRecipeSummary();
+  refreshFormatHints();
   setStatus(t("ready"), "Dev 0.2.0");
 
-  var restored = null;
-  try { restored = JSON.parse(localStorage.getItem("rovira.autosave") || "null"); }
-  catch (e) { restored = null; }
-  if (restored && restored.recipe && Array.isArray(restored.recipe.ops) &&
-      (restored.recipe.ops.length || restored.sourcePath)) {
-    recipe = { version: 1, ops: restored.recipe.ops };
-    syncColorSliders();
-    renderRecipeList();
-    if (restored.sourcePath) {
-      $("editorPath").value = restored.sourcePath;
-      $("viewerPath").value = restored.sourcePath;
-      openPath(restored.sourcePath, { preserveRecipe: true }).then(function () {
-        setStatus(t("autosaveRestored"), restored.sourcePath);
-      });
-    } else {
-      setStatus(t("autosaveRestored"));
-    }
+  var lastPath = "";
+  try { lastPath = localStorage.getItem("rovira.autosave.last") || ""; } catch (e) {}
+  if (!lastPath) {
+    // Cadangan format lama satu slot.
+    try {
+      var legacy = JSON.parse(localStorage.getItem("rovira.autosave") || "null");
+      if (legacy && legacy.sourcePath) {
+        lastPath = legacy.sourcePath;
+        if (legacy.recipe && Array.isArray(legacy.recipe.ops) &&
+            !loadAutosaveFor(lastPath)) {
+          localStorage.setItem(autosaveKey(lastPath), JSON.stringify(legacy));
+        }
+      }
+    } catch (e) {}
+  }
+  if (lastPath) {
+    $("editorPath").value = lastPath;
+    $("viewerPath").value = lastPath;
+    openPath(lastPath, { skipConfirm: true }).then(function (ok) {
+      if (ok !== false && recipe.ops.length) {
+        setStatus(t("autosaveRestored"), lastPath);
+      }
+    });
   }
   invoke("app_info", {}).then(function (info) {
     if (info) statusRight.textContent = String(info);

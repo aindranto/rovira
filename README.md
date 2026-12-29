@@ -1,16 +1,17 @@
-# Rovira Dev 0.2.0 MVP
+# Rovira Dev 0.3.0
 
-Rovira adalah alat foto lokal untuk Windows. Versi ini MVP Dev
-enam modul, dibangun bertahap langsung atas keputusan Agung
-29 Desember 2026, tanpa gerbang spike. Bukan rilis publik.
-Repo masih privat. Nama, ikon, teks, dan tata letak orisinal.
+Rovira adalah alat foto lokal untuk Windows. Versi Dev ini
+delapan modul, dibangun bertahap atas keputusan Agung
+29 Desember 2026. Bukan rilis publik final. Repo publik atas
+keputusan Agung 29 Desember 2026. Nama, ikon, teks, dan tata
+letak orisinal.
 Rovira tidak berafiliasi dan tidak kompatibel dengan PhotoScape X.
 
 Keputusan yang berlaku: nama Rovira, MVP inti enam modul,
 lisensi MIT, Windows dulu, simpan salinan, GPS hapus bawaan,
 installer di bawah 10 MB, responsivitas utama.
 
-## Enam modul
+## Delapan modul
 
 - **Penampil**: buka berkas atau folder lewat path dan drag
   drop, grid thumbnail sampai 500 berkas, urut nama, tanggal,
@@ -36,8 +37,12 @@ installer di bawah 10 MB, responsivitas utama.
 - **Belah**: baris dan kolom, jarak, tumpang tindih, pratinjau
   garis petak bernomor, nama hasil berurutan, ekspor semua
   potongan dengan laporan.
-- **Pemilih Warna**: pipet pada gambar, HEX, RGB, HSL, alpha,
+- **Pemilih Warna**: pipet piksel asli, HEX, RGB, HSL, alpha,
   salin, riwayat warna lokal yang bisa dihapus, loupe piksel.
+- **Kolase**: grid foto sel seragam potong tengah, kolom, jarak,
+  latar, pratinjau, ekspor salinan.
+- **GIF**: beberapa gambar menjadi GIF animasi, delay dan lebar
+  maks diatur, tulis salinan atomik.
 
 ## Fondasi
 
@@ -61,20 +66,38 @@ installer di bawah 10 MB, responsivitas utama.
 - Lokal tanpa akun, tanpa telemetry, tanpa unggah foto.
   Clipboard hanya dibaca sesudah perintah pengguna.
 
-## Batas jujur 0.2.0
+## Perbaikan audit 0.3.0
 
-- Belum dialog buka berkas native; memakai path teks, drag
-  drop Explorer, dan paste clipboard.
-- Scan folder men-decode berkas untuk thumbnail, maks 500,
-  belum cache thumbnail. Folder foto sangat besar bisa lambat.
-- Pipet membaca piksel proxy pratinjau, bukan resolusi asli.
-- Teks dan watermark memakai huruf bitmap orisinal sederhana.
-- Belum Collage, GIF creator, Cut Out, Print, Screen Capture.
+- Orientasi EXIF 1-8 diterapkan saat decode semua modul, ekspor
+  tegak tanpa EXIF dan GPS. Skala slider efek 0-100 monoton.
+- Konfirmasi sebelum edit belum diekspor hilang, autosave per
+  berkas. Saklar edit Editor di Batch bawaan mati. Pratinjau
+  Batch merender langkah sungguhan. Rename murni salin byte.
+- Perintah berat async, cache thumbnail, dialog native Buka dan
+  Simpan, tombol Ekspor tetap terlihat, pintasan tidak membajak
+  kolom teks.
+- Seleksi crop, mosaic, bentuk, dan teks dengan mouse.
+  Pratinjau warna dari render Rust. Sebelum dan sesudah rasio
+  benar. Garis Belah ikut jarak dan tumpang. Gabung hasil
+  terbaca manusia dan urutan ber-thumbnail. Kontras dan jendela
+  kecil diperbaiki, istilah pengguna.
+- WebP lossless diberi label jujur. Pipet piksel asli. Teks
+  huruf kecil dan aksen Latin dasar. Profil ICC disalin ke
+  format sama bila valid. GIF animasi dibuka frame pertama dan
+  diberi catatan jumlah frame.
+
+## Batas jujur 0.3.0
+
+- Belum Cut Out, Print, Screen Capture, healing.
 - Belum RAW, HEIC, AVIF, JPEG XL, AI, plugin, makro bebas.
+- WebP hanya lossless dari encoder yang dipakai, hasil bisa
+  lebih besar dari JPEG sumber. Kualitas WebP tidak berlaku.
+- Teks memakai huruf bitmap orisinal, bukan font sistem.
+  Aksara di luar Latin dasar belum didukung.
 - Belum piramida tile penuh dan batch paralel.
 - Installer belum ditandatangani; SmartScreen dapat muncul.
-- Belum vonis lapangan MVP dan belum gerbang Floria untuk
-  installer 0.2.0. CI hijau bukan lulus lapangan.
+- Belum vonis lapangan 0.3.0. CI hijau bukan lulus lapangan.
+  Jangan pakai foto sungguhan sebelum uji lapangan lulus.
 
 ## Build
 

@@ -8,6 +8,12 @@ use std::path::Path;
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct ExifInfo {
     pub orientation: Option<String>,
+    /// Nilai Orientation mentah 1-8 (1 bila tidak ada). Orientasi
+    /// sudah diterapkan ke piksel saat decode.
+    pub orientation_value: u16,
+    /// Jumlah frame untuk GIF animasi; None untuk format lain.
+    /// Penampil/Editor menampilkan frame pertama.
+    pub frame_count: Option<u32>,
     pub camera: Option<String>,
     pub datetime: Option<String>,
     pub has_gps: bool,
@@ -19,12 +25,19 @@ pub struct ExifInfo {
 pub fn read_exif_path(path: &Path) -> ExifInfo {
     match std::fs::read(path) {
         Ok(bytes) => read_exif_bytes(&bytes),
-        Err(_) => ExifInfo::default(),
+        Err(_) => ExifInfo {
+            orientation_value: 1,
+            ..ExifInfo::default()
+        },
     }
 }
 
 pub fn read_exif_bytes(bytes: &[u8]) -> ExifInfo {
-    let mut info = ExifInfo::default();
+    let mut info = ExifInfo {
+        orientation_value: crate::pipeline::exif_orientation(bytes),
+        frame_count: crate::pipeline::gif_frame_count(bytes),
+        ..ExifInfo::default()
+    };
     let reader = exif::Reader::new();
     let parsed = match reader.read_from_container(&mut Cursor::new(bytes)) {
         Ok(p) => p,
@@ -89,8 +102,8 @@ mod tests {
     fn fixture_gps_terbaca_dan_ekspor_bersih() {
         // Fixture sintetis dibuat scripts/buat-fixture.py dan
         // ikut tree. Bila tidak ada, tes ini dilewati dengan jujur.
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../tests/fixtures-sintetis/exif-gps.jpg");
+        let path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures-sintetis/exif-gps.jpg");
         if !path.exists() {
             return;
         }

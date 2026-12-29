@@ -4,7 +4,9 @@
 use crate::pipeline::{decode_path, dimensions_path, scaled_data_url};
 use image::DynamicImage;
 use serde::Serialize;
+use std::collections::{HashMap, VecDeque};
 use std::path::Path;
+use std::sync::{Mutex, OnceLock};
 use std::time::UNIX_EPOCH;
 
 pub const SCAN_LIMIT_MAX: usize = 500;
@@ -12,6 +14,70 @@ pub const THUMB_MAX_SIDE: u32 = 192;
 pub const HISTOGRAM_BINS: usize = 64;
 
 const IMAGE_EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "webp", "bmp", "tif", "tiff", "gif"];
+
+
+/// Cache thumbnail Penampil: kunci path + mtime (nanos) + ukuran
+/// berkas + sisi thumbnail. Berkas yang berubah di disk otomatis
+/// tidak kena cache lama. Batas entri dengan eviksi FIFO.
+pub const THUMB_CACHE_MAX: usize = 1024;
+
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct ThumbKey {
+    path: String,
+    modified_nanos: u128,
+    size: u64,
+    max_side: u32,
+}
+
+#[derive(Clone)]
+struct ThumbEntry {
+    width: u32,
+    height: u32,
+    format: String,
+    thumb: String,
+}
+
+#[derive(Default)]
+struct ThumbCache {
+    map: HashMap<ThumbKey, ThumbEntry>,
+    order: VecDeque<ThumbKey>,
+}
+
+impl ThumbCache {
+    fn get(&self, key: &ThumbKey) -> Option<ThumbEntry> {
+        self.map.get(key).cloned()
+    }
+
+    fn put(&mut self, key: ThumbKey, entry: ThumbEntry) {
+        if self.map.insert(key.clone(), entry).is_none() {
+            self.order.push_back(key);
+        }
+        while self.map.len() > THUMB_CACHE_MAX {
+            match self.order.pop_front() {
+                Some(oldest) => {
+                    self.map.remove(&oldest);
+                }
+                None => break,
+            }
+        }
+    }
+}
+
+fn thumb_cache() -> &'static Mutex<ThumbCache> {
+    static CACHE: OnceLock<Mutex<ThumbCache>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(ThumbCache::default()))
+}
+
+fn thumb_key(path: &Path, size: u64, max_side: u32) -> Option<ThumbKey> {
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    let modified_nanos = modified.duration_since(UNIX_EPOCH).ok()?.as_nanos();
+    Some(ThumbKey {
+        path: path.to_string_lossy().to_string(),
+        modified_nanos,
+        size,
+        max_side,
+    })
+}
 
 #[derive(Serialize)]
 pub struct ScanItem {
@@ -101,6 +167,22 @@ pub fn scan_folder(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, 
             thumb: None,
             error: None,
         };
+        // Cache thumbnail: berkas sama (path+mtime+ukuran) tidak
+        // di-decode ulang pada pindai berikutnya.
+        let key = thumb_key(&file_path, size, THUMB_MAX_SIDE);
+        if let Some(entry) = key.as_ref().and_then(|k| {
+            thumb_cache()
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .get(k)
+        }) {
+            item.width = Some(entry.width);
+            item.height = Some(entry.height);
+            item.format = Some(entry.format);
+            item.thumb = Some(entry.thumb);
+            items.push(item);
+            continue;
+        }
         match dimensions_path(&file_path) {
             Ok((w, h, format)) => {
                 item.width = Some(w);
@@ -115,7 +197,25 @@ pub fn scan_folder(path: &Path, sort: &str, limit: usize) -> Result<ScanResult, 
         }
         match decode_path(&file_path) {
             Ok(decoded) => match scaled_data_url(&decoded.image, THUMB_MAX_SIDE) {
-                Ok((thumb, _, _)) => item.thumb = Some(thumb),
+                Ok((thumb, _, _)) => {
+                    if let (Some(k), Some(w), Some(h), Some(format)) =
+                        (key, item.width, item.height, item.format.clone())
+                    {
+                        thumb_cache()
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .put(
+                                k,
+                                ThumbEntry {
+                                    width: w,
+                                    height: h,
+                                    format,
+                                    thumb: thumb.clone(),
+                                },
+                            );
+                    }
+                    item.thumb = Some(thumb);
+                }
                 Err(e) => item.error = Some(e),
             },
             Err(e) => item.error = Some(e),
@@ -224,5 +324,69 @@ mod tests {
         assert_eq!(hist.r[63], 100);
         assert_eq!(hist.g[0], 100);
         assert_eq!(hist.luma.iter().sum::<u64>(), 100);
+    }
+
+    #[test]
+    fn cache_thumbnail_kunci_mtime_dan_ukuran() {
+        let dir = std::env::temp_dir().join(format!("rovira-thumbcache-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("foto.png");
+        let red = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(
+            30,
+            20,
+            Rgba([255, 0, 0, 255]),
+        ));
+        red.save(&path).unwrap();
+        let first = scan_folder(&dir, "name", 10).unwrap();
+        let thumb1 = first.items[0].thumb.clone().unwrap();
+        // Pindai ulang tanpa perubahan: thumbnail sama persis.
+        let second = scan_folder(&dir, "name", 10).unwrap();
+        assert_eq!(second.items[0].thumb.as_deref(), Some(thumb1.as_str()));
+        assert_eq!(second.items[0].width, Some(30));
+        // Berkas diganti (ukuran dan isi beda): cache lama tidak
+        // dipakai, dimensi dan thumbnail mengikuti berkas baru.
+        let blue = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(
+            12,
+            40,
+            Rgba([0, 0, 255, 255]),
+        ));
+        blue.save(&path).unwrap();
+        let third = scan_folder(&dir, "name", 10).unwrap();
+        assert_eq!(third.items[0].width, Some(12));
+        assert_eq!(third.items[0].height, Some(40));
+        assert_ne!(third.items[0].thumb.as_deref(), Some(thumb1.as_str()));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn cache_thumbnail_batas_entri() {
+        let mut cache = ThumbCache::default();
+        for i in 0..(THUMB_CACHE_MAX + 50) {
+            cache.put(
+                ThumbKey {
+                    path: format!("foto-{i}.png"),
+                    modified_nanos: i as u128,
+                    size: 1,
+                    max_side: THUMB_MAX_SIDE,
+                },
+                ThumbEntry {
+                    width: 1,
+                    height: 1,
+                    format: "png".to_string(),
+                    thumb: "data:,".to_string(),
+                },
+            );
+        }
+        assert_eq!(cache.map.len(), THUMB_CACHE_MAX);
+        // Entri tertua tereviksi, terbaru tetap ada.
+        assert!(cache
+            .get(&ThumbKey {
+                path: "foto-0.png".to_string(),
+                modified_nanos: 0,
+                size: 1,
+                max_side: THUMB_MAX_SIDE,
+            })
+            .is_none());
     }
 }
