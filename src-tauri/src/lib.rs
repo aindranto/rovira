@@ -654,6 +654,11 @@ async fn scan_folder(
 }
 
 #[tauri::command]
+async fn list_dirs(path: Option<String>) -> Result<viewer::DirListing, String> {
+    blocking(move || viewer::list_dirs(path.as_deref().unwrap_or(""))).await
+}
+
+#[tauri::command]
 async fn combine_preview(
     paths: Vec<String>,
     mode: String,
@@ -920,6 +925,7 @@ pub fn run() {
             dialog_save_file,
             take_dropped,
             scan_folder,
+            list_dirs,
             combine_preview,
             combine_export,
             split_preview,

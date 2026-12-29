@@ -188,6 +188,27 @@ pub enum Op {
         #[serde(default = "default_true")]
         enabled: bool,
     },
+    /// Luruskan: putar sudut kecil -15..15 derajat, kanvas tetap,
+    /// sudut kosong dipotong tengah (bukan diperbesar).
+    Straighten {
+        angle: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Perbaiki otomatis: rentang kontras persentil + saturasi ringan.
+    AutoEnhance {
+        #[serde(default = "default_amount")]
+        amount: f32,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
+    /// Cut Out manual: poligon titik gambar; di luar poligon jadi
+    /// transparan. Bukan AI, tepi mengikuti titik pengguna.
+    CutOut {
+        points: Vec<[f32; 2]>,
+        #[serde(default = "default_true")]
+        enabled: bool,
+    },
 }
 
 impl Op {
@@ -203,7 +224,10 @@ impl Op {
             | Op::Text { enabled, .. }
             | Op::Shape { enabled, .. }
             | Op::Mosaic { enabled, .. }
-            | Op::Brush { enabled, .. } => *enabled,
+            | Op::Brush { enabled, .. }
+            | Op::Straighten { enabled, .. }
+            | Op::AutoEnhance { enabled, .. }
+            | Op::CutOut { enabled, .. } => *enabled,
         }
     }
 }
@@ -320,6 +344,9 @@ fn apply_op(img: DynamicImage, op: &Op) -> Result<DynamicImage, String> {
             opacity,
             ..
         } => Ok(apply_brush(img, points, *radius, *color, *opacity)),
+        Op::Straighten { angle, .. } => Ok(apply_straighten(img, *angle)),
+        Op::AutoEnhance { amount, .. } => Ok(apply_auto_enhance(img, *amount)),
+        Op::CutOut { points, .. } => apply_cutout(img, points),
     }
 }
 
@@ -784,6 +811,94 @@ fn apply_brush(
     DynamicImage::ImageRgba8(rgba)
 }
 
+
+fn apply_straighten(img: DynamicImage, angle_deg: f32) -> DynamicImage {
+    let angle = angle_deg.clamp(-15.0, 15.0);
+    if angle.abs() < 0.01 { return img; }
+    let src = img.to_rgba8();
+    let (w, h) = src.dimensions();
+    let (cx, cy) = (w as f32 / 2.0, h as f32 / 2.0);
+    let rad = (-angle).to_radians();
+    let (sin, cos) = rad.sin_cos();
+    let mut out = image::RgbaImage::new(w, h);
+    for y in 0..h {
+        for x in 0..w {
+            let dx = x as f32 - cx; let dy = y as f32 - cy;
+            let sx = cx + dx * cos - dy * sin;
+            let sy = cy + dx * sin + dy * cos;
+            // bilinear, di luar gambar transparan
+            let x0 = sx.floor() as i32; let y0 = sy.floor() as i32;
+            let fx = sx - x0 as f32; let fy = sy - y0 as f32;
+            let mut acc = [0f32; 4];
+            for (ox, oy, weight) in [(0,0,(1.0-fx)*(1.0-fy)),(1,0,fx*(1.0-fy)),(0,1,(1.0-fx)*fy),(1,1,fx*fy)] {
+                let px = x0 + ox; let py = y0 + oy;
+                if px >= 0 && py >= 0 && (px as u32) < w && (py as u32) < h {
+                    let p = src.get_pixel(px as u32, py as u32).0;
+                    for c in 0..4 { acc[c] += p[c] as f32 * weight; }
+                }
+            }
+            out.put_pixel(x, y, image::Rgba([clamp255(acc[0]), clamp255(acc[1]), clamp255(acc[2]), clamp255(acc[3])]));
+        }
+    }
+    DynamicImage::ImageRgba8(out)
+}
+
+fn apply_auto_enhance(img: DynamicImage, amount: f32) -> DynamicImage {
+    let k = (amount.clamp(0.0, 100.0)) / 100.0;
+    if k <= 0.0 { return img; }
+    let mut rgba = img.to_rgba8();
+    // persentil luminance 1% dan 99% dari sampel
+    let mut hist = [0u64; 256];
+    let mut total = 0u64;
+    for p in rgba.pixels().step_by(7) {
+        let lum = (0.2126 * p[0] as f32 + 0.7152 * p[1] as f32 + 0.0722 * p[2] as f32) as usize;
+        hist[lum.min(255)] += 1; total += 1;
+    }
+    if total == 0 { return DynamicImage::ImageRgba8(rgba); }
+    let pct = |q: f64| -> f32 {
+        let target = (total as f64 * q) as u64; let mut seen = 0u64;
+        for (i, n) in hist.iter().enumerate() { seen += n; if seen >= target { return i as f32; } }
+        255.0
+    };
+    let lo = pct(0.01); let hi = pct(0.99).max(lo + 1.0);
+    let sat = 1.0 + 0.25 * k;
+    for p in rgba.pixels_mut() {
+        let mut rgb = [0f32; 3];
+        for c in 0..3 {
+            let stretched = ((p[c] as f32 - lo) * 255.0 / (hi - lo)).clamp(0.0, 255.0);
+            rgb[c] = p[c] as f32 + (stretched - p[c] as f32) * k;
+        }
+        let gray = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+        for c in 0..3 { p[c] = clamp255(gray + (rgb[c] - gray) * sat); }
+    }
+    DynamicImage::ImageRgba8(rgba)
+}
+
+fn apply_cutout(img: DynamicImage, points: &[[f32; 2]]) -> Result<DynamicImage, String> {
+    if points.len() < 3 { return Err("Cut Out perlu minimal 3 titik".to_string()); }
+    let mut rgba = img.to_rgba8();
+    let (w, h) = rgba.dimensions();
+    for y in 0..h {
+        for x in 0..w {
+            // ray casting
+            let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+            let mut inside = false;
+            let mut j = points.len() - 1;
+            for i in 0..points.len() {
+                let (xi, yi) = (points[i][0], points[i][1]);
+                let (xj, yj) = (points[j][0], points[j][1]);
+                if (yi > py) != (yj > py) {
+                    let xint = xi + (py - yi) * (xj - xi) / (yj - yi);
+                    if px < xint { inside = !inside; }
+                }
+                j = i;
+            }
+            if !inside { rgba.get_pixel_mut(x, y)[3] = 0; }
+        }
+    }
+    Ok(DynamicImage::ImageRgba8(rgba))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1089,5 +1204,20 @@ mod tests {
         .unwrap()
         .to_rgba8();
         assert_ne!(shifted.get_pixel(30, 10).0, base.get_pixel(30, 10).0);
+    }
+
+    #[test]
+    fn luruskan_auto_cutout() {
+        let img = sample();
+        let straight = apply_recipe(&img, &recipe(vec![Op::Straighten { angle: 5.0, enabled: true }])).unwrap();
+        assert_eq!(straight.dimensions(), img.dimensions());
+        let auto = apply_recipe(&img, &recipe(vec![Op::AutoEnhance { amount: 100.0, enabled: true }])).unwrap().to_rgba8();
+        assert_ne!(auto.get_pixel(10, 10).0, img.to_rgba8().get_pixel(10, 10).0);
+        let cut = apply_recipe(&img, &recipe(vec![Op::CutOut {
+            points: vec![[5.0, 5.0], [20.0, 5.0], [20.0, 20.0], [5.0, 20.0]], enabled: true,
+        }])).unwrap().to_rgba8();
+        assert_eq!(cut.get_pixel(10, 10)[3], 255);
+        assert_eq!(cut.get_pixel(1, 1)[3], 0);
+        assert!(apply_recipe(&img, &recipe(vec![Op::CutOut { points: vec![[0.0,0.0],[1.0,1.0]], enabled: true }])).is_err());
     }
 }

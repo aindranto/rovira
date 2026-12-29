@@ -1,6 +1,6 @@
 [package]
 name = "rovira"
-version = "0.3.0"
+version = "0.4.0"
 description = "Rovira Dev - alat foto lokal untuk Windows"
 authors = ["Agung Indra Oktoverianto"]
 edition = "2021"

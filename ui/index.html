@@ -3,15 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rovira Dev 0.3.0</title>
+<title>Rovira Dev 0.4.0</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true"></span>
-    <strong>Rovira</strong> <span class="dev-tag">Dev 0.3.0</span>
+  <div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24 L12 8 L18 17 L22 11 L30 24 Z" fill="currentColor"/></svg>
+    <strong>Rovira</strong> <span class="dev-tag">Dev 0.4.0</span>
   </div>
+  <nav class="ws-tabs" aria-label="Ruang kerja">
+    <button type="button" class="ws-tab active" data-ws="jelajah" data-i18n="wsBrowse">Jelajah</button>
+    <button type="button" class="ws-tab" data-ws="edit" data-i18n="wsEdit">Edit</button>
+    <button type="button" class="ws-tab" data-ws="massal" data-i18n="wsBatch">Massal</button>
+    <button type="button" class="ws-tab" data-ws="buat" data-i18n="wsCreate">Buat</button>
+  </nav>
   <div class="top-actions">
+    <button id="topOpenBtn" type="button" data-i18n="open">Buka</button>
+    <button id="topUndoBtn" type="button" data-i18n="undo">Urungkan</button>
+    <button id="topRedoBtn" type="button" data-i18n="redo">Ulangi</button>
+    <button id="topSaveBtn" type="button" class="primary" data-i18n="saveCopy">Simpan salinan</button>
     <button id="langToggle" type="button" aria-label="Bahasa / Language">ID / EN</button>
     <button id="themeToggle" type="button" data-i18n="theme">Tema</button>
     <button id="settingsBtn" type="button" data-i18n="settings">Pengaturan</button>
@@ -19,23 +29,19 @@
 </header>
 
 <div class="layout">
-  <nav class="rail" aria-label="Modul">
-    <button type="button" class="rail-item active" data-module="viewer" aria-current="true"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="viewer">Penampil</span></button>
-    <button type="button" class="rail-item" data-module="editor"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="editor">Editor</span></button>
-    <button type="button" class="rail-item" data-module="batch"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="batch">Batch</span></button>
-    <button type="button" class="rail-item" data-module="combine"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="combine">Gabung</span></button>
-    <button type="button" class="rail-item" data-module="collage"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="collage">Kolase</span></button>
-    <button type="button" class="rail-item" data-module="split"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="split">Belah</span></button>
-    <button type="button" class="rail-item" data-module="gif"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="gif">GIF</span></button>
-    <button type="button" class="rail-item" data-module="picker"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label" data-i18n="picker">Pemilih Warna</span></button>
-    <p class="rail-note" data-i18n="railNote">Foto lokal. Hasil disimpan sebagai salinan. GPS ekspor dihapus.</p>
-  </nav>
 
   <div class="workspace">
   <main class="modules">
 
   <!-- PENAMPIL -->
   <section class="module-view" id="view-viewer">
+    <aside class="folder-tree" aria-label="Folder">
+      <h2 data-i18n="folders">Folder</h2>
+      <div id="quickFolders" class="folder-list"></div>
+      <p id="currentFolder" class="hint mono"></p>
+      <button id="parentFolderBtn" type="button" data-i18n="parentFolder">Folder atas</button>
+      <div id="subFolders" class="folder-list"></div>
+    </aside>
     <div class="stage-wrap">
       <div class="open-bar">
         <label class="grow"><span data-i18n="viewerPath">Berkas atau folder</span>
@@ -57,12 +63,6 @@
         <span id="viewerCount" class="hint"></span>
         <span class="spacer"></span>
         <button id="openEditorBtn" type="button" data-i18n="toEditor">Buka di Editor</button>
-        <button id="sendBatchBtn" type="button" data-i18n="toBatch">Kirim ke Batch</button>
-        <button id="sendCombineBtn" type="button" data-i18n="toCombine">Kirim ke Gabung</button>
-        <button id="sendSplitBtn" type="button" data-i18n="toSplit">Kirim ke Belah</button>
-        <button id="sendCollageBtn" type="button" data-i18n="toCollage">Kirim ke Kolase</button>
-        <button id="sendGifBtn" type="button" data-i18n="toGif">Kirim ke GIF</button>
-        <button id="sendPickerBtn" type="button" data-i18n="toPicker">Kirim ke Pemilih</button>
       </div>
       <div id="viewerGrid" class="thumb-grid" role="listbox" aria-label="Grid thumbnail" tabindex="0"></div>
       <p class="hint" data-i18n="viewerHint">Klik memilih dan melihat metadata. Klik dua kali membuka Editor. Seret berkas dari Explorer juga bisa.</p>
@@ -72,11 +72,27 @@
       <div class="preview-box"><img id="viewerPreview" alt=""><p id="viewerPreviewEmpty" class="hint" data-i18n="noSelection">Belum ada pilihan. Buka folder lalu klik thumbnail.</p></div>
       <h2 data-i18n="metaTitle">Metadata</h2>
       <dl id="viewerMeta" class="meta"></dl>
+      <h2 data-i18n="rating">Rating</h2>
+      <div id="ratingStars" class="rating" role="radiogroup" aria-label="Rating"></div>
+      <div class="row">
+        <button id="flagBtn" type="button" aria-pressed="false" data-i18n="flag">Tandai</button>
+        <button id="fullscreenBtn" type="button" data-i18n="fullscreen">Layar penuh</button>
+      </div>
+      <p class="hint" data-i18n="ratingHint">Rating dan tanda tersimpan lokal di aplikasi ini, berkas tidak diubah.</p>
     </aside>
   </section>
 
   <!-- EDITOR -->
   <section class="module-view" id="view-editor" hidden>
+    <nav class="tool-rail" aria-label="Alat edit">
+      <button type="button" class="tool-item active" data-tool="crop" data-i18n="toolCrop">Potong</button>
+      <button type="button" class="tool-item" data-tool="color" data-i18n="toolAdjust">Sesuaikan</button>
+      <button type="button" class="tool-item" data-tool="effect" data-i18n="toolFilter">Filter</button>
+      <button type="button" class="tool-item" data-tool="brush" data-i18n="toolRetouch">Retouch</button>
+      <button type="button" class="tool-item" data-tool="object" data-i18n="toolAdd">Tambahkan</button>
+      <button type="button" class="tool-item" data-tool="cutout" data-i18n="toolCutout">Cut Out</button>
+      <button type="button" class="tool-item" data-tool="picker" data-i18n="toolPicker">Color Picker</button>
+    </nav>
     <div class="stage-wrap">
       <div class="open-bar">
         <label class="grow"><span data-i18n="pathLabel">Lokasi gambar</span>
@@ -151,6 +167,10 @@
           <label><span data-i18n="borderColor">Warna bingkai</span><input id="borderColor" type="color" value="#ffffff"></label>
         </div>
         <button id="borderBtn" type="button" data-i18n="borderApply">Tambah bingkai</button>
+        <label><span data-i18n="straighten">Luruskan (derajat)</span> <output id="straightenVal">0</output>
+          <input id="straighten" type="range" min="-15" max="15" step="0.5" value="0"></label>
+        <button id="straightenBtn" type="button" data-i18n="straightenApply">Terapkan luruskan</button>
+        <p class="hint" data-i18n="straightenHint">Sudut kosong hasil putaran dipotong, ukuran kanvas tetap.</p>
       </section>
 
       <section class="group-panel" id="group-color" hidden>
@@ -168,6 +188,7 @@
           <input id="tint" type="range" min="-100" max="100" step="1" value="0"></label>
         <label><span data-i18n="hue">Hue</span> <output id="hueVal">0</output>
           <input id="hue" type="range" min="-180" max="180" step="1" value="0"></label>
+        <button id="autoEnhanceBtn" type="button" class="primary" data-i18n="autoEnhance">Perbaiki otomatis</button>
         <button id="colorResetBtn" type="button" data-i18n="colorReset">Nolkan warna</button>
         <p class="hint" data-i18n="sliderHint">Geser: pratinjau hasil akhir, diperbarui saat digeser.</p>
         <h3 data-i18n="histogram">Histogram</h3>
@@ -231,8 +252,18 @@
         <p class="hint" data-i18n="brushHint">Seret di gambar untuk menggores. Tahan Spasi untuk pan.</p>
       </section>
 
+      <section class="group-panel" id="group-cutout" hidden>
+        <p class="hint" data-i18n="cutoutHint">Cut Out manual, bukan AI. Klik titik mengelilingi objek di gambar, lalu terapkan. Di luar garis jadi transparan, simpan sebagai PNG agar transparan awet.</p>
+        <div class="row">
+          <button id="cutoutModeBtn" type="button" aria-pressed="false" data-i18n="cutoutStart">Mulai titik</button>
+          <button id="cutoutApplyBtn" type="button" class="primary" data-i18n="cutoutApply">Terapkan Cut Out</button>
+          <button id="cutoutClearBtn" type="button" data-i18n="cutoutClear">Hapus titik</button>
+        </div>
+        <p id="cutoutCount" class="hint" role="status"></p>
+      </section>
+
       <section class="panel-block">
-        <h2 data-i18n="recipeTitle">Daftar edit</h2>
+        <h2 data-i18n="recipeTitle">Riwayat edit</h2>
         <ol id="recipeList" class="recipe-list"></ol>
         <p id="recipeEmpty" class="hint" data-i18n="recipeEmpty">Belum ada operasi. Centang untuk mengaktifkan atau mematikan operasi.</p>
       </section>
@@ -303,6 +334,11 @@
           <option value="watermark" data-i18n="presetWatermark">Watermark teks</option>
         </select></label>
       <button id="applyPresetBtn" type="button" data-i18n="presetApply">Pakai preset</button>
+      <label><span data-i18n="presetName">Nama preset saya</span><input id="presetName" type="text" autocomplete="off"></label>
+      <div class="row">
+        <button id="savePresetBtn" type="button" data-i18n="presetSave">Simpan preset</button>
+        <button id="deletePresetBtn" type="button" data-i18n="presetDelete">Hapus preset</button>
+      </div>
       <h2 data-i18n="stepsTitle">Langkah</h2>
       <label class="check"><input id="stepResize" type="checkbox" checked><span data-i18n="stepResize">Resize</span></label>
       <label class="check"><input id="stepFormat" type="checkbox" checked><span data-i18n="stepFormat">Format dan kualitas</span></label>
@@ -331,6 +367,13 @@
       </div>
     </aside>
   </section>
+
+  <nav class="buat-nav" id="buatNav" aria-label="Buat" hidden>
+    <button type="button" data-module="combine" data-i18n="combine">Gabung</button>
+    <button type="button" data-module="split" data-i18n="split">Belah</button>
+    <button type="button" data-module="collage" data-i18n="collage">Kolase</button>
+    <button type="button" data-module="gif" data-i18n="gif">GIF</button>
+  </nav>
 
   <!-- GABUNG -->
   <section class="module-view" id="view-combine" hidden>
@@ -512,7 +555,7 @@
   </main>
 
   <section class="filmstrip-bar" id="filmstripBar" aria-label="Deret foto" hidden>
-    <span class="filmstrip-label" data-i18n="filmstrip">Deret foto</span>
+    <button id="filmstripToggle" type="button" aria-expanded="true" data-i18n="filmstrip">Deret foto</button>
     <div id="filmstrip" class="filmstrip"></div>
     <span id="filmstripEmpty" class="hint" data-i18n="filmstripEmpty">Buka folder di Penampil untuk mengisi deret foto.</span>
   </section>
@@ -531,7 +574,7 @@
   <button id="defaultOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
   <label class="check"><input id="gpsFixed" type="checkbox" checked disabled>
     <span data-i18n="gpsFixed">GPS dihapus dari ekspor (tetap)</span></label>
-  <p class="hint" data-i18n="gpsFixedHint">Pilihan ini tidak bisa dimatikan pada Dev 0.3.0.</p>
+  <p class="hint" data-i18n="gpsFixedHint">Pilihan ini tidak bisa dimatikan pada Dev 0.4.0.</p>
   <h3 data-i18n="recentPaths">Riwayat lokasi</h3>
   <ul id="recentPathsList" class="path-list small"></ul>
   <button id="clearRecentBtn" type="button" data-i18n="clearRecent">Hapus riwayat lokasi</button>

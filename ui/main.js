@@ -1,4 +1,4 @@
-// Rovira Dev 0.2.0 UI. Piksel penuh diproses di backend; UI memegang
+// Rovira Dev 0.4.0 UI. Piksel penuh diproses di backend; UI memegang
 // pratinjau, daftar edit dengan flag enabled, dan pilihan area mouse.
 (function () {
   "use strict";
@@ -13,13 +13,31 @@
   var STR = {
     id: {
       theme: "Tema", settings: "Pengaturan", viewer: "Penampil", editor: "Editor",
+      wsBrowse: "Jelajah", wsEdit: "Edit", wsBatch: "Massal", wsCreate: "Buat",
+      undo: "Urungkan", redo: "Ulangi", saveCopy: "Simpan salinan",
+      folders: "Folder", parentFolder: "Folder atas", rating: "Rating",
+      flag: "Tandai", fullscreen: "Layar penuh",
+      ratingHint: "Rating dan tanda tersimpan lokal di aplikasi ini, berkas tidak diubah.",
+      toolCrop: "Potong", toolAdjust: "Sesuaikan", toolFilter: "Filter",
+      toolRetouch: "Retouch", toolAdd: "Tambahkan", toolCutout: "Cut Out",
+      toolPicker: "Color Picker", straighten: "Luruskan (derajat)",
+      straightenApply: "Terapkan luruskan",
+      straightenHint: "Sudut kosong hasil putaran dipotong, ukuran kanvas tetap.",
+      autoEnhance: "Perbaiki otomatis",
+      cutoutHint: "Cut Out manual, bukan AI. Klik titik mengelilingi objek di gambar, lalu terapkan. Di luar garis jadi transparan, simpan sebagai PNG agar transparan awet.",
+      cutoutStart: "Mulai titik", cutoutApply: "Terapkan Cut Out",
+      cutoutClear: "Hapus titik", cutoutPoints: "titik",
+      cutoutNeed: "Klik minimal 3 titik mengelilingi objek dulu.",
+      presetName: "Nama preset saya", presetSave: "Simpan preset",
+      presetDelete: "Hapus preset", presetSaved: "Preset tersimpan",
+      presetDeleted: "Preset dihapus", presetNeedName: "Isi nama preset dulu.",
+      op_straighten: "Luruskan", op_auto_enhance: "Perbaiki otomatis",
+      op_cut_out: "Cut Out",
       batch: "Batch", combine: "Gabung", split: "Belah", picker: "Pemilih Warna",
       railNote: "Foto lokal. Hasil disimpan sebagai salinan. GPS ekspor dihapus.",
       viewerPath: "Berkas atau folder", openFile: "Buka berkas", openFolder: "Buka folder",
       paste: "Tempel clipboard", sort: "Urut", sortName: "Nama", sortDate: "Tanggal",
       sortSize: "Ukuran", sortDim: "Dimensi", toEditor: "Buka di Editor",
-      toBatch: "Kirim ke Batch", toCombine: "Kirim ke Gabung", toSplit: "Kirim ke Belah",
-      toPicker: "Kirim ke Pemilih",
       viewerHint: "Klik memilih dan melihat metadata. Klik dua kali membuka Editor. Seret berkas dari Explorer juga bisa.",
       preview: "Pratinjau", noSelection: "Belum ada pilihan. Buka folder lalu klik thumbnail.",
       metaTitle: "Metadata", pathLabel: "Lokasi gambar", open: "Buka",
@@ -48,7 +66,7 @@
       mosaicBlock: "Blok mosaic px", mosaicApply: "Terapkan mosaic",
       brushMode: "Mode kuas", brushColor: "Warna kuas", brushSize: "Ukuran kuas",
       brushOpacity: "Opacity", brushHint: "Seret di gambar untuk menggores. Tahan Spasi untuk pan.",
-      recipeTitle: "Daftar edit",
+      recipeTitle: "Riwayat edit",
       recipeEmpty: "Belum ada operasi. Centang untuk mengaktifkan atau mematikan operasi.",
       showGps: "Tampilkan GPS", exportTitle: "Ekspor salinan", outDir: "Folder tujuan",
       fileName: "Nama berkas", format: "Format", quality: "Kualitas", export: "Ekspor",
@@ -142,8 +160,6 @@
       keepEdits: "Tetap di gambar ini, edit belum diganti",
       collage: "Kolase",
       gif: "GIF",
-      toCollage: "Kirim ke Kolase",
-      toGif: "Kirim ke GIF",
       selectCrop: "Pilih area potong dengan mouse",
       selectMosaic: "Pilih area mosaic dengan mouse",
       selectShape: "Pilih area bentuk dengan mouse",
@@ -183,13 +199,31 @@
     },
     en: {
       theme: "Theme", settings: "Settings", viewer: "Viewer", editor: "Editor",
+      wsBrowse: "Browse", wsEdit: "Edit", wsBatch: "Batch", wsCreate: "Create",
+      undo: "Undo", redo: "Redo", saveCopy: "Save a copy",
+      folders: "Folders", parentFolder: "Parent folder", rating: "Rating",
+      flag: "Flag", fullscreen: "Full screen",
+      ratingHint: "Ratings and flags are stored locally in this app, files are not changed.",
+      toolCrop: "Crop", toolAdjust: "Adjust", toolFilter: "Filter",
+      toolRetouch: "Retouch", toolAdd: "Add", toolCutout: "Cut Out",
+      toolPicker: "Color Picker", straighten: "Straighten (degrees)",
+      straightenApply: "Apply straighten",
+      straightenHint: "Empty corners from rotation are cropped, canvas size stays.",
+      autoEnhance: "Auto enhance",
+      cutoutHint: "Manual Cut Out, not AI. Click points around the object, then apply. Outside the line becomes transparent, save as PNG to keep transparency.",
+      cutoutStart: "Start points", cutoutApply: "Apply Cut Out",
+      cutoutClear: "Clear points", cutoutPoints: "points",
+      cutoutNeed: "Click at least 3 points around the object first.",
+      presetName: "My preset name", presetSave: "Save preset",
+      presetDelete: "Delete preset", presetSaved: "Preset saved",
+      presetDeleted: "Preset deleted", presetNeedName: "Enter a preset name first.",
+      op_straighten: "Straighten", op_auto_enhance: "Auto enhance",
+      op_cut_out: "Cut Out",
       batch: "Batch", combine: "Combine", split: "Split", picker: "Color Picker",
       railNote: "Local photos. Results save as copies. Export GPS is removed.",
       viewerPath: "File or folder", openFile: "Open file", openFolder: "Open folder",
       paste: "Paste clipboard", sort: "Sort", sortName: "Name", sortDate: "Date",
       sortSize: "Size", sortDim: "Dimensions", toEditor: "Open in Editor",
-      toBatch: "Send to Batch", toCombine: "Send to Combine", toSplit: "Send to Split",
-      toPicker: "Send to Picker",
       viewerHint: "Click to select and see metadata. Double-click opens the Editor. Dragging from Explorer also works.",
       preview: "Preview", noSelection: "Nothing selected. Open a folder, then click a thumbnail.",
       metaTitle: "Metadata", pathLabel: "Image location", open: "Open",
@@ -218,7 +252,7 @@
       mosaicBlock: "Mosaic block px", mosaicApply: "Apply mosaic",
       brushMode: "Brush mode", brushColor: "Brush color", brushSize: "Brush size",
       brushOpacity: "Opacity", brushHint: "Drag on the image to paint. Hold Space to pan.",
-      recipeTitle: "Edit list",
+      recipeTitle: "Edit history",
       recipeEmpty: "No operations yet. Use the checkbox to enable or disable an operation.",
       showGps: "Show GPS", exportTitle: "Export copy", outDir: "Output folder",
       fileName: "File name", format: "Format", quality: "Quality", export: "Export",
@@ -312,8 +346,6 @@
       keepEdits: "Staying on this image, edits kept",
       collage: "Collage",
       gif: "GIF",
-      toCollage: "Send to Collage",
-      toGif: "Send to GIF",
       selectCrop: "Select crop area with mouse",
       selectMosaic: "Select mosaic area with mouse",
       selectShape: "Select shape area with mouse",
@@ -576,6 +608,8 @@
     else if (op.type === "flip") detail = op.horizontal ? "H" : "V";
     else if (op.type === "border") detail = op.size + "px";
     else if (op.type === "brush") detail = (op.points || []).length + " pt";
+    else if (op.type === "straighten") detail = op.angle + "°";
+    else if (op.type === "cut_out") detail = (op.points || []).length + " pt";
     else if (op.type === "color") {
       detail = ["exposure", "brightness", "contrast", "saturation", "temperature", "tint", "hue"]
         .filter(function (k) { return op[k]; })
@@ -927,50 +961,6 @@
   $("openEditorBtn").addEventListener("click", function () {
     openInEditor(requireSelected());
   });
-  $("sendBatchBtn").addEventListener("click", function () {
-    var path = requireSelected();
-    if (!path) return;
-    addBatchPaths([path]);
-    switchModule("batch");
-    setStatus(t("addedToBatch"), path);
-  });
-  $("sendCombineBtn").addEventListener("click", function () {
-    var path = requireSelected();
-    if (!path) return;
-    addCombinePaths([path]);
-    switchModule("combine");
-    setStatus(t("addedToCombine"), path);
-  });
-  $("sendSplitBtn").addEventListener("click", function () {
-    var path = requireSelected();
-    if (!path) return;
-    $("splitPath").value = path;
-    switchModule("split");
-    setStatus(t("sentTo") + " " + t("split"), path);
-    previewSplit();
-  });
-  $("sendCollageBtn").addEventListener("click", function () {
-    var path = requireSelected();
-    if (!path) return;
-    addPathsToTextarea("collagePaths", [path], "collageCount");
-    switchModule("collage");
-    setStatus(t("addedToCollage"), path);
-  });
-  $("sendGifBtn").addEventListener("click", function () {
-    var path = requireSelected();
-    if (!path) return;
-    addPathsToTextarea("gifPaths", [path], "gifCount");
-    switchModule("gif");
-    setStatus(t("addedToGif"), path);
-  });
-  $("sendPickerBtn").addEventListener("click", function () {
-    var path = requireSelected();
-    if (!path) return;
-    if (doc && doc.path !== path && !confirmReplaceDoc()) return;
-    switchModule("picker");
-    if (!doc || doc.path !== path) openPath(path, { skipConfirm: true });
-    setStatus(t("sentTo") + " " + t("picker"), path);
-  });
 
   // Tempel clipboard hanya sesudah perintah pengguna.
   function pasteBlob(blob) {
@@ -1039,6 +1029,31 @@
       doc ? doc.name + " · " + doc.width + "x" + doc.height : "");
     if (name === "editor" && doc) fitZoom();
     if (name === "batch") updateBatchRecipeSummary();
+    var ws = { viewer: "jelajah", editor: "edit", picker: "edit",
+               batch: "massal", combine: "buat", split: "buat",
+               collage: "buat", gif: "buat" }[name];
+    document.querySelectorAll("[data-ws]").forEach(function (b) {
+      var active = b.getAttribute("data-ws") === ws;
+      b.classList.toggle("active", active);
+      if (active) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+    $("buatNav").hidden = ws !== "buat";
+    seedSharedSelection(name);
+  }
+  // Satu pilihan bersama: foto terpilih di Jelajah ikut ke ruang lain.
+  function seedSharedSelection(name) {
+    var path = selectedPath();
+    if (!path) return;
+    if (name === "split" && !$("splitPath").value.trim()) $("splitPath").value = path;
+    if (name === "batch" && !$("batchPaths").value.trim()) addBatchPaths([path]);
+    if (name === "combine" && !combinePaths.length) addCombinePaths([path]);
+    if (name === "collage" && !$("collagePaths").value.trim()) {
+      addPathsToTextarea("collagePaths", [path], "collageCount");
+    }
+    if (name === "gif" && !$("gifPaths").value.trim()) {
+      addPathsToTextarea("gifPaths", [path], "gifCount");
+    }
   }
   document.querySelectorAll("[data-module]").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -1430,7 +1445,7 @@
       document.querySelectorAll("[data-group]").forEach(function (b) {
         b.classList.toggle("active", b === btn);
       });
-      ["crop", "color", "effect", "object", "brush"].forEach(function (g) {
+      ["crop", "color", "effect", "object", "brush", "cutout"].forEach(function (g) {
         $("group-" + g).hidden = g !== group;
       });
       if (group === "brush") setBrushMode(true);
@@ -2694,7 +2709,7 @@
   updateTextareaCount("gifPaths", "gifCount");
   updateBatchRecipeSummary();
   refreshFormatHints();
-  setStatus(t("ready"), "Dev 0.2.0");
+  setStatus(t("ready"), "Dev 0.4.0");
 
   var lastPath = "";
   try { lastPath = localStorage.getItem("rovira.autosave.last") || ""; } catch (e) {}
@@ -2723,4 +2738,251 @@
   invoke("app_info", {}).then(function (info) {
     if (info) statusRight.textContent = String(info);
   }).catch(function () {});
+
+  // ---- Empat ruang kerja 0.4.0 ----
+  document.querySelectorAll("[data-ws]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var ws = btn.getAttribute("data-ws");
+      if (ws === "jelajah") switchModule("viewer");
+      else if (ws === "edit") {
+        var path = selectedPath();
+        if (path && (!doc || doc.path !== path)) openInEditor(path);
+        else switchModule("editor");
+      } else if (ws === "massal") switchModule("batch");
+      else switchModule(["combine", "split", "collage", "gif"].indexOf(currentModule) >= 0
+        ? currentModule : "combine");
+    });
+  });
+  $("topOpenBtn").addEventListener("click", function () {
+    pickFileInto("editorPath", function (p) { openInEditor(p); });
+  });
+  $("topUndoBtn").addEventListener("click", function () { $("undoBtn").click(); });
+  $("topRedoBtn").addEventListener("click", function () { $("redoBtn").click(); });
+  $("topSaveBtn").addEventListener("click", function () {
+    if (currentModule !== "editor") switchModule("editor");
+    $("exportBtn").click();
+  });
+  // Rel alat Edit: panel kanan hanya alat aktif.
+  function activateTool(tool) {
+    document.querySelectorAll("[data-tool]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tool") === tool);
+    });
+    if (tool === "picker") { switchModule("picker"); return; }
+    if (currentModule !== "editor") switchModule("editor");
+    ["crop", "color", "effect", "object", "brush", "cutout"].forEach(function (g) {
+      $("group-" + g).hidden = g !== tool;
+    });
+    if (tool === "brush") setBrushMode(true);
+    else if (mode === "brush") setBrushMode(false);
+    if (tool === "color" && doc) loadHistogram(true);
+  }
+  document.querySelectorAll("[data-tool]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activateTool(btn.getAttribute("data-tool"));
+    });
+  });
+  // Luruskan dan perbaiki otomatis.
+  $("straighten").addEventListener("input", function () {
+    $("straightenVal").textContent = this.value;
+  });
+  $("straightenBtn").addEventListener("click", function () {
+    var angle = Number($("straighten").value);
+    if (!angle) { setStatus(t("invalidNumber")); return; }
+    pushOp({ type: "straighten", angle: angle });
+  });
+  $("autoEnhanceBtn").addEventListener("click", function () {
+    pushOp({ type: "auto_enhance", amount: 80 });
+  });
+  // Cut Out manual poligon.
+  var cutoutMode = false, cutoutPoints = [];
+  function paintCutout() {
+    $("cutoutCount").textContent = cutoutPoints.length + " " + t("cutoutPoints");
+    $("cutoutModeBtn").setAttribute("aria-pressed", cutoutMode ? "true" : "false");
+    var ctx = overlay.getContext("2d");
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    if (!doc || !cutoutPoints.length) return;
+    var sx = doc.viewW / doc.width, sy = doc.viewH / doc.height;
+    ctx.strokeStyle = "#0f766e"; ctx.fillStyle = "#0f766e"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    cutoutPoints.forEach(function (pt, i) {
+      var x = pt[0] * sx, y = pt[1] * sy;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    if (cutoutPoints.length > 2) ctx.closePath();
+    ctx.stroke();
+    cutoutPoints.forEach(function (pt) {
+      ctx.beginPath(); ctx.arc(pt[0] * sx, pt[1] * sy, 4, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  $("cutoutModeBtn").addEventListener("click", function () {
+    if (!needDoc()) return;
+    cutoutMode = !cutoutMode;
+    if (cutoutMode && mode === "brush") setBrushMode(false);
+    setStatus(cutoutMode ? t("cutoutHint") : t("ready"));
+    paintCutout();
+  });
+  $("cutoutClearBtn").addEventListener("click", function () {
+    cutoutPoints = []; paintCutout();
+  });
+  $("cutoutApplyBtn").addEventListener("click", function () {
+    if (cutoutPoints.length < 3) { setStatus(t("cutoutNeed")); return; }
+    pushOp({ type: "cut_out", points: cutoutPoints.slice() });
+    cutoutPoints = []; cutoutMode = false; paintCutout();
+  });
+  stage.addEventListener("pointerdown", function (e) {
+    if (!cutoutMode || !doc) return;
+    var p = toImageCoords(e);
+    cutoutPoints.push([p.x, p.y]);
+    paintCutout();
+  }, true);
+  // Rating dan tanda lokal per path.
+  function loadMarks() {
+    try { return JSON.parse(localStorage.getItem("rovira.marks") || "{}"); }
+    catch (e) { return {}; }
+  }
+  function saveMarks(m) {
+    try { localStorage.setItem("rovira.marks", JSON.stringify(m)); } catch (e) {}
+  }
+  function paintRating() {
+    var path = selectedPath();
+    var mark = path ? (loadMarks()[path] || {}) : {};
+    var box = $("ratingStars");
+    box.innerHTML = "";
+    for (var i = 1; i <= 5; i++) {
+      (function (star) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "star" + (mark.rating >= star ? " on" : "");
+        b.textContent = "★";
+        b.setAttribute("aria-label", t("rating") + " " + star);
+        b.addEventListener("click", function () {
+          var p2 = selectedPath(); if (!p2) { setStatus(t("needSelection")); return; }
+          var marks = loadMarks();
+          marks[p2] = marks[p2] || {};
+          marks[p2].rating = marks[p2].rating === star ? 0 : star;
+          saveMarks(marks); paintRating();
+        });
+        box.appendChild(b);
+      })(i);
+    }
+    $("flagBtn").setAttribute("aria-pressed", mark.flag ? "true" : "false");
+  }
+  $("flagBtn").addEventListener("click", function () {
+    var path = selectedPath(); if (!path) { setStatus(t("needSelection")); return; }
+    var marks = loadMarks();
+    marks[path] = marks[path] || {};
+    marks[path].flag = !marks[path].flag;
+    saveMarks(marks); paintRating();
+  });
+  $("fullscreenBtn").addEventListener("click", function () {
+    var el = $("viewerPreview");
+    if (!el.getAttribute("src")) { setStatus(t("needSelection")); return; }
+    if (el.requestFullscreen) el.requestFullscreen();
+  });
+  var origSelect = selectViewerItem;
+  selectViewerItem = function (index, announce) {
+    origSelect(index, announce);
+    paintRating();
+  };
+  paintRating();
+  // Pohon folder Jelajah.
+  var currentDir = "", parentDir = "";
+  function folderButton(entry) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "folder-item";
+    b.textContent = entry.name;
+    b.title = entry.path;
+    if (entry.path === currentDir) b.classList.add("active");
+    b.addEventListener("click", function () {
+      $("viewerPath").value = entry.path;
+      loadDirs(entry.path);
+      scanFolder(entry.path);
+    });
+    return b;
+  }
+  function loadDirs(path) {
+    invoke("list_dirs", { path: path || "" }).then(function (r) {
+      currentDir = r.path; parentDir = r.parent || "";
+      $("currentFolder").textContent = r.path;
+      var quick = $("quickFolders"); quick.innerHTML = "";
+      (r.quick || []).forEach(function (e) { quick.appendChild(folderButton(e)); });
+      var sub = $("subFolders"); sub.innerHTML = "";
+      (r.dirs || []).forEach(function (e) { sub.appendChild(folderButton(e)); });
+    }).catch(function () {});
+  }
+  $("parentFolderBtn").addEventListener("click", function () {
+    if (!parentDir) return;
+    $("viewerPath").value = parentDir;
+    loadDirs(parentDir);
+    scanFolder(parentDir);
+  });
+  loadDirs("");
+  // Preset Massal tersimpan lokal.
+  function loadCustomPresets() {
+    try { return JSON.parse(localStorage.getItem("rovira.presets") || "{}"); }
+    catch (e) { return {}; }
+  }
+  function refreshPresetOptions() {
+    var sel = $("batchPreset");
+    sel.querySelectorAll("option[data-custom]").forEach(function (o) { o.remove(); });
+    Object.keys(loadCustomPresets()).forEach(function (name) {
+      var o = document.createElement("option");
+      o.value = "custom:" + name; o.textContent = name;
+      o.setAttribute("data-custom", "1");
+      sel.appendChild(o);
+    });
+  }
+  $("savePresetBtn").addEventListener("click", function () {
+    var name = $("presetName").value.trim();
+    if (!name) { setStatus(t("presetNeedName")); return; }
+    var all = loadCustomPresets();
+    all[name] = {
+      resize: $("stepResize").checked, format: $("stepFormat").checked,
+      rename: $("stepRename").checked, watermark: $("stepWatermark").checked,
+      maxSide: Number($("resizeMaxSide").value) || 1920,
+      formatValue: $("batchFormat").value,
+      quality: Number($("batchQuality").value) || 85,
+      renamePattern: $("renamePattern").value,
+      watermarkText: $("watermarkText").value
+    };
+    try { localStorage.setItem("rovira.presets", JSON.stringify(all)); } catch (e) {}
+    refreshPresetOptions();
+    $("batchPreset").value = "custom:" + name;
+    setStatus(t("presetSaved"), name);
+  });
+  $("deletePresetBtn").addEventListener("click", function () {
+    var v = $("batchPreset").value;
+    if (v.indexOf("custom:") !== 0) { setStatus(t("presetNeedName")); return; }
+    var all = loadCustomPresets();
+    delete all[v.slice(7)];
+    try { localStorage.setItem("rovira.presets", JSON.stringify(all)); } catch (e) {}
+    refreshPresetOptions();
+    setStatus(t("presetDeleted"));
+  });
+  var origApplyPreset = $("applyPresetBtn").onclick;
+  $("applyPresetBtn").addEventListener("click", function () {
+    var v = $("batchPreset").value;
+    if (v.indexOf("custom:") !== 0) return;
+    var p = loadCustomPresets()[v.slice(7)];
+    if (!p) return;
+    $("stepResize").checked = !!p.resize;
+    $("stepFormat").checked = !!p.format;
+    $("stepRename").checked = !!p.rename;
+    $("stepWatermark").checked = !!p.watermark;
+    $("resizeMaxSide").value = p.maxSide;
+    $("batchFormat").value = p.formatValue;
+    $("batchQuality").value = p.quality;
+    if (p.renamePattern) $("renamePattern").value = p.renamePattern;
+    if (p.watermarkText) $("watermarkText").value = p.watermarkText;
+    refreshFormatHints(); updateBatchRecipeSummary();
+    setStatus(t("presetApplied"), v.slice(7));
+  });
+  refreshPresetOptions();
+  // Filmstrip bisa disembunyikan.
+  $("filmstripToggle").addEventListener("click", function () {
+    var strip = $("filmstrip");
+    strip.hidden = !strip.hidden;
+    this.setAttribute("aria-expanded", strip.hidden ? "false" : "true");
+  });
+
 })();

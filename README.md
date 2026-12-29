@@ -1,7 +1,7 @@
-# Rovira Dev 0.3.0
+# Rovira Dev 0.4.0
 
 Rovira adalah alat foto lokal untuk Windows. Versi Dev ini
-delapan modul, dibangun bertahap atas keputusan Agung
+empat ruang kerja Jelajah, Edit, Massal, Buat, dibangun bertahap atas keputusan Agung
 29 Desember 2026. Bukan rilis publik final. Repo publik atas
 keputusan Agung 29 Desember 2026. Nama, ikon, teks, dan tata
 letak orisinal.
@@ -114,3 +114,25 @@ menerbitkan rilis. Fixture uji sintetis dibuat
 `scripts/buat-fixture.py`.
 
 Lisensi MIT. Lihat `LICENSE` dan `NOTICE`.
+
+
+## Empat ruang kerja 0.4.0
+
+- Tab atas Jelajah, Edit, Massal, Buat. Satu ruang tampil pada
+  satu waktu, kanvas foto paling besar, filmstrip bisa
+  disembunyikan. Gaya visual tenang teal, logo gunung.
+- Jelajah: pohon folder dan folder cepat, grid, info berkas,
+  rating bintang dan tanda tersimpan lokal, layar penuh.
+- Edit: rel alat Potong, Sesuaikan, Filter, Retouch,
+  Tambahkan, Cut Out, Color Picker. Panel kanan hanya alat
+  aktif. Riwayat edit bahasa sehari-hari, sebelum dan sesudah,
+  luruskan sudut kecil, perbaiki otomatis. Cut Out manual
+  poligon titik, bukan AI, di luar garis transparan.
+- Massal: sumber, langkah, pratinjau, hasil, preset bawaan
+  dan preset tersimpan lokal.
+- Buat: Gabung, Belah, Kolase, GIF.
+- Satu pilihan foto bersama ikut pindah antar ruang. Tombol
+  Kirim ke dihapus.
+- Batas: belum vonis lapangan 0.4.0, Cut Out tepi mengikuti
+  titik pengguna, healing belum ada, rating tidak menulis ke
+  berkas. Jangan pakai foto sungguhan sebelum lulus lapangan.

@@ -390,3 +390,62 @@ mod tests {
             .is_none());
     }
 }
+
+#[derive(Serialize)]
+pub struct DirEntry {
+    pub name: String,
+    pub path: String,
+}
+
+#[derive(Serialize)]
+pub struct DirListing {
+    pub path: String,
+    pub parent: Option<String>,
+    pub dirs: Vec<DirEntry>,
+    pub quick: Vec<DirEntry>,
+}
+
+/// Daftar subfolder untuk pohon Jelajah + folder cepat pengguna.
+/// Hanya nama dan path folder, tidak membaca isi berkas.
+pub fn list_dirs(path: &str) -> Result<DirListing, String> {
+    let home = std::env::var("USERPROFILE")
+        .or_else(|_| std::env::var("HOME"))
+        .unwrap_or_default();
+    let mut quick = Vec::new();
+    if !home.is_empty() {
+        for name in ["Pictures", "Desktop", "Documents", "Downloads"] {
+            let p = Path::new(&home).join(name);
+            if p.is_dir() {
+                quick.push(DirEntry { name: name.to_string(), path: p.to_string_lossy().to_string() });
+            }
+        }
+    }
+    let base = if path.is_empty() {
+        if home.is_empty() { return Err("folder awal tidak diketahui".to_string()); }
+        Path::new(&home).join("Pictures")
+    } else {
+        Path::new(path).to_path_buf()
+    };
+    if !base.is_dir() { return Err(format!("folder tidak ditemukan: {}", base.display())); }
+    let mut dirs = Vec::new();
+    let read = std::fs::read_dir(&base).map_err(|e| e.to_string())?;
+    for entry in read.flatten() {
+        let p = entry.path();
+        if p.is_dir() {
+            if let Some(name) = p.file_name() {
+                let name = name.to_string_lossy().to_string();
+                if !name.starts_with('.') {
+                    dirs.push(DirEntry { name, path: p.to_string_lossy().to_string() });
+                }
+            }
+        }
+        if dirs.len() >= 500 { break; }
+    }
+    dirs.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    Ok(DirListing {
+        parent: base.parent().map(|p| p.to_string_lossy().to_string()),
+        path: base.to_string_lossy().to_string(),
+        dirs,
+        quick,
+    })
+}
