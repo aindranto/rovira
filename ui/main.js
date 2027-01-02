@@ -3205,7 +3205,11 @@
     catch (e) { return {}; }
   }
   function saveMarks(m) {
-    try { localStorage.setItem("rovira.marks", JSON.stringify(m)); } catch (e) {}
+    try { localStorage.setItem("rovira.marks", JSON.stringify(m)); return true; }
+    catch (e) {
+      setStatus("Rating/tanda gagal disimpan / Rating or mark could not be saved", String(e));
+      return false;
+    }
   }
   function paintRating() {
     var path = selectedPath();
@@ -4000,6 +4004,77 @@
       e.preventDefault(); e.stopImmediatePropagation(); openLargeViewer();
     }
   }, true);
+
+
+  function largeMark() {
+    var item = largeItem(); if (!item) return {};
+    return loadMarks()[item.path] || {};
+  }
+  function largePaintMark() {
+    var mark = largeMark();
+    $("largeRatingValue").textContent = String(mark.rating || 0);
+    $("largeFlagBtn").setAttribute("aria-pressed", mark.flag ? "true" : "false");
+    $("largeFlagBtn").classList.toggle("active", !!mark.flag);
+  }
+  function largeSetRating(rating) {
+    var item = largeItem(); if (!item) return;
+    var marks = loadMarks(); marks[item.path] = marks[item.path] || {};
+    marks[item.path].rating = rating;
+    if (saveMarks(marks)) { paintRating(); largePaintMark(); largePaintStatus(item); }
+  }
+  function largeToggleFlag() {
+    var item = largeItem(); if (!item) return;
+    var marks = loadMarks(); marks[item.path] = marks[item.path] || {};
+    marks[item.path].flag = !marks[item.path].flag;
+    if (saveMarks(marks)) { paintRating(); largePaintMark(); largePaintStatus(item); }
+  }
+  function largePaintPanel() {
+    var item = largeItem();
+    $("largeFolderName").textContent = item ? baseName(item.path.replace(/[\\/][^\\/]*$/, "")) : "";
+    var strip = $("largeStrip"); strip.innerHTML = "";
+    var from = Math.max(0, selectedIndex - 30);
+    var to = Math.min(viewerItems.length, selectedIndex + 31);
+    for (var i = from; i < to; i++) {
+      (function (index) {
+        var b = document.createElement("button"); b.type = "button";
+        b.textContent = (index + 1) + ". " + viewerItems[index].name;
+        b.className = index === selectedIndex ? "selected" : "";
+        b.title = viewerItems[index].name;
+        b.addEventListener("click", function () { largeGo(index); });
+        strip.appendChild(b);
+      })(i);
+    }
+  }
+  $("largePanelBtn").addEventListener("click", function () {
+    var panel = $("largePanel"); panel.hidden = !panel.hidden;
+    this.setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+    if (!panel.hidden) largePaintPanel();
+  });
+  $("largeRatingBtn").addEventListener("click", function () {
+    largeSetRating(((largeMark().rating || 0) + 1) % 6);
+  });
+  $("largeFlagBtn").addEventListener("click", largeToggleFlag);
+  $("largeEditBtn").addEventListener("click", function () {
+    var item = largeItem(); if (item) openInEditor(item.path);
+  });
+  $("largeBatchBtn").addEventListener("click", function () {
+    var item = largeItem(); if (!item) return;
+    addBatchPaths([item.path]); setStatus(t("addedToBatch"), item.name);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!largeOpen) return;
+    var tag = e.target && e.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+    if (e.altKey && /^[0-5]$/.test(e.key)) { e.preventDefault(); largeSetRating(Number(e.key)); }
+    else if (e.key.toLowerCase() === "t" && !e.altKey && !e.ctrlKey && !e.metaKey) largeToggleFlag();
+    else if (e.key.toLowerCase() === "e" && !e.altKey && !e.ctrlKey && !e.metaKey) $("largeEditBtn").click();
+    else if (e.key.toLowerCase() === "m" && !e.altKey && !e.ctrlKey && !e.metaKey) $("largeBatchBtn").click();
+  });
+  var origLargeLoad = largeLoad;
+  largeLoad = function (mode) {
+    origLargeLoad(mode); largePaintMark();
+    if (!$("largePanel").hidden) largePaintPanel();
+  };
 
   applyShowPaths();
   loadFonts();

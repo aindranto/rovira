@@ -92,13 +92,24 @@
       <button id="largePrevBtn" type="button" title="Foto sebelum / Previous photo" aria-label="Foto sebelum / Previous photo">‹</button>
       <button id="largeNextBtn" type="button" title="Foto berikut / Next photo" aria-label="Foto berikut / Next photo">›</button>
       <strong id="largeTitle">Jelajah</strong><span class="spacer"></span>
+      <button id="largePanelBtn" type="button" title="Panel folder dan deret foto / Folder and photo strip panel" aria-expanded="false">☰ Panel</button>
+      <button id="largeRatingBtn" type="button" title="Rating Alt tambah angka / Rating Alt plus number">★ <span id="largeRatingValue">0</span></button>
+      <button id="largeFlagBtn" type="button" title="Tandai foto / Mark photo" aria-pressed="false">◆ Tanda</button>
+      <button id="largeEditBtn" type="button" title="Kirim ke Edit / Send to Edit">Edit</button>
+      <button id="largeBatchBtn" type="button" title="Tambah ke Massal / Add to Batch">+ Massal</button>
       <button id="largeInfoBtn" type="button" title="Info metadata / Metadata info" aria-expanded="false">i Info</button>
       <button id="largeFullscreenBtn" type="button" title="Layar penuh / Fullscreen" aria-label="Layar penuh / Fullscreen">⛶</button>
     </div>
+    <div class="large-body">
+      <aside id="largePanel" class="large-panel" hidden aria-label="Panel folder dan deret foto / Folder and photo strip panel">
+        <strong>Folder</strong><p id="largeFolderName" class="hint"></p>
+        <strong>Deret foto</strong><div id="largeStrip" class="large-strip"></div>
+      </aside>
     <div id="largeCanvas" class="large-canvas" tabindex="0" aria-label="Kanvas foto besar / Large photo canvas">
       <img id="largeImg" alt="">
       <p id="largeError" class="large-error" hidden></p>
       <aside id="largeInfo" class="large-info" hidden></aside>
+    </div>
     </div>
     <div id="largeStatus" class="large-status" aria-live="polite"></div>
     <div class="large-bar large-bottom">

@@ -358,3 +358,12 @@ body[data-theme="light"] .large-viewer{background:#f7f1e7;color:#2b2118}
 body[data-theme="light"] .large-bar,body[data-theme="light"] .large-status{background:#fff8ec}
 body[data-theme="light"] .large-canvas{background:radial-gradient(circle at 50% 35%,#fff,#e6dccb 75%)}
 @media(max-width:760px){.large-bar{gap:6px;padding:8px}.large-status{font-size:12px}}
+
+.large-body{flex:1;display:flex;min-height:0}
+.large-panel{width:220px;overflow:auto;padding:14px;background:#202020;border-right:1px solid #ffffff22}
+.large-panel[hidden]{display:none}
+.large-strip{display:grid;gap:8px;margin-top:10px}
+.large-strip button{text-align:left;border:1px solid #ffffff33;background:#ffffff10;color:inherit;border-radius:9px;padding:8px}
+.large-strip button.selected{outline:3px solid #ffb340}
+body[data-theme="light"] .large-panel{background:#efe4d2}
+@media(max-width:760px){.large-panel{width:170px}}
