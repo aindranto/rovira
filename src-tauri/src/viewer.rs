@@ -768,3 +768,131 @@ pub fn list_dirs(path: &str) -> Result<DirListing, String> {
         quick,
     })
 }
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LargePreview {
+    pub data_url: String,
+    pub width: u32,
+    pub height: u32,
+    pub original_width: u32,
+    pub original_height: u32,
+    pub orientation_applied: u16,
+    pub format: String,
+    pub generation: u64,
+    pub tile_x: Option<u32>,
+    pub tile_y: Option<u32>,
+    pub tile_width: Option<u32>,
+    pub tile_height: Option<u32>,
+}
+
+/// Pratinjau besar Jelajah, stateless dan hanya baca. Tidak
+/// mengganti dokumen Edit, tidak menulis berkas asli, tidak
+/// mengubah rating/tanda, tidak memakai recipe Edit, tidak
+/// membuat cache baru. GPS tidak dikembalikan ke UI.
+pub fn large_preview(
+    path: &Path,
+    max_side: u32,
+    zoom_mode: &str,
+    generation: u64,
+    tile_x: u32,
+    tile_y: u32,
+    tile_size: u32,
+) -> Result<LargePreview, String> {
+    let meta = std::fs::symlink_metadata(path)
+        .map_err(|e| format!("berkas tidak ditemukan: {e}"))?;
+    if meta.file_type().is_symlink() {
+        return Err("tautan simbolik tidak diikuti untuk pratinjau besar".to_string());
+    }
+    if !meta.is_file() {
+        return Err("path bukan berkas foto".to_string());
+    }
+    let decoded = decode_path(path)?;
+    let (ow, oh) = image::GenericImageView::dimensions(&decoded.image);
+    crate::pipeline::check_limits(ow, oh)?;
+    if zoom_mode == "actual" {
+        let size = tile_size.clamp(64, 1024);
+        if tile_x >= ow || tile_y >= oh {
+            return Err("tile di luar gambar".to_string());
+        }
+        let tw = size.min(ow - tile_x);
+        let th = size.min(oh - tile_y);
+        let tile = decoded.image.crop_imm(tile_x, tile_y, tw, th);
+        let (data_url, width, height) = scaled_data_url(&tile, size)?;
+        Ok(LargePreview {
+            data_url,
+            width,
+            height,
+            original_width: ow,
+            original_height: oh,
+            orientation_applied: decoded.orientation,
+            format: decoded.format,
+            generation,
+            tile_x: Some(tile_x),
+            tile_y: Some(tile_y),
+            tile_width: Some(tw),
+            tile_height: Some(th),
+        })
+    } else if zoom_mode == "fit" {
+        let side = max_side.clamp(192, 4096);
+        let (data_url, width, height) = scaled_data_url(&decoded.image, side)?;
+        Ok(LargePreview {
+            data_url,
+            width,
+            height,
+            original_width: ow,
+            original_height: oh,
+            orientation_applied: decoded.orientation,
+            format: decoded.format,
+            generation,
+            tile_x: None,
+            tile_y: None,
+            tile_width: None,
+            tile_height: None,
+        })
+    } else {
+        Err("zoomMode harus fit atau actual".to_string())
+    }
+}
+
+#[cfg(test)]
+mod large_preview_tests {
+    use super::*;
+    use image::{ImageBuffer, Rgba};
+
+    fn temp_png(name: &str, w: u32, h: u32) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("rovira-large-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(name);
+        let img = DynamicImage::ImageRgba8(ImageBuffer::from_pixel(w, h, Rgba([40, 90, 160, 255])));
+        img.save(&path).unwrap();
+        path
+    }
+
+    #[test]
+    fn large_preview_fit_dan_tile_tepi() {
+        let path = temp_png("fit.png", 800, 600);
+        let before = std::fs::read(&path).unwrap();
+        let fit = large_preview(&path, 400, "fit", 7, 0, 0, 512).unwrap();
+        assert_eq!(fit.generation, 7);
+        assert_eq!((fit.original_width, fit.original_height), (800, 600));
+        assert!(fit.width <= 400 && fit.height <= 400);
+        assert!(fit.data_url.starts_with("data:image/"));
+        let tile = large_preview(&path, 400, "actual", 8, 700, 500, 512).unwrap();
+        assert_eq!((tile.tile_width, tile.tile_height), (Some(100), Some(100)));
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+
+    #[test]
+    fn large_preview_galat_per_item() {
+        assert!(large_preview(Path::new("tidak-ada-rovira.png"), 400, "fit", 1, 0, 0, 512).is_err());
+        let dir = std::env::temp_dir().join(format!("rovira-large-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let bad = dir.join("rusak.png");
+        std::fs::write(&bad, b"bukan gambar").unwrap();
+        assert!(large_preview(&bad, 400, "fit", 1, 0, 0, 512).is_err());
+        let path = temp_png("mode.png", 32, 32);
+        assert!(large_preview(&path, 400, "salah", 1, 0, 0, 512).is_err());
+        assert!(large_preview(&path, 400, "actual", 1, 99, 0, 512).is_err());
+    }
+}

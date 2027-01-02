@@ -166,6 +166,31 @@ fn gif_note(frame_count: Option<u32>) -> Option<String> {
     }
 }
 
+
+#[tauri::command]
+async fn viewer_large_preview(
+    path: String,
+    max_side: u32,
+    zoom_mode: String,
+    generation: u64,
+    tile_x: u32,
+    tile_y: u32,
+    tile_size: u32,
+) -> Result<viewer::LargePreview, String> {
+    blocking(move || {
+        viewer::large_preview(
+            &PathBuf::from(&path),
+            max_side,
+            &zoom_mode,
+            generation,
+            tile_x,
+            tile_y,
+            tile_size,
+        )
+    })
+    .await
+}
+
 #[tauri::command]
 async fn open_image(
     state: tauri::State<'_, SharedState>,
@@ -1225,6 +1250,7 @@ pub fn run() {
             histogram,
             scan_folder_metadata,
             thumbnails_for,
+            viewer_large_preview,
             thumb_cache_stats,
             clear_thumb_cache,
             list_fonts,
