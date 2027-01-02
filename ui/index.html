@@ -64,6 +64,7 @@
           </select></label>
         <span id="viewerCount" class="hint"></span>
         <span class="spacer"></span>
+        <button id="largeOpenBtn" type="button" title="Lihat besar / Large view">Lihat besar</button>
         <button id="openEditorBtn" type="button" data-i18n="toEditor">Buka di Editor</button>
         <button id="viewerPrintBtn" type="button" data-i18n="print">Cetak</button>
       </div>
@@ -83,6 +84,30 @@
       </div>
       <p class="hint" data-i18n="ratingHint">Rating dan tanda tersimpan lokal di aplikasi ini, berkas tidak diubah.</p>
     </aside>
+  </section>
+
+  <section id="largeViewer" class="large-viewer" hidden aria-label="Mode Lihat Besar / Large view mode">
+    <div class="large-bar">
+      <button id="largeBackBtn" type="button" title="Kembali ke grid / Back to grid">← Grid</button>
+      <button id="largePrevBtn" type="button" title="Foto sebelum / Previous photo" aria-label="Foto sebelum / Previous photo">‹</button>
+      <button id="largeNextBtn" type="button" title="Foto berikut / Next photo" aria-label="Foto berikut / Next photo">›</button>
+      <strong id="largeTitle">Jelajah</strong><span class="spacer"></span>
+      <button id="largeInfoBtn" type="button" title="Info metadata / Metadata info" aria-expanded="false">i Info</button>
+      <button id="largeFullscreenBtn" type="button" title="Layar penuh / Fullscreen" aria-label="Layar penuh / Fullscreen">⛶</button>
+    </div>
+    <div id="largeCanvas" class="large-canvas" tabindex="0" aria-label="Kanvas foto besar / Large photo canvas">
+      <img id="largeImg" alt="">
+      <p id="largeError" class="large-error" hidden></p>
+      <aside id="largeInfo" class="large-info" hidden></aside>
+    </div>
+    <div id="largeStatus" class="large-status" aria-live="polite"></div>
+    <div class="large-bar large-bottom">
+      <button id="largeFitBtn" type="button" title="Pas layar / Fit screen">Pas</button>
+      <button id="largeActualBtn" type="button" title="Piksel asli / Actual pixels">1:1</button>
+      <span id="largeZoomLabel">100%</span>
+      <input id="largeZoom" type="range" min="10" max="200" value="100" aria-label="Zoom">
+      <span id="largePosition" class="large-position">0 / 0</span>
+    </div>
   </section>
 
   <!-- EDITOR -->

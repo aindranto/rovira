@@ -3869,6 +3869,138 @@
     paintViewerWindow();
   };
 
+
+  // Mode Lihat Besar A: panel tertutup bawaan, tanpa panel B,
+  // rating/tanda aksi, Edit/Massal aksi pada commit ini.
+  var largeOpen = false, largeGeneration = 0, largeZoomPct = 100;
+  var largeSavedScroll = 0, largePanX = 0, largePanY = 0, largeDrag = null;
+  function largeItem() { return selectedItem(); }
+  function largePaintStatus(item, extra) {
+    var pos = viewerItems.length ? (selectedIndex + 1) + " / " + viewerItems.length : "0 / 0";
+    $("largePosition").textContent = pos;
+    $("largeZoomLabel").textContent = largeZoomPct + "%";
+    $("largeZoom").value = String(largeZoomPct);
+    if (!item) { $("largeStatus").textContent = pos; return; }
+    $("largeTitle").textContent = item.name;
+    $("largeStatus").textContent = [item.name,
+      item.width && item.height ? item.width + " × " + item.height : "",
+      fmtSize(item.size), fmtDate(item.modified), extra || item.error || ""]
+      .filter(Boolean).join(" · ");
+    $("largeInfo").textContent = [item.name,
+      item.width && item.height ? item.width + " × " + item.height : "",
+      fmtSize(item.size), fmtDate(item.modified), item.format || ""]
+      .filter(Boolean).join("\n");
+  }
+  function largeLoad(mode) {
+    var item = largeItem(); if (!item) return;
+    var gen = ++largeGeneration;
+    largePaintStatus(item, "Memuat… / Loading…");
+    $("largeError").hidden = true;
+    var tileSize = 512;
+    var tileX = Math.max(0, Math.floor((item.width || tileSize) / 2 - tileSize / 2 + largePanX));
+    var tileY = Math.max(0, Math.floor((item.height || tileSize) / 2 - tileSize / 2 + largePanY));
+    invoke("viewer_large_preview", {
+      path: item.path, maxSide: 2048, zoomMode: mode, generation: gen,
+      tileX: tileX, tileY: tileY, tileSize: tileSize
+    }).then(function (r) {
+      if (!largeOpen || gen !== largeGeneration || r.generation !== gen) return;
+      $("largeImg").src = r.dataUrl;
+      $("largeImg").style.transform = "scale(" + (largeZoomPct / 100) + ")";
+      item.width = r.originalWidth; item.height = r.originalHeight; item.format = r.format;
+      largePaintStatus(item);
+    }).catch(function (e) {
+      if (!largeOpen || gen !== largeGeneration) return;
+      $("largeImg").removeAttribute("src");
+      $("largeError").hidden = false;
+      $("largeError").textContent = String(e);
+      largePaintStatus(item, String(e));
+    });
+  }
+  function largeGo(index) {
+    if (!viewerItems.length) return;
+    selectViewerItem(Math.max(0, Math.min(viewerItems.length - 1, index)), false);
+    largePanX = 0; largePanY = 0;
+    largeLoad(largeZoomPct >= 100 ? "actual" : "fit");
+  }
+  function openLargeViewer() {
+    if (!selectedItem()) { setStatus(t("needSelection")); return; }
+    largeSavedScroll = $("viewerGrid").scrollTop;
+    largeOpen = true; largeZoomPct = 100; largePanX = 0; largePanY = 0;
+    $("largeViewer").hidden = false;
+    largeLoad("fit");
+    $("largeCanvas").focus();
+  }
+  function closeLargeViewer() {
+    largeOpen = false; largeGeneration++;
+    if (document.fullscreenElement) document.exitFullscreen();
+    $("largeViewer").hidden = true;
+    $("viewerGrid").scrollTop = largeSavedScroll;
+    paintViewerWindow();
+    $("viewerGrid").focus();
+  }
+  function largeSetZoom(pct, mode) {
+    largeZoomPct = Math.max(10, Math.min(200, pct));
+    largeLoad(mode || (largeZoomPct >= 100 ? "actual" : "fit"));
+  }
+  $("largeOpenBtn").addEventListener("click", openLargeViewer);
+  $("largeBackBtn").addEventListener("click", closeLargeViewer);
+  $("largePrevBtn").addEventListener("click", function () { largeGo(selectedIndex - 1); });
+  $("largeNextBtn").addEventListener("click", function () { largeGo(selectedIndex + 1); });
+  $("largeFitBtn").addEventListener("click", function () { largeSetZoom(100, "fit"); });
+  $("largeActualBtn").addEventListener("click", function () { largeSetZoom(100, "actual"); });
+  $("largeZoom").addEventListener("input", function () { largeSetZoom(Number(this.value)); });
+  $("largeInfoBtn").addEventListener("click", function () {
+    var box = $("largeInfo"); box.hidden = !box.hidden;
+    this.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+  });
+  $("largeFullscreenBtn").addEventListener("click", function () {
+    var el = $("largeViewer");
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen();
+  });
+  $("largeCanvas").addEventListener("pointerdown", function (e) {
+    largeDrag = { x: e.clientX, y: e.clientY, panX: largePanX, panY: largePanY };
+  });
+  $("largeCanvas").addEventListener("pointermove", function (e) {
+    if (!largeDrag) return;
+    largePanX = largeDrag.panX + (largeDrag.x - e.clientX);
+    largePanY = largeDrag.panY + (largeDrag.y - e.clientY);
+  });
+  $("largeCanvas").addEventListener("pointerup", function () {
+    if (!largeDrag) return; largeDrag = null;
+    if (largeZoomPct >= 100) largeLoad("actual");
+  });
+  var largeHideTimer = null;
+  $("largeViewer").addEventListener("pointermove", function () {
+    this.classList.remove("bars-hidden");
+    clearTimeout(largeHideTimer);
+    var el = this;
+    largeHideTimer = setTimeout(function () {
+      if (document.fullscreenElement) el.classList.add("bars-hidden");
+    }, 2500);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!largeOpen) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (document.fullscreenElement) document.exitFullscreen();
+      else closeLargeViewer();
+    } else if (e.key === "ArrowLeft") { e.preventDefault(); largeGo(selectedIndex - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); largeGo(selectedIndex + 1); }
+    else if (e.key === "Home") { e.preventDefault(); largeGo(0); }
+    else if (e.key === "End") { e.preventDefault(); largeGo(viewerItems.length - 1); }
+    else if (e.key === "0") largeSetZoom(100, "fit");
+    else if (e.key === "1") largeSetZoom(100, "actual");
+    else if (e.key === "+" || e.key === "=") largeSetZoom(largeZoomPct + 10);
+    else if (e.key === "-") largeSetZoom(largeZoomPct - 10);
+    else if (e.key === "F11") { e.preventDefault(); $("largeFullscreenBtn").click(); }
+  });
+  $("viewerGrid").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && selectedItem()) {
+      e.preventDefault(); e.stopImmediatePropagation(); openLargeViewer();
+    }
+  }, true);
+
   applyShowPaths();
   loadFonts();
   loadFilterList();
