@@ -1,4 +1,4 @@
-// Rovira Dev 0.10.0 UI. Piksel penuh diproses di backend; UI memegang
+// Rovira Dev 0.12.0 UI. Piksel penuh diproses di backend; UI memegang
 // pratinjau, daftar edit dengan flag enabled, dan pilihan area mouse.
 (function () {
   "use strict";
@@ -12,9 +12,13 @@
 
   var STR = {
     id: {
-      theme: "Tema", settings: "Pengaturan", viewer: "Penampil", editor: "Editor",
-      wsBrowse: "Jelajah", wsEdit: "Edit", wsBatch: "Massal", wsCreate: "Buat",
-      undo: "Urungkan", redo: "Ulangi", saveCopy: "Simpan salinan",
+      theme: "Tema", settings: "Pengaturan", viewer: "Kelola", editor: "Edit",
+      wsBrowse: "Kelola", wsEdit: "Edit", wsBatch: "Massal", wsCreate: "Buat",
+      largeView: "Lihat Besar", backGrid: "Kembali ke grid", prevPhoto: "Foto sebelum",
+      nextPhoto: "Foto berikut", panelToggle: "Panel folder dan deret foto",
+      sendEdit: "Kirim ke Edit", addBatch: "Tambah ke Massal", infoMeta: "Info metadata",
+      ratingAlt: "Rating, Alt tambah angka", zoomOut: "Perkecil", zoomIn: "Perbesar",
+      undo: "Urungkan", redo: "Ulangi", saveCopy: "Simpan Salinan",
       folders: "Folder", parentFolder: "Folder atas", rating: "Rating",
       flag: "Tandai", fullscreen: "Layar penuh",
       ratingHint: "Rating dan tanda tersimpan lokal di aplikasi ini, berkas tidak diubah.",
@@ -37,7 +41,7 @@
       railNote: "Foto lokal. Hasil disimpan sebagai salinan. GPS ekspor dihapus.",
       viewerPath: "Berkas atau folder", openFile: "Buka berkas", openFolder: "Buka folder",
       paste: "Tempel clipboard", sort: "Urut", sortName: "Nama", sortDate: "Tanggal",
-      sortSize: "Ukuran", sortDim: "Dimensi", toEditor: "Buka di Editor",
+      sortSize: "Ukuran", sortDim: "Dimensi", toEditor: "Buka di Edit",
       viewerHint: "Klik memilih dan melihat metadata. Klik dua kali membuka Editor. Seret berkas dari Explorer juga bisa.",
       preview: "Pratinjau", noSelection: "Belum ada pilihan. Buka folder lalu klik thumbnail.",
       metaTitle: "Metadata", pathLabel: "Lokasi gambar", open: "Buka",
@@ -74,7 +78,7 @@
       projectTitle: "Proyek .rovira", projectPath: "Lokasi proyek",
       projectSave: "Simpan proyek", projectOpen: "Buka proyek",
       projectHint: "Edit tersimpan otomatis per berkas dan dipulihkan saat berkas dibuka lagi.",
-      batchPaths: "Daftar berkas, satu per baris", addSelected: "Tambah pilihan Penampil",
+      batchPaths: "Daftar berkas, satu per baris", addSelected: "Tambah pilihan Kelola",
       addFolderAll: "Tambah semua folder", clearList: "Kosongkan daftar",
       previewOne: "Pratinjau satu", batchPreviewHint: "Pratinjau berkas pertama tampil di sini.",
       queueTitle: "Antre", presetTitle: "Preset", preset: "Preset",
@@ -87,25 +91,25 @@
       watermarkText: "Teks watermark", watermarkOpacity: "Opacity watermark %",
       batchOut: "Folder tujuan batch",
       batchRecipeHint: "Edit Editor tidak ikut kecuali saklar ini dinyalakan.",
-      batchRun: "Jalankan batch", batchCancel: "Batalkan", batchRetry: "Coba lagi gagal",
+      batchRun: "Mulai Proses", batchCancel: "Batalkan", batchRetry: "Coba lagi gagal",
       copyReport: "Salin laporan", combineListTitle: "Urutan gambar",
-      combineEmpty: "Belum ada gambar. Tambah path atau kirim dari Penampil.",
+      combineEmpty: "Belum ada gambar. Tambah path atau kirim dari Kelola.",
       combinePreviewHint: "Pratinjau gabungan tampil di sini.", combinePath: "Lokasi gambar",
       add: "Tambah", combineMode: "Mode", modeVertical: "Vertikal",
       modeHorizontal: "Horizontal", modeGrid: "Grid", cols: "Kolom grid", gap: "Jarak px",
       bg: "Latar", labelName: "Label nama berkas",
       splitPreviewHint: "Pratinjau potongan tampil di sini.", useCurrent: "Pakai gambar terbuka",
       rows: "Baris", overlap: "Tumpang tindih px", baseName: "Nama dasar",
-      useSelected: "Pakai pilihan Penampil",
+      useSelected: "Pakai pilihan Kelola",
       pickerHint: "Klik gambar untuk mengambil warna piksel asli. Gerakkan kursor untuk loupe.",
-      pickerEmpty: "Belum ada gambar. Buka gambar dulu di Penampil atau Editor.",
+      pickerEmpty: "Belum ada gambar. Buka gambar dulu di Kelola atau Edit.",
       pickerTitle: "Pemilih warna", alpha: "Alpha", copyHex: "Salin HEX",
       copyRgb: "Salin RGB", copyHsl: "Salin HSL", colorHistory: "Riwayat warna",
       clearHistory: "Hapus riwayat warna", filmstrip: "Deret foto",
-      filmstripEmpty: "Buka folder di Penampil untuk mengisi deret foto.",
+      filmstripEmpty: "Buka folder di Kelola untuk mengisi deret foto.",
       close: "Tutup", language: "Bahasa", themeDark: "Gelap", themeLight: "Terang",
       defaultOut: "Folder tujuan bawaan", gpsFixed: "GPS dihapus dari ekspor (tetap)",
-      gpsFixedHint: "Pilihan ini tidak bisa dimatikan pada Dev 0.10.0.",
+      gpsFixedHint: "Pilihan ini tidak bisa dimatikan pada Dev 0.12.0.",
       recentPaths: "Riwayat lokasi", clearRecent: "Hapus riwayat lokasi",
       reportTitle: "Laporan teknis", reportRefresh: "Muat laporan",
       ready: "Siap", opening: "Membuka...", rendering: "Memproses...",
@@ -130,7 +134,7 @@
       brushOn: "Mode kuas aktif, seret di gambar", brushOff: "Mode kuas mati",
       langNow: "Bahasa Indonesia",
       reportEmpty: "Laporan masih kosong, buka atau ekspor gambar dulu",
-      needSelection: "Pilih gambar di Penampil dulu", sentTo: "Dikirim ke",
+      needSelection: "Pilih gambar di Kelola dulu", sentTo: "Dikirim ke",
       addedToBatch: "Ditambah ke Batch", addedToCombine: "Ditambah ke Gabung",
       folderEmpty: "Folder tidak berisi gambar yang didukung",
       itemsCount: "gambar", truncated: "daftar dipotong, persempit folder",
@@ -174,7 +178,7 @@
       batchRecipeOnEmpty: "Saklar menyala, tetapi Editor belum punya edit aktif.",
       batchRecipeOn: "Edit Editor yang ikut: ",
       copyOnlyNote: "Rename saja: berkas disalin apa adanya tanpa kompres ulang.",
-      exportStickyHint: "Tombol ekspor selalu terlihat. Folder tujuan diatur di bagian Ekspor salinan.",
+      exportStickyHint: "Simpan Salinan selalu terlihat. Folder tujuan diatur di bagian Ekspor salinan.",
       webpLossless: "WebP di Rovira selalu lossless, jadi kualitas tidak berpengaruh dan berkas bisa lebih besar.",
       gifFirstFrame: "GIF hasil ekspor hanya satu frame (frame pertama). Untuk animasi pakai modul GIF.",
       pickerExact: "warna piksel asli",
@@ -280,9 +284,13 @@
       op_red_eye: "Red eye", op_sticker: "Stiker", op_frame: "Frame"
     },
     en: {
-      theme: "Theme", settings: "Settings", viewer: "Viewer", editor: "Editor",
-      wsBrowse: "Browse", wsEdit: "Edit", wsBatch: "Batch", wsCreate: "Create",
-      undo: "Undo", redo: "Redo", saveCopy: "Save a copy",
+      theme: "Theme", settings: "Settings", viewer: "Manage", editor: "Edit",
+      wsBrowse: "Manage", wsEdit: "Edit", wsBatch: "Batch", wsCreate: "Create",
+      largeView: "Large View", backGrid: "Back to grid", prevPhoto: "Previous photo",
+      nextPhoto: "Next photo", panelToggle: "Folder and photo strip panel",
+      sendEdit: "Send to Edit", addBatch: "Add to Batch", infoMeta: "Metadata info",
+      ratingAlt: "Rating, Alt plus number", zoomOut: "Zoom out", zoomIn: "Zoom in",
+      undo: "Undo", redo: "Redo", saveCopy: "Save Copy",
       folders: "Folders", parentFolder: "Parent folder", rating: "Rating",
       flag: "Flag", fullscreen: "Full screen",
       ratingHint: "Ratings and flags are stored locally in this app, files are not changed.",
@@ -305,7 +313,7 @@
       railNote: "Local photos. Results save as copies. Export GPS is removed.",
       viewerPath: "File or folder", openFile: "Open file", openFolder: "Open folder",
       paste: "Paste clipboard", sort: "Sort", sortName: "Name", sortDate: "Date",
-      sortSize: "Size", sortDim: "Dimensions", toEditor: "Open in Editor",
+      sortSize: "Size", sortDim: "Dimensions", toEditor: "Open in Edit",
       viewerHint: "Click to select and see metadata. Double-click opens the Editor. Dragging from Explorer also works.",
       preview: "Preview", noSelection: "Nothing selected. Open a folder, then click a thumbnail.",
       metaTitle: "Metadata", pathLabel: "Image location", open: "Open",
@@ -342,7 +350,7 @@
       projectTitle: "Project .rovira", projectPath: "Project location",
       projectSave: "Save project", projectOpen: "Open project",
       projectHint: "Edits autosave per file and are restored when the file is opened again.",
-      batchPaths: "File list, one per line", addSelected: "Add Viewer selection",
+      batchPaths: "File list, one per line", addSelected: "Add Manage selection",
       addFolderAll: "Add whole folder", clearList: "Clear list",
       previewOne: "Preview one", batchPreviewHint: "The first file preview appears here.",
       queueTitle: "Queue", presetTitle: "Preset", preset: "Preset",
@@ -355,25 +363,25 @@
       watermarkText: "Watermark text", watermarkOpacity: "Watermark opacity %",
       batchOut: "Batch output folder",
       batchRecipeHint: "Editor edits stay out unless this switch is on.",
-      batchRun: "Run batch", batchCancel: "Cancel", batchRetry: "Retry failed",
+      batchRun: "Start Processing", batchCancel: "Cancel", batchRetry: "Retry failed",
       copyReport: "Copy report", combineListTitle: "Image order",
-      combineEmpty: "No images yet. Add a path or send from the Viewer.",
+      combineEmpty: "No images yet. Add a path or send from Manage.",
       combinePreviewHint: "The combined preview appears here.", combinePath: "Image location",
       add: "Add", combineMode: "Mode", modeVertical: "Vertical",
       modeHorizontal: "Horizontal", modeGrid: "Grid", cols: "Grid columns", gap: "Gap px",
       bg: "Background", labelName: "File name labels",
       splitPreviewHint: "The piece preview appears here.", useCurrent: "Use open image",
       rows: "Rows", overlap: "Overlap px", baseName: "Base name",
-      useSelected: "Use Viewer selection",
+      useSelected: "Use Manage selection",
       pickerHint: "Click the image to pick the original pixel color. Move the cursor for the loupe.",
-      pickerEmpty: "No image yet. Open an image in the Viewer or Editor first.",
+      pickerEmpty: "No image yet. Open an image in Manage or Edit first.",
       pickerTitle: "Color picker", alpha: "Alpha", copyHex: "Copy HEX",
       copyRgb: "Copy RGB", copyHsl: "Copy HSL", colorHistory: "Color history",
       clearHistory: "Clear color history", filmstrip: "Photo strip",
-      filmstripEmpty: "Open a folder in the Viewer to fill the photo strip.",
+      filmstripEmpty: "Open a folder in Manage to fill the photo strip.",
       close: "Close", language: "Language", themeDark: "Dark", themeLight: "Light",
       defaultOut: "Default output folder", gpsFixed: "GPS removed from exports (fixed)",
-      gpsFixedHint: "This cannot be turned off in Dev 0.10.0.",
+      gpsFixedHint: "This cannot be turned off in Dev 0.12.0.",
       recentPaths: "Location history", clearRecent: "Clear location history",
       reportTitle: "Technical report", reportRefresh: "Load report",
       ready: "Ready", opening: "Opening...", rendering: "Processing...",
@@ -398,7 +406,7 @@
       brushOn: "Brush mode on, drag on the image", brushOff: "Brush mode off",
       langNow: "English",
       reportEmpty: "Report is empty, open or export an image first",
-      needSelection: "Select an image in the Viewer first", sentTo: "Sent to",
+      needSelection: "Select an image in Manage first", sentTo: "Sent to",
       addedToBatch: "Added to Batch", addedToCombine: "Added to Combine",
       folderEmpty: "The folder has no supported images",
       itemsCount: "images", truncated: "list truncated, narrow the folder",
@@ -442,7 +450,7 @@
       batchRecipeOnEmpty: "Switch is on, but the Editor has no active edits.",
       batchRecipeOn: "Editor edits included: ",
       copyOnlyNote: "Rename only: files are copied as-is without recompression.",
-      exportStickyHint: "The export button stays visible. Set the output folder in the Export copy section.",
+      exportStickyHint: "Save Copy stays visible. Set the output folder in the Export copy section.",
       webpLossless: "WebP in Rovira is always lossless, so quality has no effect and files can be larger.",
       gifFirstFrame: "Exported GIF holds a single frame (the first). Use the GIF module for animation.",
       pickerExact: "original pixel color",
@@ -588,6 +596,9 @@
     });
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
       el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
+      el.setAttribute("title", t(el.getAttribute("data-i18n-title")));
     });
     $("langSelect").value = lang;
     if (typeof updateBatchRecipeSummary === "function") updateBatchRecipeSummary();
@@ -920,7 +931,7 @@
       .catch(fail);
   }
 
-  // ---- Penampil ----
+  // ---- Kelola ----
   function selectedItem() {
     return selectedIndex >= 0 ? viewerItems[selectedIndex] : null;
   }
@@ -1323,7 +1334,7 @@
     $("buatNav").hidden = ws !== "buat";
     seedSharedSelection(name);
   }
-  // Satu pilihan bersama: foto terpilih di Jelajah ikut ke ruang lain.
+  // Satu pilihan bersama: foto terpilih di Kelola ikut ke ruang lain.
   function seedSharedSelection(name) {
     var path = selectedPath();
     if (!path) return;
@@ -3073,7 +3084,7 @@
   updateTextareaCount("gifPaths", "gifCount");
   updateBatchRecipeSummary();
   refreshFormatHints();
-  setStatus(t("ready"), "Dev 0.10.0");
+  setStatus(t("ready"), "Dev 0.12.0");
 
   var lastPath = "";
   try { lastPath = localStorage.getItem("rovira.autosave.last") || ""; } catch (e) {}
@@ -3253,7 +3264,7 @@
     paintRating();
   };
   paintRating();
-  // Pohon folder Jelajah.
+  // Pohon folder Kelola.
   var currentDir = "", parentDir = "";
   function folderButton(entry) {
     var b = document.createElement("button");

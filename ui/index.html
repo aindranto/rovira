@@ -3,30 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rovira Dev 0.10.0</title>
+<title>Rovira Dev 0.12.0</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 24 L12 8 L18 17 L22 11 L30 24 Z" fill="currentColor"/></svg>
-    <strong>Rovira</strong> <span class="dev-tag">Dev 0.10.0</span>
+    <strong>Rovira</strong> <span class="dev-tag">Dev 0.12.0</span>
   </div>
   <nav class="ws-tabs" aria-label="Ruang kerja">
-    <button type="button" class="ws-tab active" data-ws="jelajah" data-i18n="wsBrowse">Jelajah</button>
-    <button type="button" class="ws-tab" data-ws="edit" data-i18n="wsEdit">Edit</button>
-    <button type="button" class="ws-tab" data-ws="massal" data-i18n="wsBatch">Massal</button>
-    <button type="button" class="ws-tab" data-ws="buat" data-i18n="wsCreate">Buat</button>
+    <button type="button" class="ws-tab active icon-label" data-ws="jelajah" data-i18n-aria="wsBrowse" data-i18n-title="wsBrowse"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span data-i18n="wsBrowse">Kelola</span></button>
+    <button type="button" class="ws-tab icon-label" data-ws="edit" data-i18n-aria="wsEdit" data-i18n-title="wsEdit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg><span data-i18n="wsEdit">Edit</span></button>
+    <button type="button" class="ws-tab icon-label" data-ws="massal" data-i18n-aria="wsBatch" data-i18n-title="wsBatch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span data-i18n="wsBatch">Massal</span></button>
+    <button type="button" class="ws-tab icon-label" data-ws="buat" data-i18n-aria="wsCreate" data-i18n-title="wsCreate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg><span data-i18n="wsCreate">Buat</span></button>
   </nav>
   <div class="top-actions">
-    <button id="topOpenBtn" type="button" data-i18n="open">Buka</button>
-    <button id="topUndoBtn" type="button" data-i18n="undo">Urungkan</button>
-    <button id="topRedoBtn" type="button" data-i18n="redo">Ulangi</button>
-    <button id="topSaveBtn" type="button" class="primary" data-i18n="saveCopy">Simpan salinan</button>
-    <button id="printBtnTop" type="button" data-i18n="print">Cetak</button>
-    <button id="captureBtnTop" type="button" data-i18n="capture">Tangkap layar</button>
+    <button id="topOpenBtn" type="button" class="icon-btn" data-i18n-aria="open" data-i18n-title="open"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+    <button id="topUndoBtn" type="button" class="icon-btn" data-i18n-aria="undo" data-i18n-title="undo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="topRedoBtn" type="button" class="icon-btn" data-i18n-aria="redo" data-i18n-title="redo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button id="topSaveBtn" type="button" class="icon-label ctx" data-i18n-aria="saveCopy" data-i18n-title="saveCopy"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span data-i18n="saveCopy">Simpan Salinan</span></button>
+    <button id="printBtnTop" type="button" class="icon-btn ctx" data-i18n-aria="print" data-i18n-title="print"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5"/><path d="M7 17H4V8h16v9h-3"/><path d="M7 14h10v7H7z"/></svg></button>
+    <button id="captureBtnTop" type="button" class="icon-btn ctx" data-i18n-aria="capture" data-i18n-title="capture"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     <button id="langToggle" type="button" aria-label="Bahasa / Language">ID / EN</button>
-    <button id="themeToggle" type="button" data-i18n="theme">Tema</button>
-    <button id="settingsBtn" type="button" data-i18n="settings">Pengaturan</button>
+    <button id="themeToggle" type="button" class="icon-btn ctx" data-i18n-aria="theme" data-i18n-title="theme"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z"/></svg></button>
+    <button id="settingsBtn" type="button" class="icon-btn ctx" data-i18n-aria="settings" data-i18n-title="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
   </div>
 </header>
 
@@ -41,18 +41,18 @@
       <h2 data-i18n="folders">Folder</h2>
       <div id="quickFolders" class="folder-list"></div>
       <p id="currentFolder" class="hint mono path-field"></p>
-      <button id="parentFolderBtn" type="button" data-i18n="parentFolder">Folder atas</button>
+      <button id="parentFolderBtn" type="button" class="icon-btn ctx" data-i18n-aria="parentFolder" data-i18n-title="parentFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg></button>
       <div id="subFolders" class="folder-list"></div>
     </aside>
     <div class="stage-wrap">
       <div class="open-bar">
         <label class="path-field grow"><span data-i18n="viewerPath">Berkas atau folder</span>
           <input id="viewerPath" type="text" placeholder="C:\Users\...\Foto" autocomplete="off"></label>
-        <button id="openFileBtn" type="button" data-i18n="openFile">Buka berkas</button>
-        <button id="scanFolderBtn" type="button" data-i18n="openFolder">Buka folder</button>
-        <button id="viewerBrowseFileBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
-        <button id="viewerBrowseFolderBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
-        <button id="pasteBtn" type="button" data-i18n="paste">Tempel clipboard</button>
+        <button id="openFileBtn" type="button" class="icon-btn" data-i18n-aria="openFile" data-i18n-title="openFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
+        <button id="scanFolderBtn" type="button" class="icon-label" data-i18n-aria="openFolder" data-i18n-title="openFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="openFolder">Buka folder</span></button>
+        <button id="viewerBrowseFileBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFile" data-i18n-title="browseFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
+        <button id="viewerBrowseFolderBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFolder" data-i18n-title="browseFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <button id="pasteBtn" type="button" class="icon-btn ctx" data-i18n-aria="paste" data-i18n-title="paste"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="18" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 12h6M9 16h4"/></svg></button>
       </div>
       <div class="toolbar">
         <label class="inline"><span data-i18n="sort">Urut</span>
@@ -64,9 +64,9 @@
           </select></label>
         <span id="viewerCount" class="hint"></span>
         <span class="spacer"></span>
-        <button id="largeOpenBtn" type="button" title="Lihat besar / Large view">Lihat besar</button>
-        <button id="openEditorBtn" type="button" data-i18n="toEditor">Buka di Editor</button>
-        <button id="viewerPrintBtn" type="button" data-i18n="print">Cetak</button>
+        <button id="largeOpenBtn" type="button" class="icon-label primary" data-i18n-aria="largeView" data-i18n-title="largeView"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg><span data-i18n="largeView">Lihat Besar</span></button>
+        <button id="openEditorBtn" type="button" class="icon-btn ctx" data-i18n-aria="toEditor" data-i18n-title="toEditor"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button>
+        <button id="viewerPrintBtn" type="button" class="icon-btn ctx" data-i18n-aria="print" data-i18n-title="print"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5"/><path d="M7 17H4V8h16v9h-3"/><path d="M7 14h10v7H7z"/></svg></button>
       </div>
       <div id="viewerGrid" class="thumb-grid" role="listbox" aria-label="Grid thumbnail" tabindex="0"></div>
       <p class="hint" data-i18n="viewerHint">Klik memilih dan melihat metadata. Klik dua kali membuka Editor. Seret berkas dari Explorer juga bisa.</p>
@@ -79,8 +79,8 @@
       <h2 data-i18n="rating">Rating</h2>
       <div id="ratingStars" class="rating" role="radiogroup" aria-label="Rating"></div>
       <div class="row">
-        <button id="flagBtn" type="button" aria-pressed="false" data-i18n="flag">Tandai</button>
-        <button id="fullscreenBtn" type="button" data-i18n="fullscreen">Layar penuh</button>
+        <button id="flagBtn" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="flag" data-i18n-title="flag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+        <button id="fullscreenBtn" type="button" class="icon-btn ctx" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>
       <p class="hint" data-i18n="ratingHint">Rating dan tanda tersimpan lokal di aplikasi ini, berkas tidak diubah.</p>
     </aside>
@@ -88,17 +88,17 @@
 
   <section id="largeViewer" class="large-viewer" hidden aria-label="Mode Lihat Besar / Large view mode">
     <div class="large-bar">
-      <button id="largeBackBtn" type="button" title="Kembali ke grid / Back to grid">← Grid</button>
-      <button id="largePrevBtn" type="button" title="Foto sebelum / Previous photo" aria-label="Foto sebelum / Previous photo">‹</button>
-      <button id="largeNextBtn" type="button" title="Foto berikut / Next photo" aria-label="Foto berikut / Next photo">›</button>
-      <strong id="largeTitle">Jelajah</strong><span class="spacer"></span>
-      <button id="largePanelBtn" type="button" title="Panel folder dan deret foto / Folder and photo strip panel" aria-expanded="false">☰ Panel</button>
-      <button id="largeRatingBtn" type="button" title="Rating Alt tambah angka / Rating Alt plus number">★ <span id="largeRatingValue">0</span></button>
-      <button id="largeFlagBtn" type="button" title="Tandai foto / Mark photo" aria-pressed="false">◆ Tanda</button>
-      <button id="largeEditBtn" type="button" title="Kirim ke Edit / Send to Edit">Edit</button>
-      <button id="largeBatchBtn" type="button" title="Tambah ke Massal / Add to Batch">+ Massal</button>
-      <button id="largeInfoBtn" type="button" title="Info metadata / Metadata info" aria-expanded="false">i Info</button>
-      <button id="largeFullscreenBtn" type="button" title="Layar penuh / Fullscreen" aria-label="Layar penuh / Fullscreen">⛶</button>
+      <button id="largeBackBtn" type="button" class="icon-btn" data-i18n-aria="backGrid" data-i18n-title="backGrid"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M10 6l-6 6 6 6"/></svg></button>
+      <button id="largePrevBtn" type="button" class="icon-btn" data-i18n-aria="prevPhoto" data-i18n-title="prevPhoto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg></button>
+      <button id="largeNextBtn" type="button" class="icon-btn" data-i18n-aria="nextPhoto" data-i18n-title="nextPhoto"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l7 7-7 7"/></svg></button>
+      <strong id="largeTitle">Kelola</strong><span class="spacer"></span>
+      <button id="largePanelBtn" type="button" aria-expanded="false" class="icon-btn ctx" data-i18n-aria="panelToggle" data-i18n-title="panelToggle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <button id="largeRatingBtn" type="button" class="icon-label ctx" data-i18n-aria="ratingAlt" data-i18n-title="ratingAlt"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z"/></svg><span id="largeRatingValue">0</span></button>
+      <button id="largeFlagBtn" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="flag" data-i18n-title="flag"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+      <button id="largeEditBtn" type="button" class="icon-btn ctx" data-i18n-aria="sendEdit" data-i18n-title="sendEdit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button>
+      <button id="largeBatchBtn" type="button" class="icon-btn ctx" data-i18n-aria="addBatch" data-i18n-title="addBatch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+      <button id="largeInfoBtn" type="button" aria-expanded="false" class="icon-btn ctx" data-i18n-aria="infoMeta" data-i18n-title="infoMeta"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+      <button id="largeFullscreenBtn" type="button" class="icon-btn ctx" data-i18n-aria="fullscreen" data-i18n-title="fullscreen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
     <div class="large-body">
       <aside id="largePanel" class="large-panel" hidden aria-label="Panel folder dan deret foto / Folder and photo strip panel">
@@ -113,7 +113,7 @@
     </div>
     <div id="largeStatus" class="large-status" aria-live="polite"></div>
     <div class="large-bar large-bottom">
-      <button id="largeFitBtn" type="button" title="Pas layar / Fit screen">Pas</button>
+      <button id="largeFitBtn" type="button" class="icon-btn ctx" data-i18n-aria="fit" data-i18n-title="fit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8"/></svg></button>
       <button id="largeActualBtn" type="button" title="Piksel asli / Actual pixels">1:1</button>
       <span id="largeZoomLabel">100%</span>
       <input id="largeZoom" type="range" min="10" max="200" value="100" aria-label="Zoom">
@@ -124,20 +124,20 @@
   <!-- EDITOR -->
   <section class="module-view" id="view-editor" hidden>
     <nav class="tool-rail" aria-label="Alat edit">
-      <button type="button" class="tool-item active" data-tool="crop" data-i18n="toolCrop">Potong</button>
-      <button type="button" class="tool-item" data-tool="color" data-i18n="toolAdjust">Sesuaikan</button>
-      <button type="button" class="tool-item" data-tool="effect" data-i18n="toolFilter">Filter</button>
-      <button type="button" class="tool-item" data-tool="brush" data-i18n="toolRetouch">Retouch</button>
-      <button type="button" class="tool-item" data-tool="object" data-i18n="toolAdd">Tambahkan</button>
-      <button type="button" class="tool-item" data-tool="cutout" data-i18n="toolCutout">Cut Out</button>
-      <button type="button" class="tool-item" data-tool="picker" data-i18n="toolPicker">Color Picker</button>
+      <button type="button" class="tool-item active icon-label" data-tool="crop" data-i18n-aria="toolCrop" data-i18n-title="toolCrop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14h14M2 6h14v14"/></svg><span data-i18n="toolCrop">Potong</span></button>
+      <button type="button" class="tool-item icon-label" data-tool="color" data-i18n-aria="toolAdjust" data-i18n-title="toolAdjust"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg><span data-i18n="toolAdjust">Sesuaikan</span></button>
+      <button type="button" class="tool-item icon-label" data-tool="effect" data-i18n-aria="toolFilter" data-i18n-title="toolFilter"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L15 9M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8L12.5 6.5l1.8-.7zM19 11l.5 1.2 1.2.5-1.2.5L19 14.5l-.5-1.3-1.2-.5 1.2-.5z"/></svg><span data-i18n="toolFilter">Filter</span></button>
+      <button type="button" class="tool-item icon-label" data-tool="brush" data-i18n-aria="toolRetouch" data-i18n-title="toolRetouch"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5-8 8H7v-5z"/><path d="M7 17c-2 0-4 2-4 4 2 0 4-2 4-4z"/></svg><span data-i18n="toolRetouch">Retouch</span></button>
+      <button type="button" class="tool-item icon-label" data-tool="object" data-i18n-aria="toolAdd" data-i18n-title="toolAdd"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="toolAdd">Tambahkan</span></button>
+      <button type="button" class="tool-item icon-label" data-tool="cutout" data-i18n-aria="toolCutout" data-i18n-title="toolCutout"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 19M8.5 16.5L20 5"/></svg><span data-i18n="toolCutout">Cut Out</span></button>
+      <button type="button" class="tool-item icon-label" data-tool="picker" data-i18n-aria="toolPicker" data-i18n-title="toolPicker"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-8.5 8.5H6V13z"/><path d="M12 6l6 6M4 20h4"/></svg><span data-i18n="toolPicker">Color Picker</span></button>
     </nav>
     <div class="stage-wrap">
       <div class="open-bar">
         <label class="path-field grow"><span data-i18n="pathLabel">Lokasi gambar</span>
           <input id="editorPath" type="text" placeholder="C:\Users\...\foto.jpg" autocomplete="off"></label>
-        <button id="openEditorPathBtn" type="button" data-i18n="open">Buka</button>
-        <button id="editorBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
+        <button id="openEditorPathBtn" type="button" class="icon-btn" data-i18n-aria="open" data-i18n-title="open"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <button id="editorBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFile" data-i18n-title="browseFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
         <span class="hint" data-i18n="dropHint">atau seret berkas dari Explorer ke jendela ini</span>
       </div>
       <section id="stage" class="stage" tabindex="0" data-i18n-aria="canvasLabel" aria-label="Kanvas gambar">
@@ -151,14 +151,14 @@
         </div>
       </section>
       <div class="toolbar">
-        <button id="zoomOut" type="button" aria-label="Zoom -">-</button>
+        <button id="zoomOut" type="button" class="icon-btn ctx" data-i18n-aria="zoomOut" data-i18n-title="zoomOut"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
         <span id="zoomLabel">100%</span>
-        <button id="zoomIn" type="button" aria-label="Zoom +">+</button>
-        <button id="zoomFit" type="button" data-i18n="fit">Pas layar</button>
+        <button id="zoomIn" type="button" class="icon-btn ctx" data-i18n-aria="zoomIn" data-i18n-title="zoomIn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="zoomFit" type="button" class="icon-btn ctx" data-i18n-aria="fit" data-i18n-title="fit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><rect x="8" y="8" width="8" height="8"/></svg></button>
         <button id="zoom100Btn" type="button">100%</button>
-        <button id="beforeAfterBtn" type="button" data-i18n="beforeAfter">Tahan: sebelum</button>
-        <button id="detailBtn" type="button" data-i18n="detail">Detail tengah 512</button>
-        <button id="printBtn" type="button" data-i18n="print">Cetak</button>
+        <button id="beforeAfterBtn" type="button" class="icon-btn ctx" data-i18n-aria="beforeAfter" data-i18n-title="beforeAfter"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M8 9l-2 3 2 3M16 9l2 3-2 3"/></svg></button>
+        <button id="detailBtn" type="button" class="icon-btn ctx" data-i18n-aria="detail" data-i18n-title="detail"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button id="printBtn" type="button" class="icon-btn ctx" data-i18n-aria="print" data-i18n-title="print"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5"/><path d="M7 17H4V8h16v9h-3"/><path d="M7 14h10v7H7z"/></svg></button>
         <span id="docInfo" class="hint"></span>
       </div>
       <div id="detailBox" class="detail-box" hidden>
@@ -167,13 +167,13 @@
     </div>
     <aside class="panel">
       <div class="row">
-        <button id="undoBtn" type="button">Undo</button>
-        <button id="redoBtn" type="button">Redo</button>
-        <button id="resetBtn" type="button" data-i18n="reset">Reset edit</button>
+        <button id="undoBtn" type="button" class="icon-btn" data-i18n-aria="undo" data-i18n-title="undo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button id="redoBtn" type="button" class="icon-btn" data-i18n-aria="redo" data-i18n-title="redo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+        <button id="resetBtn" type="button" class="icon-label ctx" data-i18n-aria="reset" data-i18n-title="reset"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1-1 6"/><path d="M3 4v6h6"/></svg><span data-i18n="reset">Reset edit</span></button>
       </div>
       <div class="export-bar">
-        <button id="exportBtnTop" type="button" class="primary" data-i18n="export">Ekspor</button>
-        <span class="hint" data-i18n="exportStickyHint">Tombol ekspor selalu terlihat. Folder tujuan diatur di bagian Ekspor salinan.</span>
+        <button id="exportBtnTop" type="button" class="primary icon-label" data-i18n-aria="saveCopy" data-i18n-title="saveCopy"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span data-i18n="saveCopy">Ekspor</span></button>
+        <span class="hint" data-i18n="exportStickyHint">Simpan Salinan selalu terlihat. Folder tujuan diatur di bagian Ekspor salinan.</span>
       </div>
       <div class="group-tabs" role="tablist">
         <button type="button" class="group-tab active" data-group="crop" data-i18n="groupCrop">Potong</button>
@@ -185,31 +185,31 @@
 
       <section class="group-panel" id="group-crop">
         <div class="row">
-          <button id="rotateLBtn" type="button" data-i18n="rotateL">Putar -90</button>
-          <button id="rotateRBtn" type="button" data-i18n="rotateR">Putar 90</button>
-          <button id="flipHBtn" type="button" data-i18n="flipH">Balik mendatar</button>
-          <button id="flipVBtn" type="button" data-i18n="flipV">Balik tegak</button>
+          <button id="rotateLBtn" type="button" class="icon-btn ctx" data-i18n-aria="rotateL" data-i18n-title="rotateL"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1-1 6"/><path d="M3 4v6h6"/></svg></button>
+          <button id="rotateRBtn" type="button" class="icon-btn ctx" data-i18n-aria="rotateR" data-i18n-title="rotateR"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0 1 6"/><path d="M21 4v6h-6"/></svg></button>
+          <button id="flipHBtn" type="button" class="icon-btn ctx" data-i18n-aria="flipH" data-i18n-title="flipH"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M8 7L3 12l5 5zM16 7l5 5-5 5z"/></svg></button>
+          <button id="flipVBtn" type="button" class="icon-btn ctx" data-i18n-aria="flipV" data-i18n-title="flipV"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><path d="M7 8l5-5 5 5zM7 16l5 5 5-5z"/></svg></button>
         </div>
         <div class="grid2">
           <label><span data-i18n="cropW">Lebar potong %</span><input id="cropW" type="number" min="10" max="100" value="80"></label>
           <label><span data-i18n="cropH">Tinggi potong %</span><input id="cropH" type="number" min="10" max="100" value="80"></label>
         </div>
-        <button id="cropBtn" type="button" data-i18n="cropApply">Terapkan potong tengah</button>
-        <button id="cropSelectBtn" type="button" aria-pressed="false" data-i18n="selectCrop">Pilih area potong dengan mouse</button>
+        <button id="cropBtn" type="button" class="ctx" data-i18n="cropApply">Terapkan potong tengah</button>
+        <button id="cropSelectBtn" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="selectCrop" data-i18n-title="selectCrop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" stroke-dasharray="4 3"/></svg></button>
         <p class="hint" data-i18n="selectHint">Aktifkan pilihan area, lalu seret kotak di gambar.</p>
         <div class="grid2">
           <label><span data-i18n="resizeW">Lebar baru</span><input id="resizeW" type="number" min="1" placeholder="1920"></label>
           <label><span data-i18n="resizeH">Tinggi baru</span><input id="resizeH" type="number" min="1" placeholder="1080"></label>
         </div>
-        <button id="resizeBtn" type="button" data-i18n="resizeApply">Terapkan ukuran baru</button>
+        <button id="resizeBtn" type="button" class="ctx" data-i18n="resizeApply">Terapkan ukuran baru</button>
         <div class="grid2">
           <label><span data-i18n="borderSize">Bingkai px</span><input id="borderSize" type="number" min="1" value="24"></label>
           <label><span data-i18n="borderColor">Warna bingkai</span><input id="borderColor" type="color" value="#ffffff"></label>
         </div>
-        <button id="borderBtn" type="button" data-i18n="borderApply">Tambah bingkai</button>
+        <button id="borderBtn" type="button" class="ctx" data-i18n="borderApply">Tambah bingkai</button>
         <label><span data-i18n="straighten">Luruskan (derajat)</span> <output id="straightenVal">0</output>
           <input id="straighten" type="range" min="-15" max="15" step="0.5" value="0"></label>
-        <button id="straightenBtn" type="button" data-i18n="straightenApply">Terapkan luruskan</button>
+        <button id="straightenBtn" type="button" class="ctx" data-i18n="straightenApply">Terapkan luruskan</button>
         <p class="hint" data-i18n="straightenHint">Sudut kosong hasil putaran dipotong, ukuran kanvas tetap.</p>
       </section>
 
@@ -228,8 +228,8 @@
           <input id="tint" type="range" min="-100" max="100" step="1" value="0"></label>
         <label><span data-i18n="hue">Hue</span> <output id="hueVal">0</output>
           <input id="hue" type="range" min="-180" max="180" step="1" value="0"></label>
-        <button id="autoEnhanceBtn" type="button" class="primary" data-i18n="autoEnhance">Perbaiki otomatis</button>
-        <button id="colorResetBtn" type="button" data-i18n="colorReset">Nolkan warna</button>
+        <button id="autoEnhanceBtn" type="button" class="icon-label ctx" data-i18n-aria="autoEnhance" data-i18n-title="autoEnhance"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.5 4L17 8.5l-3.5 1.5L12 14l-1.5-4L7 8.5 10.5 7z"/><path d="M18 14l.8 2 2 .8-2 .8L18 19.5l-.8-1.9-2-.8 2-.8z"/></svg><span data-i18n="autoEnhance">Perbaiki otomatis</span></button>
+        <button id="colorResetBtn" type="button" class="icon-btn ctx" data-i18n-aria="colorReset" data-i18n-title="colorReset"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1-1 6"/><path d="M3 4v6h6"/></svg></button>
         <p class="hint" data-i18n="sliderHint">Geser: pratinjau hasil akhir, diperbarui saat digeser.</p>
         <h3 data-i18n="levelsTitle">Level</h3>
         <label><span data-i18n="levelBlack">Titik hitam</span> <output id="levelBlackVal">0</output>
@@ -238,7 +238,7 @@
           <input id="levelWhite" type="range" min="55" max="255" step="1" value="255"></label>
         <label><span data-i18n="levelGamma">Gamma</span> <output id="levelGammaVal">1.0</output>
           <input id="levelGamma" type="range" min="0.3" max="3" step="0.05" value="1"></label>
-        <button id="levelsBtn" type="button" data-i18n="levelsApply">Terapkan level</button>
+        <button id="levelsBtn" type="button" class="ctx" data-i18n="levelsApply">Terapkan level</button>
         <h3 data-i18n="curvesTitle">Kurva</h3>
         <label><span data-i18n="curveShadow">Bayangan</span> <output id="curveShadowVal">0</output>
           <input id="curveShadow" type="range" min="-80" max="80" step="1" value="0"></label>
@@ -246,10 +246,10 @@
           <input id="curveMid" type="range" min="-80" max="80" step="1" value="0"></label>
         <label><span data-i18n="curveHigh">Terang</span> <output id="curveHighVal">0</output>
           <input id="curveHigh" type="range" min="-80" max="80" step="1" value="0"></label>
-        <button id="curvesBtn" type="button" data-i18n="curvesApply">Terapkan kurva</button>
+        <button id="curvesBtn" type="button" class="ctx" data-i18n="curvesApply">Terapkan kurva</button>
         <h3 data-i18n="histogram">Histogram</h3>
         <canvas id="histCanvas" width="280" height="90"></canvas>
-        <button id="histBtn" type="button" data-i18n="histRefresh">Muat histogram</button>
+        <button id="histBtn" type="button" class="icon-btn ctx" data-i18n-aria="histRefresh" data-i18n-title="histRefresh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M9 20V4M14 20v-8M19 20V7"/></svg></button>
       </section>
 
       <section class="group-panel" id="group-effect" hidden>
@@ -265,7 +265,7 @@
         </div>
         <p class="hint" data-i18n="effectHint">Efek masuk daftar edit dan bisa dimatikan per operasi.</p>
         <h3 data-i18n="filterPresets">Preset filter</h3>
-        <button id="filterPreviewBtn" type="button" data-i18n="filterLoad">Muat pratinjau filter</button>
+        <button id="filterPreviewBtn" type="button" class="icon-btn ctx" data-i18n-aria="filterLoad" data-i18n-title="filterLoad"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <div id="filterGrid" class="filter-grid"></div>
         <p class="hint" data-i18n="filterHint">Klik pratinjau untuk memakai filter. Kekuatan mengikuti slider di atas.</p>
       </section>
@@ -291,8 +291,8 @@
           <label><span data-i18n="outlineColor">Warna garis tepi</span><input id="objOutlineColor" type="color" value="#000000"></label>
           <label><span data-i18n="textOpacity">Opacity teks %</span><input id="objOpacity" type="number" min="5" max="100" value="100"></label>
         </div>
-        <button id="addTextBtn" type="button" data-i18n="addText">Tambah teks</button>
-        <button id="textMoveBtn" type="button" aria-pressed="false" data-i18n="moveText">Geser teks terakhir dengan mouse</button>
+        <button id="addTextBtn" type="button" class="icon-btn ctx" data-i18n-aria="addText" data-i18n-title="addText"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M12 5v14"/></svg></button>
+        <button id="textMoveBtn" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="moveText" data-i18n-title="moveText"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4M7 8L3 12l4 4M17 8l4 4-4 4"/></svg></button>
         <div class="grid2">
           <label><span data-i18n="shapeKind">Bentuk</span>
             <select id="shapeKind">
@@ -308,14 +308,14 @@
           <label><span data-i18n="shapeW">Lebar bentuk %</span><input id="shapeW" type="number" min="1" max="100" value="30"></label>
           <label><span data-i18n="shapeH">Tinggi bentuk %</span><input id="shapeH" type="number" min="1" max="100" value="20"></label>
         </div>
-        <button id="addShapeBtn" type="button" data-i18n="addShape">Tambah bentuk</button>
-        <button id="shapeSelectBtn" type="button" aria-pressed="false" data-i18n="selectShape">Pilih area bentuk dengan mouse</button>
+        <button id="addShapeBtn" type="button" class="icon-btn ctx" data-i18n-aria="addShape" data-i18n-title="addShape"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="12" height="12" rx="1"/><circle cx="16" cy="16" r="5"/></svg></button>
+        <button id="shapeSelectBtn" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="selectShape" data-i18n-title="selectShape"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" stroke-dasharray="4 3"/></svg></button>
         <div class="grid2">
           <label><span data-i18n="mosaicArea">Area mosaic %</span><input id="mosaicArea" type="number" min="5" max="100" value="40"></label>
           <label><span data-i18n="mosaicBlock">Blok mosaic px</span><input id="mosaicBlock" type="number" min="2" value="24"></label>
         </div>
-        <button id="mosaicBtn" type="button" data-i18n="mosaicApply">Terapkan mosaic</button>
-        <button id="mosaicSelectBtn" type="button" aria-pressed="false" data-i18n="selectMosaic">Pilih area mosaic dengan mouse</button>
+        <button id="mosaicBtn" type="button" class="ctx" data-i18n="mosaicApply">Terapkan mosaic</button>
+        <button id="mosaicSelectBtn" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="selectMosaic" data-i18n-title="selectMosaic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" stroke-dasharray="4 3"/></svg></button>
         <h3 data-i18n="stickerTitle">Stiker orisinal</h3>
         <div class="grid2">
           <label><span data-i18n="stickerKind">Stiker</span>
@@ -332,7 +332,7 @@
           <label><span data-i18n="stickerSize">Ukuran stiker px</span><input id="stickerSize" type="number" min="16" value="220"></label>
           <label><span data-i18n="stickerRotation">Putaran derajat</span><input id="stickerRotation" type="number" min="-180" max="180" value="0"></label>
         </div>
-        <button id="addStickerBtn" type="button" data-i18n="addSticker">Tambah stiker</button>
+        <button id="addStickerBtn" type="button" class="icon-btn ctx" data-i18n-aria="addSticker" data-i18n-title="addSticker"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v11l-5 5H5z"/><path d="M19 14h-5v5"/><circle cx="10" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg></button>
         <h3 data-i18n="frameTitle">Frame orisinal</h3>
         <div class="grid2">
           <label><span data-i18n="frameKind">Frame</span>
@@ -347,12 +347,12 @@
             </select></label>
           <label><span data-i18n="frameSize">Lebar frame px</span><input id="frameSize" type="number" min="2" value="24"></label>
         </div>
-        <button id="addFrameBtn" type="button" data-i18n="addFrame">Tambah frame</button>
+        <button id="addFrameBtn" type="button" class="icon-btn ctx" data-i18n-aria="addFrame" data-i18n-title="addFrame"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1"/><rect x="7" y="7" width="10" height="10"/></svg></button>
       </section>
 
       <section class="group-panel" id="group-brush" hidden>
         <div class="row">
-          <button id="brushToggle" type="button" aria-pressed="false" data-i18n="brushMode">Mode kuas</button>
+          <button id="brushToggle" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="brushMode" data-i18n-title="brushMode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l5 5-8 8H7v-5z"/><path d="M7 17c-2 0-4 2-4 4 2 0 4-2 4-4z"/></svg></button>
           <input id="brushColor" type="color" value="#f5c518" data-i18n-aria="brushColor" aria-label="Warna kuas">
         </div>
         <label><span data-i18n="brushSize">Ukuran kuas</span> <output id="brushSizeVal">40</output>
@@ -362,9 +362,9 @@
         <p class="hint" data-i18n="brushHint">Seret di gambar untuk menggores. Tahan Spasi untuk pan.</p>
         <h3 data-i18n="retouchTitle">Retouch</h3>
         <div class="row">
-          <button id="cloneToggle" type="button" aria-pressed="false" data-i18n="cloneMode">Clone stamp</button>
-          <button id="healingToggle" type="button" aria-pressed="false" data-i18n="healingMode">Healing</button>
-          <button id="redEyeToggle" type="button" aria-pressed="false" data-i18n="redEyeMode">Red eye</button>
+          <button id="cloneToggle" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="cloneMode" data-i18n-title="cloneMode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+          <button id="healingToggle" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="healingMode" data-i18n-title="healingMode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.5 4L17 8.5l-3.5 1.5L12 14l-1.5-4L7 8.5 10.5 7z"/><path d="M18 14l.8 2 2 .8-2 .8L18 19.5l-.8-1.9-2-.8 2-.8z"/></svg></button>
+          <button id="redEyeToggle" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="redEyeMode" data-i18n-title="redEyeMode"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <p class="hint" data-i18n="retouchHint">Clone: klik titik sumber dulu (atau Alt+klik), lalu seret di area tujuan. Healing: seret di noda. Red eye: klik mata merah. Ukuran dan opacity mengikuti slider kuas.</p>
       </section>
@@ -372,9 +372,9 @@
       <section class="group-panel" id="group-cutout" hidden>
         <p class="hint" data-i18n="cutoutHint">Cut Out manual, bukan AI. Klik titik mengelilingi objek di gambar, lalu terapkan. Di luar garis jadi transparan, simpan sebagai PNG agar transparan awet.</p>
         <div class="row">
-          <button id="cutoutModeBtn" type="button" aria-pressed="false" data-i18n="cutoutStart">Mulai titik</button>
-          <button id="cutoutApplyBtn" type="button" class="primary" data-i18n="cutoutApply">Terapkan Cut Out</button>
-          <button id="cutoutClearBtn" type="button" data-i18n="cutoutClear">Hapus titik</button>
+          <button id="cutoutModeBtn" type="button" aria-pressed="false" class="icon-btn ctx" data-i18n-aria="cutoutStart" data-i18n-title="cutoutStart"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 19M8.5 16.5L20 5"/></svg></button>
+          <button id="cutoutApplyBtn" type="button" class="icon-label ctx" data-i18n-aria="cutoutApply" data-i18n-title="cutoutApply"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 19M8.5 16.5L20 5"/></svg><span data-i18n="cutoutApply">Terapkan Cut Out</span></button>
+          <button id="cutoutClearBtn" type="button" class="icon-btn ctx" data-i18n-aria="cutoutClear" data-i18n-title="cutoutClear"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
         </div>
         <p id="cutoutCount" class="hint" role="status"></p>
       </section>
@@ -395,8 +395,8 @@
       <section class="panel-block">
         <h2 data-i18n="exportTitle">Ekspor salinan</h2>
         <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="outDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
-        <div class="row"><button id="outDirBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
-        <button id="exportSaveBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button></div>
+        <div class="row"><button id="outDirBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFolder" data-i18n-title="browseFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        <button id="exportSaveBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseSave" data-i18n-title="browseSave"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg></button></div>
         <label><span data-i18n="fileName">Nama berkas</span><input id="fileName" type="text" value="hasil" autocomplete="off"></label>
         <div class="grid2">
           <label><span data-i18n="format">Format</span>
@@ -404,7 +404,7 @@
           <label><span data-i18n="quality">Kualitas</span><input id="exportQuality" type="number" min="1" max="100" value="90"></label>
         </div>
         <p id="exportFormatHint" class="hint"></p>
-        <button id="exportBtn" type="button" class="primary" data-i18n="export">Ekspor</button>
+        <button id="exportBtn" type="button" class="icon-label ctx" data-i18n-aria="saveCopy" data-i18n-title="saveCopy"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span data-i18n="saveCopy">Ekspor</span></button>
         <p class="hint" data-i18n="exportHint">Berkas asli tidak ditimpa. GPS dan metadata tidak ikut.</p>
         <p id="exportInfo" class="mono"></p>
       </section>
@@ -413,9 +413,9 @@
         <h2 data-i18n="projectTitle">Proyek .rovira</h2>
         <label class="path-field"><span data-i18n="projectPath">Lokasi proyek</span><input id="projectPath" type="text" placeholder="C:\Users\...\edit.rovira" autocomplete="off"></label>
         <div class="row">
-          <button id="projectBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button>
-          <button id="saveProjectBtn" type="button" data-i18n="projectSave">Simpan proyek</button>
-          <button id="openProjectBtn" type="button" data-i18n="projectOpen">Buka proyek</button>
+          <button id="projectBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseSave" data-i18n-title="browseSave"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg></button>
+          <button id="saveProjectBtn" type="button" class="icon-btn ctx" data-i18n-aria="projectSave" data-i18n-title="projectSave"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg></button>
+          <button id="openProjectBtn" type="button" class="icon-btn ctx" data-i18n-aria="projectOpen" data-i18n-title="projectOpen"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
         </div>
         <p class="hint" data-i18n="projectHint">Edit tersimpan otomatis per berkas dan dipulihkan saat berkas dibuka lagi.</p>
       </section>
@@ -428,11 +428,11 @@
       <label class="path-field"><span data-i18n="batchPaths">Daftar berkas, satu per baris</span>
         <textarea id="batchPaths" rows="7" placeholder="C:\...\a.jpg&#10;C:\...\b.png"></textarea></label>
       <div class="toolbar">
-        <button id="addViewerBatchBtn" type="button" data-i18n="addSelected">Tambah pilihan Penampil</button>
-        <button id="addFolderBatchBtn" type="button" data-i18n="addFolderAll">Tambah semua folder</button>
-        <button id="clearBatchBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
-        <button id="batchBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
-        <button id="batchPreviewBtn" type="button" data-i18n="previewOne">Pratinjau satu</button>
+        <button id="addViewerBatchBtn" type="button" class="icon-label ctx" data-i18n-aria="addSelected" data-i18n-title="addSelected"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span data-i18n="addSelected">Tambah pilihan Kelola</span></button>
+        <button id="addFolderBatchBtn" type="button" class="icon-label ctx" data-i18n-aria="addFolderAll" data-i18n-title="addFolderAll"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="addFolderAll">Tambah semua folder</span></button>
+        <button id="clearBatchBtn" type="button" class="icon-btn ctx" data-i18n-aria="clearList" data-i18n-title="clearList"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
+        <button id="batchBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFile" data-i18n-title="browseFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
+        <button id="batchPreviewBtn" type="button" class="icon-btn ctx" data-i18n-aria="previewOne" data-i18n-title="previewOne"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
         <span id="batchCount" class="hint"></span>
       </div>
       <ul id="batchFileList" class="path-list thumb-list"></ul>
@@ -451,11 +451,11 @@
           <option value="rename" data-i18n="presetRename">Rename urut</option>
           <option value="watermark" data-i18n="presetWatermark">Watermark teks</option>
         </select></label>
-      <button id="applyPresetBtn" type="button" data-i18n="presetApply">Pakai preset</button>
+      <button id="applyPresetBtn" type="button" class="icon-btn ctx" data-i18n-aria="presetApply" data-i18n-title="presetApply"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button>
       <label><span data-i18n="presetName">Nama preset saya</span><input id="presetName" type="text" autocomplete="off"></label>
       <div class="row">
-        <button id="savePresetBtn" type="button" data-i18n="presetSave">Simpan preset</button>
-        <button id="deletePresetBtn" type="button" data-i18n="presetDelete">Hapus preset</button>
+        <button id="savePresetBtn" type="button" class="icon-btn ctx" data-i18n-aria="presetSave" data-i18n-title="presetSave"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg></button>
+        <button id="deletePresetBtn" type="button" class="icon-btn ctx" data-i18n-aria="presetDelete" data-i18n-title="presetDelete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
       </div>
       <h2 data-i18n="stepsTitle">Langkah</h2>
       <label class="check"><input id="stepResize" type="checkbox" checked><span data-i18n="stepResize">Resize</span></label>
@@ -467,8 +467,8 @@
       <label><span data-i18n="watermarkText">Teks watermark</span><input id="watermarkText" type="text" placeholder="Rovira" autocomplete="off"></label>
       <label><span data-i18n="watermarkOpacity">Opacity watermark %</span><input id="watermarkOpacity" type="number" min="1" max="100" value="35"></label>
       <div class="row">
-        <button id="watermarkLogoBrowseBtn" type="button" data-i18n="watermarkLogo">Pilih logo watermark…</button>
-        <button id="watermarkLogoClearBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
+        <button id="watermarkLogoBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="watermarkLogo" data-i18n-title="watermarkLogo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg></button>
+        <button id="watermarkLogoClearBtn" type="button" class="icon-btn ctx" data-i18n-aria="clearList" data-i18n-title="clearList"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
       </div>
       <p id="watermarkLogoName" class="hint"></p>
       <label class="path-field"><span data-i18n="watermarkLogoPath">Lokasi logo watermark</span><input id="watermarkLogoPath" type="text" autocomplete="off"></label>
@@ -510,7 +510,7 @@
           </select></label>
       </div>
       <label class="path-field"><span data-i18n="batchOut">Folder tujuan batch</span><input id="batchOut" type="text" placeholder="C:\Users\...\RoviraBatch" autocomplete="off"></label>
-      <button id="batchOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
+      <button id="batchOutBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFolder" data-i18n-title="browseFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
       <div class="grid2">
         <label><span data-i18n="format">Format</span>
           <select id="batchFormat"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP (lossless)</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF (1 frame)</option></select></label>
@@ -521,19 +521,19 @@
       <p id="batchRecipeSummary" class="hint" role="status"></p>
       <p id="batchFormatHint" class="hint"></p>
       <div class="row">
-        <button id="batchStart" type="button" class="primary" data-i18n="batchRun">Jalankan batch</button>
-        <button id="batchCancel" type="button" data-i18n="batchCancel">Batalkan</button>
-        <button id="batchRetryBtn" type="button" data-i18n="batchRetry">Coba lagi gagal</button>
-        <button id="copyReportBtn" type="button" data-i18n="copyReport">Salin laporan</button>
+        <button id="batchStart" type="button" class="primary icon-label" data-i18n-aria="batchRun" data-i18n-title="batchRun"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span data-i18n="batchRun">Mulai Proses</span></button>
+        <button id="batchCancel" type="button" class="icon-btn ctx" data-i18n-aria="batchCancel" data-i18n-title="batchCancel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button id="batchRetryBtn" type="button" class="icon-btn ctx" data-i18n-aria="batchRetry" data-i18n-title="batchRetry"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg></button>
+        <button id="copyReportBtn" type="button" class="icon-btn ctx" data-i18n-aria="copyReport" data-i18n-title="copyReport"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
       </div>
     </aside>
   </section>
 
   <nav class="buat-nav" id="buatNav" aria-label="Buat" hidden>
-    <button type="button" data-module="combine" data-i18n="combine">Gabung</button>
-    <button type="button" data-module="split" data-i18n="split">Belah</button>
-    <button type="button" data-module="collage" data-i18n="collage">Kolase</button>
-    <button type="button" data-module="gif" data-i18n="gif">GIF</button>
+    <button type="button" class="icon-label" data-module="combine" data-i18n-aria="combine" data-i18n-title="combine"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 10h18M10 10v11"/></svg><span data-i18n="combine">Gabung</span></button>
+    <button type="button" class="icon-label" data-module="split" data-i18n-aria="split" data-i18n-title="split"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg><span data-i18n="split">Belah</span></button>
+    <button type="button" class="icon-label" data-module="collage" data-i18n-aria="collage" data-i18n-title="collage"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg><span data-i18n="collage">Kolase</span></button>
+    <button type="button" class="icon-label" data-module="gif" data-i18n-aria="gif" data-i18n-title="gif"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg><span data-i18n="gif">GIF</span></button>
   </nav>
 
   <!-- GABUNG -->
@@ -541,17 +541,17 @@
     <div class="stage-wrap">
       <h2 data-i18n="combineListTitle">Urutan gambar</h2>
       <ol id="combineList" class="path-list thumb-list"></ol>
-      <p id="combineEmpty" class="hint" data-i18n="combineEmpty">Belum ada gambar. Tambah path atau kirim dari Penampil.</p>
+      <p id="combineEmpty" class="hint" data-i18n="combineEmpty">Belum ada gambar. Tambah path atau kirim dari Kelola.</p>
       <div class="preview-box tall"><img id="combinePreview" alt=""><p id="combinePreviewEmpty" class="hint" data-i18n="combinePreviewHint">Pratinjau gabungan tampil di sini.</p></div>
       <p id="combineInfo" class="mono"></p>
     </div>
     <aside class="panel">
       <label class="path-field"><span data-i18n="combinePath">Lokasi gambar</span><input id="combinePath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
       <div class="row">
-        <button id="addCombineBtn" type="button" data-i18n="add">Tambah</button>
-        <button id="combineBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
-        <button id="addViewerCombineBtn" type="button" data-i18n="addSelected">Tambah pilihan Penampil</button>
-        <button id="clearCombineBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
+        <button id="addCombineBtn" type="button" class="icon-btn ctx" data-i18n-aria="add" data-i18n-title="add"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button id="combineBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFile" data-i18n-title="browseFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
+        <button id="addViewerCombineBtn" type="button" class="icon-label ctx" data-i18n-aria="addSelected" data-i18n-title="addSelected"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span data-i18n="addSelected">Tambah pilihan Kelola</span></button>
+        <button id="clearCombineBtn" type="button" class="icon-btn ctx" data-i18n-aria="clearList" data-i18n-title="clearList"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
       </div>
       <label><span data-i18n="combineMode">Mode</span>
         <select id="combineMode">
@@ -565,11 +565,11 @@
         <label><span data-i18n="bg">Latar</span><input id="combineBg" type="color" value="#111418"></label>
         <label class="check"><input id="combineLabel" type="checkbox"><span data-i18n="labelName">Label nama berkas</span></label>
       </div>
-      <button id="combinePreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
+      <button id="combinePreviewBtn" type="button" class="icon-btn ctx" data-i18n-aria="preview" data-i18n-title="preview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <h2 data-i18n="exportTitle">Ekspor salinan</h2>
       <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="combineOut" type="text" autocomplete="off"></label>
-      <div class="row"><button id="combineOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
-      <button id="combineSaveBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button></div>
+      <div class="row"><button id="combineOutBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFolder" data-i18n-title="browseFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button id="combineSaveBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseSave" data-i18n-title="browseSave"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg></button></div>
       <label><span data-i18n="fileName">Nama berkas</span><input id="combineName" type="text" value="gabungan" autocomplete="off"></label>
       <div class="grid2">
         <label><span data-i18n="format">Format</span>
@@ -577,7 +577,7 @@
         <label><span data-i18n="quality">Kualitas</span><input id="combineQuality" type="number" min="1" max="100" value="90"></label>
       </div>
       <p id="combineFormatHint" class="hint"></p>
-      <button id="combineExportBtn" type="button" class="primary" data-i18n="export">Ekspor</button>
+      <button id="combineExportBtn" type="button" class="primary icon-label" data-i18n-aria="export" data-i18n-title="export"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span data-i18n="export">Ekspor</span></button>
       <p id="combineExportInfo" class="mono"></p>
     </aside>
   </section>
@@ -596,18 +596,18 @@
     </div>
     <aside class="panel">
       <label class="path-field"><span data-i18n="pathLabel">Lokasi gambar</span><input id="splitPath" type="text" placeholder="C:\...\a.jpg" autocomplete="off"></label>
-      <div class="row"><button id="splitBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
-      <button id="splitUseCurrentBtn" type="button" data-i18n="useCurrent">Pakai gambar terbuka</button></div>
+      <div class="row"><button id="splitBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFile" data-i18n-title="browseFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
+      <button id="splitUseCurrentBtn" type="button" class="icon-label ctx" data-i18n-aria="useCurrent" data-i18n-title="useCurrent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg><span data-i18n="useCurrent">Pakai gambar terbuka</span></button></div>
       <div class="grid2">
         <label><span data-i18n="rows">Baris</span><input id="splitRows" type="number" min="1" max="20" value="3"></label>
         <label><span data-i18n="cols">Kolom grid</span><input id="splitCols" type="number" min="1" max="20" value="3"></label>
         <label><span data-i18n="gap">Jarak px</span><input id="splitGap" type="number" min="0" value="0"></label>
         <label><span data-i18n="overlap">Tumpang tindih px</span><input id="splitOverlap" type="number" min="0" value="0"></label>
       </div>
-      <button id="splitPreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
+      <button id="splitPreviewBtn" type="button" class="icon-btn ctx" data-i18n-aria="preview" data-i18n-title="preview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <h2 data-i18n="exportTitle">Ekspor salinan</h2>
       <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="splitOut" type="text" autocomplete="off"></label>
-      <button id="splitOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
+      <button id="splitOutBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFolder" data-i18n-title="browseFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
       <label><span data-i18n="baseName">Nama dasar</span><input id="splitBase" type="text" value="belah" autocomplete="off"></label>
       <div class="grid2">
         <label><span data-i18n="format">Format</span>
@@ -615,7 +615,7 @@
         <label><span data-i18n="quality">Kualitas</span><input id="splitQuality" type="number" min="1" max="100" value="90"></label>
       </div>
       <p id="splitFormatHint" class="hint"></p>
-      <button id="splitExportBtn" type="button" class="primary" data-i18n="export">Ekspor</button>
+      <button id="splitExportBtn" type="button" class="primary icon-label" data-i18n-aria="export" data-i18n-title="export"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span data-i18n="export">Ekspor</span></button>
     </aside>
   </section>
 
@@ -626,9 +626,9 @@
       <label class="path-field"><span data-i18n="collagePaths">Daftar berkas kolase, satu per baris</span>
         <textarea id="collagePaths" rows="6" placeholder="C:\...\a.jpg&#10;C:\...\b.png"></textarea></label>
       <div class="toolbar">
-        <button id="collageBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
-        <button id="addViewerCollageBtn" type="button" data-i18n="addSelected">Tambah pilihan Penampil</button>
-        <button id="clearCollageBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
+        <button id="collageBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFile" data-i18n-title="browseFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
+        <button id="addViewerCollageBtn" type="button" class="icon-label ctx" data-i18n-aria="addSelected" data-i18n-title="addSelected"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span data-i18n="addSelected">Tambah pilihan Kelola</span></button>
+        <button id="clearCollageBtn" type="button" class="icon-btn ctx" data-i18n-aria="clearList" data-i18n-title="clearList"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
         <span id="collageCount" class="hint"></span>
       </div>
       <ul id="collageList" class="path-list thumb-list"></ul>
@@ -653,17 +653,17 @@
         <label><span data-i18n="gap">Jarak px</span><input id="collageGap" type="number" min="0" value="12"></label>
         <label><span data-i18n="bg">Latar</span><input id="collageBg" type="color" value="#111418"></label>
       </div>
-      <button id="collagePreviewBtn" type="button" data-i18n="preview">Pratinjau</button>
+      <button id="collagePreviewBtn" type="button" class="icon-btn ctx" data-i18n-aria="preview" data-i18n-title="preview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <h2 data-i18n="exportTitle">Ekspor salinan</h2>
       <label class="path-field"><span data-i18n="outDir">Folder tujuan</span><input id="collageOut" type="text" autocomplete="off"></label>
-      <button id="collageOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
+      <button id="collageOutBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFolder" data-i18n-title="browseFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
       <div class="grid2">
         <label><span data-i18n="format">Format</span>
           <select id="collageFormat"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WebP (lossless)</option><option value="bmp">BMP</option><option value="tiff">TIFF</option><option value="gif">GIF (1 frame)</option></select></label>
         <label><span data-i18n="quality">Kualitas</span><input id="collageQuality" type="number" min="1" max="100" value="90"></label>
       </div>
       <p id="collageFormatHint" class="hint"></p>
-      <button id="collageExportBtn" type="button" class="primary" data-i18n="export">Ekspor</button>
+      <button id="collageExportBtn" type="button" class="primary icon-label" data-i18n-aria="export" data-i18n-title="export"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg><span data-i18n="export">Ekspor</span></button>
       <p id="collageExportInfo" class="mono"></p>
     </aside>
   </section>
@@ -674,9 +674,9 @@
       <label class="path-field"><span data-i18n="gifPaths">Daftar berkas GIF, satu per baris, sesuai urutan frame</span>
         <textarea id="gifPaths" rows="6" placeholder="C:\...\1.jpg&#10;C:\...\2.jpg"></textarea></label>
       <div class="toolbar">
-        <button id="gifBrowseBtn" type="button" data-i18n="browseFile">Pilih berkas…</button>
-        <button id="addViewerGifBtn" type="button" data-i18n="addSelected">Tambah pilihan Penampil</button>
-        <button id="clearGifBtn" type="button" data-i18n="clearList">Kosongkan daftar</button>
+        <button id="gifBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFile" data-i18n-title="browseFile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg></button>
+        <button id="addViewerGifBtn" type="button" class="icon-label ctx" data-i18n-aria="addSelected" data-i18n-title="addSelected"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span data-i18n="addSelected">Tambah pilihan Kelola</span></button>
+        <button id="clearGifBtn" type="button" class="icon-btn ctx" data-i18n-aria="clearList" data-i18n-title="clearList"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
         <span id="gifCount" class="hint"></span>
       </div>
       <ol id="gifFrameList" class="path-list thumb-list"></ol>
@@ -688,10 +688,10 @@
       <label><span data-i18n="gifDelay">Jeda tiap frame (ms)</span><input id="gifDelay" type="number" min="20" max="10000" value="500"></label>
       <label><span data-i18n="gifMaxWidth">Lebar maks px (0 = ukuran asli)</span><input id="gifMaxWidth" type="number" min="0" value="800"></label>
       <label class="path-field"><span data-i18n="gifOut">Berkas GIF tujuan</span><input id="gifOut" type="text" placeholder="C:\Users\...\animasi.gif" autocomplete="off"></label>
-      <button id="gifOutBrowseBtn" type="button" data-i18n="browseSave">Pilih berkas tujuan…</button>
+      <button id="gifOutBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseSave" data-i18n-title="browseSave"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg></button>
       <label class="check"><input id="gifRepeat" type="checkbox" checked><span data-i18n="gifRepeat">Berulang tanpa henti</span></label>
       <p class="hint" data-i18n="gifFrameHint">Atur urutan dan durasi tiap frame di daftar frame. Durasi kosong memakai jeda bawaan.</p>
-      <button id="gifCreateBtn" type="button" class="primary" data-i18n="gifCreate">Buat GIF</button>
+      <button id="gifCreateBtn" type="button" class="primary icon-label" data-i18n-aria="gifCreate" data-i18n-title="gifCreate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg><span data-i18n="gifCreate">Buat GIF</span></button>
     </aside>
   </section>
 
@@ -699,13 +699,13 @@
   <section class="module-view" id="view-picker" hidden>
     <div class="stage-wrap">
       <div class="toolbar">
-        <button id="pickerUseCurrentBtn" type="button" data-i18n="useCurrent">Pakai gambar terbuka</button>
-        <button id="pickerUseSelectedBtn" type="button" data-i18n="useSelected">Pakai pilihan Penampil</button>
+        <button id="pickerUseCurrentBtn" type="button" class="icon-label ctx" data-i18n-aria="useCurrent" data-i18n-title="useCurrent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg><span data-i18n="useCurrent">Pakai gambar terbuka</span></button>
+        <button id="pickerUseSelectedBtn" type="button" class="icon-label ctx" data-i18n-aria="useSelected" data-i18n-title="useSelected"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span data-i18n="useSelected">Pakai pilihan Kelola</span></button>
         <span class="hint" data-i18n="pickerHint">Klik gambar untuk mengambil warna piksel asli. Gerakkan kursor untuk loupe.</span>
       </div>
       <div id="pickerStage" class="preview-box tall picker-stage">
         <img id="pickerImg" alt="">
-        <p id="pickerEmpty" class="hint" data-i18n="pickerEmpty">Belum ada gambar. Buka gambar dulu di Penampil atau Editor.</p>
+        <p id="pickerEmpty" class="hint" data-i18n="pickerEmpty">Belum ada gambar. Buka gambar dulu di Kelola atau Edit.</p>
         <canvas id="pickerLoupe" width="150" height="150" hidden></canvas>
       </div>
     </div>
@@ -719,46 +719,46 @@
         <dt data-i18n="alpha">Alpha</dt><dd><code id="pickedAlpha">-</code></dd>
       </dl>
       <div class="row">
-        <button id="copyHexBtn" type="button" data-i18n="copyHex">Salin HEX</button>
-        <button id="copyRgbBtn" type="button" data-i18n="copyRgb">Salin RGB</button>
-        <button id="copyHslBtn" type="button" data-i18n="copyHsl">Salin HSL</button>
+        <button id="copyHexBtn" type="button" class="icon-btn ctx" data-i18n-aria="copyHex" data-i18n-title="copyHex"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button id="copyRgbBtn" type="button" class="icon-btn ctx" data-i18n-aria="copyRgb" data-i18n-title="copyRgb"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <button id="copyHslBtn" type="button" class="icon-btn ctx" data-i18n-aria="copyHsl" data-i18n-title="copyHsl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
       </div>
       <h2 data-i18n="colorHistory">Riwayat warna</h2>
       <div id="colorHistory" class="swatch-row"></div>
-      <button id="clearColorHistoryBtn" type="button" data-i18n="clearHistory">Hapus riwayat warna</button>
+      <button id="clearColorHistoryBtn" type="button" class="icon-btn ctx" data-i18n-aria="clearHistory" data-i18n-title="clearHistory"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
     </aside>
   </section>
   </main>
 
   <section class="filmstrip-bar" id="filmstripBar" aria-label="Deret foto" hidden>
-    <button id="filmstripToggle" type="button" aria-expanded="true" data-i18n="filmstrip">Deret foto</button>
+    <button id="filmstripToggle" type="button" aria-expanded="true" class="icon-label ctx" data-i18n-aria="filmstrip" data-i18n-title="filmstrip"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg><span data-i18n="filmstrip">Deret foto</span></button>
     <div id="filmstrip" class="filmstrip"></div>
-    <span id="filmstripEmpty" class="hint" data-i18n="filmstripEmpty">Buka folder di Penampil untuk mengisi deret foto.</span>
+    <span id="filmstripEmpty" class="hint" data-i18n="filmstripEmpty">Buka folder di Kelola untuk mengisi deret foto.</span>
   </section>
   </div>
 </div>
 
 <section id="settingsPanel" class="settings-panel" hidden aria-label="Pengaturan">
   <div class="row spread"><h2 data-i18n="settings">Pengaturan</h2>
-    <button id="closeSettingsBtn" type="button" data-i18n="close">Tutup</button></div>
+    <button id="closeSettingsBtn" type="button" class="icon-btn ctx" data-i18n-aria="close" data-i18n-title="close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <label><span data-i18n="language">Bahasa</span>
     <select id="langSelect"><option value="id">Indonesia</option><option value="en">English</option></select></label>
   <label><span data-i18n="theme">Tema</span>
     <select id="themeSelect"><option value="dark" data-i18n="themeDark">Gelap</option><option value="light" data-i18n="themeLight">Terang</option></select></label>
   <label class="path-field"><span data-i18n="defaultOut">Folder tujuan bawaan</span>
     <input id="defaultOutDir" type="text" placeholder="C:\Users\...\RoviraHasil" autocomplete="off"></label>
-  <button id="defaultOutBrowseBtn" type="button" data-i18n="browseFolder">Pilih folder…</button>
+  <button id="defaultOutBrowseBtn" type="button" class="icon-btn ctx" data-i18n-aria="browseFolder" data-i18n-title="browseFolder"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
   <label class="check"><input id="gpsFixed" type="checkbox" checked disabled>
     <span data-i18n="gpsFixed">GPS dihapus dari ekspor (tetap)</span></label>
-  <p class="hint" data-i18n="gpsFixedHint">Pilihan ini tidak bisa dimatikan pada Dev 0.10.0.</p>
+  <p class="hint" data-i18n="gpsFixedHint">Pilihan ini tidak bisa dimatikan pada Dev 0.12.0.</p>
   <label class="check"><input id="showPaths" type="checkbox">
     <span data-i18n="showPaths">Tampilkan lokasi berkas (akses lanjutan)</span></label>
   <p class="hint" data-i18n="showPathsHint">Bawaan mati: pilih berkas dan folder lewat dialog. Nyalakan hanya bila perlu mengetik lokasi manual.</p>
   <h3 data-i18n="cacheTitle">Cache thumbnail</h3>
   <p id="cacheStats" class="hint"></p>
   <div class="row">
-    <button id="cacheStatsBtn" type="button" data-i18n="cacheRefresh">Muat ukuran cache</button>
-    <button id="cacheClearBtn" type="button" data-i18n="cacheClear">Bersihkan cache</button>
+    <button id="cacheStatsBtn" type="button" class="icon-btn ctx" data-i18n-aria="cacheRefresh" data-i18n-title="cacheRefresh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg></button>
+    <button id="cacheClearBtn" type="button" class="icon-btn ctx" data-i18n-aria="cacheClear" data-i18n-title="cacheClear"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
   </div>
   <h3 data-i18n="explorerTitle">Integrasi Explorer (Windows)</h3>
   <label class="check"><input id="explorerContext" type="checkbox">
@@ -780,13 +780,13 @@
     <label><span data-i18n="captureH">Tinggi wilayah</span><input id="captureH" type="number" min="1" value="600"></label>
     <label><span data-i18n="captureDelay">Jeda sebelum tangkap (detik)</span><input id="captureDelay" type="number" min="0" max="10" value="1"></label>
   </div>
-  <button id="captureBtn" type="button" data-i18n="capture">Tangkap layar</button>
+  <button id="captureBtn" type="button" class="icon-btn ctx" data-i18n-aria="capture" data-i18n-title="capture"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
   <p class="hint" data-i18n="captureHint">Tangkapan hanya sesudah kamu menekan tombol dan menyetujui. Hasil lokal, tidak diunggah.</p>
   <h3 data-i18n="recentPaths">Riwayat lokasi</h3>
   <ul id="recentPathsList" class="path-list small"></ul>
-  <button id="clearRecentBtn" type="button" data-i18n="clearRecent">Hapus riwayat lokasi</button>
+  <button id="clearRecentBtn" type="button" class="icon-btn ctx" data-i18n-aria="clearRecent" data-i18n-title="clearRecent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
   <h3 data-i18n="reportTitle">Laporan teknis</h3>
-  <button id="reportBtn" type="button" data-i18n="reportRefresh">Muat laporan</button>
+  <button id="reportBtn" type="button" class="icon-btn ctx" data-i18n-aria="reportRefresh" data-i18n-title="reportRefresh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg></button>
   <pre id="reportBox" class="report"></pre>
 </section>
 

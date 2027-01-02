@@ -1,9 +1,9 @@
-# Rovira Dev 0.11.0
+# Rovira Dev 0.12.0
 
 Rovira adalah alat foto lokal untuk Windows. Empat ruang kerja:
-Jelajah, Edit, Massal, Buat. Dibangun bertahap atas keputusan
+Kelola, Edit, Massal, Buat. Dibangun bertahap atas keputusan
 Agung 29 Desember 2026, termasuk gas semua tahap audit sampai
-tahap 6 pada 29 Desember 2026 malam. Versi ini Dev 0.11.0,
+tahap 6 pada 29 Desember 2026 malam. Versi ini Dev 0.12.0,
 bukan 1.0 final dan bukan rilis publik final. Vonis lapangan
 Agung di laptop Windows tetap penentu sebelum label apa pun
 naik. Repo publik atas keputusan Agung 29 Desember 2026.
@@ -11,11 +11,19 @@ Nama, ikon, teks, filter, stiker, frame, dan tata letak
 orisinal. Rovira tidak berafiliasi dan tidak kompatibel
 dengan PhotoScape X, dan tidak memakai asetnya.
 
-Dev 0.11.0 menambah Mode Lihat Besar di Jelajah: foto besar fokus,
-sebelum berikut, zoom persen slider Pas dan 1:1 tile, panel folder
-dan deret foto, rating Alt+angka, tanda, kirim Edit, tambah Massal,
-info metadata tanpa GPS, layar penuh. Backend pratinjau besar hanya
-baca dan tidak mengganti dokumen Edit.
+Dev 0.12.0 adalah tahap satu adopsi mockup ikon dan audit
+usability: token visual terang hangat aksen oranye dengan tema
+gelap arang hangat, tombol aksi jelas menjadi ikon SVG orisinal
+dengan tooltip, navigasi utama ikon plus label pendek, satu aksi
+utama menonjol per ruang, aksi dobel konteks dikecilkan bobotnya,
+istilah Kelola, Massal, Buat, Simpan Salinan, dan Mulai Proses
+disamakan, label versi UI diperbaiki. Perilaku proses dan backend
+tidak berubah pada tahap ini.
+
+Riwayat: Dev 0.11.0 menambah Mode Lihat Besar di Kelola, foto
+besar fokus, sebelum berikut, zoom persen slider Pas dan 1:1 tile,
+panel folder dan deret foto, rating Alt+angka, tanda, kirim Edit,
+tambah Massal, info metadata tanpa GPS, layar penuh.
 
 Keputusan yang berlaku: nama Rovira, lisensi MIT, Windows
 dulu, simpan salinan, GPS hapus bawaan, installer di bawah
@@ -30,7 +38,7 @@ dulu, simpan salinan, GPS hapus bawaan, installer di bawah
   terlihat, batch paralel worker terbatas CPU (maks 8, klaim
   nama keluaran anti tabrakan), path teks tersembunyi di
   belakang saklar akses lanjutan di Pengaturan (dialog native
-  jadi jalan utama), menu konteks klik kanan di grid Jelajah
+  jadi jalan utama), menu konteks klik kanan di grid Kelola
   dan kanvas Edit.
 - **0.6 Teks dan aset**: font sistem untuk teks dan watermark
   (enumerasi folder font Windows, tebal/miring asli atau
@@ -97,7 +105,7 @@ dulu, simpan salinan, GPS hapus bawaan, installer di bawah
   Clipboard dan screen capture hanya sesudah perintah dan
   persetujuan pengguna.
 
-## Batas jujur 0.11.0
+## Batas jujur 0.12.0
 
 - Belum vonis lapangan. Tes otomatis dan CI hijau bukan
   lulus lapangan. Jangan pakai foto sungguhan satu-satunya
@@ -127,7 +135,7 @@ dulu, simpan salinan, GPS hapus bawaan, installer di bawah
   Mode wilayah memakai angka X/Y/lebar/tinggi, belum seret
   kotak di layar. Cetak memakai dialog WebView2; tata letak
   kertas diatur di dialog sistem itu.
-- Rating Jelajah tersimpan lokal, tidak menulis ke berkas.
+- Rating Kelola tersimpan lokal, tidak menulis ke berkas.
   Belum rotasi JPEG lossless, banding dua foto, cari dan
   saring rating, HSL per warna, denoise, AI cut out,
   video editor, akun/cloud, plugin.
